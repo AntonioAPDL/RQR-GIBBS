@@ -1,0 +1,451 @@
+\documentclass[11pt]{article}
+\usepackage[paperwidth=7.55in,paperheight=10.2in,left=.69in,right=.69in,top=.79in,bottom=.75in,headheight=15pt,headsep=16pt,footskip=26pt]{geometry}
+\usepackage{lmodern,amsmath,amssymb,microtype,booktabs,fancyhdr,tikz}
+\definecolor{ink}{HTML}{182E42}\definecolor{sea}{HTML}{006E69}\definecolor{copper}{HTML}{AE4A22}\definecolor{slate}{HTML}{496174}
+\usepackage[colorlinks=true,urlcolor=sea,linkcolor=sea,pdftitle={Constrained mean tilt and joint tolerance guarantees}]{hyperref}
+\pagestyle{fancy}\fancyhf{}\fancyhead[L]{\sffamily\small\bfseries\color{sea}STATISTICAL INFERENCE}\fancyhead[R]{\sffamily\small\color{slate}Constrained mean tilt \quad / \quad MTI}
+\fancyfoot[L]{\color{slate}\sffamily\footnotesize Research note \quad \textbullet\quad December 2026}
+\fancyfoot[R]{\color{sea}\sffamily\small\bfseries\thepage\enspace / \enspace 9}
+\renewcommand{\headrulewidth}{.35pt}
+\setlength{\parindent}{0pt}\setlength{\parskip}{4.1pt}
+\newcommand{\E}{\mathbb E}\newcommand{\R}{\mathbb R}\newcommand{\I}{\mathbf1}
+\newcommand{\hd}[2]{{\sffamily\bfseries\small\color{copper}#1\par}\vspace{1pt}{\sffamily\bfseries\fontsize{22}{24}\selectfont #2\par}\vspace{3pt}}
+\newcommand{\sub}[1]{\par\vspace{4pt}{\sffamily\bfseries\color{sea}\large #1\par}\nopagebreak}
+\newcommand{\boxx}[1]{\par\begingroup\setlength{\fboxsep}{9pt}\colorbox{sea!7}{\parbox{\dimexpr\linewidth-18pt}{#1}}\par\endgroup}
+\newcommand{\refn}[1]{{\color{slate}\sffamily\footnotesize[#1]}}
+\newcommand{\src}[3]{\par\noindent\hangindent=19pt\makebox[19pt][l]{\color{sea}\bfseries #1}#2 \href{#3}{\textsf{Source}}}
+\linespread{1.065}\begin{document}\color{ink}\raggedbottom
+\setlength{\abovedisplayskip}{6pt}\setlength{\belowdisplayskip}{6pt}
+\newcommand{\D}{D_F}
+\newcommand{\Pp}{\mathbb P}
+\hd{01\quad RESEARCH QUESTION}{How much mean shift is acceptable?}
+An interval can retain 90\% of the population while excluding the
+observations that contribute most to its mean. When the intended use
+requires a representative average, how much shorter can we make the
+interval if we allow a small change in that average?
+
+For a continuous law \(F\) on the real line with finite mean \(\mu\)
+and an interval \(I=[a,b]\), write
+\[
+ p_F(I)=\Pp_F(Y\in I),\quad m_F(I)=\E_F[Y\mid Y\in I],\quad
+ \D(I)=m_F(I)-\mu .
+\]
+The last two quantities require positive mass. The population problem is
+\[
+ \boxed{V_c(\varepsilon)=
+ \inf\{b-a:p_F([a,b])\ge c,\ |\D([a,b])|\le\varepsilon\}.}
+\]
+Here \(0<c<1\) and \(\varepsilon\ge0\) is in response units. At zero
+we recover a mean-preserving interval (MPI). Removing the constraint
+recovers a shortest contiguous interval. A mean-tilted interval (MTI)
+specifies the signed displacement \(\delta\) between those extremes
+or elsewhere in the attainable range.
+
+\sub{What a sample must establish}
+For \(n\) independent draws from \(F\), require the reported interval
+\(\widehat I\) to satisfy
+\[
+ \Pp_{F^n}\{p_F(\widehat I)\ge c,\ |\D(\widehat I)|\le\varepsilon\}
+ \ge 1-\alpha .
+\]
+The probability covers the entire search. The mean in this statement
+is the population mean among future observations falling inside the
+reported interval. It differs from the interval midpoint and from a
+fractionally weighted average of the training data.
+
+\boxx{\textbf{Main conclusions.} Under strict unimodality, truncate
+the shortest interval's signed tilt to the allowed range (page 2).
+The two endpoint densities determine the first-order width saving
+(page 3). For unrestricted integrable laws no finite interval can give
+the joint guarantee uniformly. A known range allows a simultaneous
+full-sample construction (pages 4--6). Its cost can be substantial
+(pages 7--8). Page 9 separates the proposal from prior results.}
+
+The large-sample result requires positive slack \(\varepsilon>0\).
+At \(\varepsilon=0\) the implemented bounds can force the full range
+even when a shorter population MPI exists.
+
+\sub{Choosing the requirement}
+Use a mean constraint when the average of retained values affects
+the decision. Use separate tail limits if under- and over-exclusion
+each have a safety or quality threshold. Specifying a maximum allowed
+change in response units makes the scientific cost explicit. A tolerance
+selected solely because it yields the shortest fit has no such interpretation.
+\newpage
+\hd{02\quad POPULATION THEORY}{The constrained optimum}
+Assume the support is an interval and \(f\) is continuous and positive
+in its interior. Let \(Q=F^{-1}\). For \(0\le t\le 1-c\), put
+\[
+ a=Q(t),\quad b=Q(t+c),\quad W(t)=b-a,\qquad
+ d(t)=c^{-1}\int_t^{t+c}Q(u)\,du-\mu .
+\]
+Use one-sided limits at the boundaries and allow infinite widths.
+
+\sub{Proposition 1. Exact content suffices}
+If an interval has mass \(p>c\), slide a window of mass \(c\) within
+it. The mean of the leftmost window is at most the original retained
+mean and the rightmost is at least that mean. Continuity gives a
+subinterval of mass \(c\) with exactly the original retained mean.
+It is no wider. Thus the population optimisation reduces to \(t\)
+with \(|d(t)|\le\varepsilon\). This reduction concerns a known law.
+One cannot trim a fitted tolerance interval using the unknown \(F\).
+
+On the interior \(d'(t)=W(t)/c>0\). Also \(d(0)<0<d(1-c)\).
+Thus the feasible positions form a closed interval containing the
+unique MPI. A minimum exists by lower semicontinuity on a compact
+domain. Write \(w(\delta)=W(d^{-1}(\delta))\).
+
+\sub{Proposition 2. Clipping the optimum}
+Suppose \(f\) strictly increases to one mode and strictly decreases
+after it, or is strictly monotone. Let \(\delta_s\) be the signed tilt
+of the shortest interval. Then
+\[
+ \delta_\varepsilon=\max\{-\varepsilon,\min(\delta_s,\varepsilon)\},
+ \qquad V_c(\varepsilon)=w(\delta_\varepsilon).
+\]
+Indeed \(W'=1/f(b)-1/f(a)\) is negative with both endpoints on the
+increasing branch and positive on the decreasing branch. When the
+window straddles the mode, \(W'\) strictly increases as the window moves
+right. Its sign can change only from minus to plus. A boundary minimum
+is allowed. A strictly decreasing density gives the leftmost window,
+and conversely for an increasing density. Monotonicity of \(d\) now
+gives the formula. With multiple modes one must compare all feasible
+minima. A uniform density has constant width.
+
+\sub{Connection to the loss \refn{1--2}}
+Set \(\rho_c(z)=z(c-\I\{z<0\})\). For finite second moment, the MTI loss
+\(\rho_c((Y-a)(Y-b))-c\delta(a+b-2Y)\) is convex in
+\((a+b,ab)\). Its two population derivatives at finite distinct roots
+vanish at mass \(c\) and retained mean \(\mu+\delta\). Fit at fixed
+tilts, then minimise width. Minimising the raw loss jointly over
+\(\delta\) does not implement this decision.
+\newpage
+\hd{03\quad SHAPE AND INTERPRETATION}{When is a small relaxation valuable?}
+Put \(g=1/f\). Dividing the two derivatives on page 2 yields a useful
+identity at every interior tilt,
+\[
+ \boxed{w'(\delta)=c\,\frac{g(b)-g(a)}{b-a}.}
+\]
+\textbf{Local saving.} At MPI endpoints \(a_0,b_0\), differentiability gives
+\(V_c(0)-V_c(\varepsilon)=|w'(0)|\varepsilon+o(\varepsilon)\).
+This follows by minimising the first-order expansion over
+\([-\varepsilon,\varepsilon]\). If \(f(b_0)<f(a_0)\), allowing a
+negative tilt initially shortens the interval. Equal endpoint densities
+give zero first-order saving. Global skewness alone does not determine it.
+
+\sub{Proposition 3. A convex width profile}
+If \(1/f\) is convex, its secant slope is nondecreasing in each endpoint.
+Both endpoints increase with tilt, so \(w'\) is nondecreasing and \(w\)
+is convex. Strict convexity of \(1/f\) gives strict increase. This
+includes positive log-concave densities since \(1/f=\exp(-\log f)\)
+is convex. Thus in this class the marginal width saving decreases
+weakly until the unrestricted solution is reached.
+
+Conversely, if \(w\) is convex for every sufficiently small \(c\) and
+\(g\) is continuously differentiable, take any \(x<y\) inside the support.
+Compare the two secants starting at \(x,y\) with right endpoints
+\(Q(F(x)+c),Q(F(y)+c)\). Their slopes are ordered by convexity of
+\(w\). Letting \(c\downarrow0\) gives \(g'(x)\le g'(y)\), proving
+convexity of \(g\).
+
+\sub{Population widths at 90\% content}
+\begin{center}\small\renewcommand{\arraystretch}{1.16}
+\begin{tabular}{@{}lrrrrr@{}}\toprule
+Law & \(\delta_s/\sigma\)& MPI & \(V_c(.05\sigma)\)& Shortest & Saving at \(.05\sigma\)\\\midrule
+Normal & .000 &3.290&3.290&3.290&0.0\%\\
+Exponential & $-.256$&3.848&3.367&2.303&12.5\%\\
+Gamma(2,1) & $-.233$&5.038&4.612&3.848&8.5\%\\
+Lognormal & $-.244$&10.106&7.385&3.575&26.9\%\\
+Beta(1,5) & $-.243$&.499&.462&.369&7.5\%\\
+Beta(2,5) & $-.175$&.536&.517&.495&3.5\%\\\bottomrule
+\end{tabular}\end{center}
+{\small\color{slate}Standard normal, rate-one exponential, unit-scale gamma
+and exponential of a standard normal. \(\sigma\) is the true standard
+deviation. Widths use the original units. Savings are relative to MPI.}
+
+Monotone densities can yield substantial savings. Interior modes are
+especially useful for comparing two moving endpoints. With a known
+support boundary and a monotone law, a one-sided tolerance limit is
+an essential comparator. These are population calculations, independent
+of any finite-sample confidence requirement.
+\newpage
+\hd{04\quad LIMITS OF INFERENCE}{Why the tail assumptions matter}
+\sub{Proposition 4. Impossibility for unrestricted means}
+Fix finite \(n\), \(c>0\) and finite absolute tolerance \(\varepsilon\).
+For any procedure returning bounded intervals almost surely under a
+continuous reference law \(F_0\) with finite mean, the infimum of joint
+success over continuous integrable laws is zero.
+
+\textbf{Proof.} Given \(\zeta>0\), choose \(M\) so the fitted upper
+endpoint is at most \(M\) under \(F_0^n\) with probability at least
+\(1-\zeta\). Take \(F=(1-\pi)F_0+\pi G\), with \((1-\pi)^n>1-\zeta\)
+and \(G\) a smooth distribution far enough right that
+\(\mu_F>M+\varepsilon\). With probability at least \((1-\zeta)^2\)
+all observations come from \(F_0\) and the endpoint is at most \(M\).
+Any interval then either misses the content requirement or retains a
+mean at most \(M\). Let \(\zeta\) decrease to zero. This is a direct
+contamination argument in the spirit of Bahadur and Savage \refn{8}.
+
+Even smooth, asymmetric, strictly unimodal examples suffice. Take
+\(F_0\) gamma with shape 2 and rate 1. Use \(G\) gamma with shape
+\(1+\lambda\) and rate \(\lambda>0\). Both modes are 1, so the mixture
+strictly increases to 1 and decreases thereafter, while the contaminating
+mean diverges as \(\lambda\downarrow0\). Both densities are smooth on
+the open half-line and all polynomial moments exist for each mixture.
+
+\sub{Three ways to obtain honest bounds}
+\textbf{Known range.} If \(Y\in[A,B]\) almost surely, \(R=B-A\),
+then \(|\D|\le(1-p)R\) by splitting the mean inside and outside.
+Requiring content \(\max(c,1-\varepsilon/R)\) suffices. The full known
+range always works. Sample extrema are not known support bounds.
+
+\textbf{Standardised target.} For \(0<\sigma^2<\infty\),
+\(p\D=\operatorname{Cov}(Y,\I_I)\), hence
+\[
+ |\D|/\sigma\le\sqrt{(1-p)/p}.
+\]
+A content guarantee at \(\max(c,1/(1+\tau^2))\) ensures
+\(|\D|\le\tau\sigma\), without estimating \(\sigma\). At \(\tau=.05\)
+this requires at least .997506 content, often impractical. A known
+upper bound on \(\sigma\) converts the result to an absolute guarantee.
+
+\textbf{Known tail information.} Page 5 gives a data-dependent bound
+for a known range. Page 6 gives an alternative for unbounded data with
+a known variance bound. Finite variance alone gives no uniform absolute
+guarantee over arbitrary scales.
+\newpage
+\hd{05\quad SIMULTANEOUS INFERENCE}{A joint guarantee using the full sample}
+Assume iid continuous observations with known support in \([A,B]\).
+Fix \(n,c,\alpha\) and split the failure probability into
+\(\alpha_s+\alpha_t+\alpha_d=\alpha\). The implementation uses
+\((.5,.3,.2)\alpha\). The simpler version using only the first and
+third components can omit the tail calculation and reallocate its budget.
+
+\sub{Step 1. Protect content over all placements \refn{2,5}}
+Write \(x_i=Y_{(i)}\). For independent uniform order statistics \(U_{(i)}\),
+use the smallest integer \(k\ge2\) such that
+\[
+ \Pp\{\min_{1\le i\le n-k+1}(U_{(i+k-1)}-U_{(i)})\ge c\}
+ \ge 1-\alpha_s .
+\]
+The probability integral transform gives this event for \(F(x_i)\).
+Every closed interval containing at least \(k\) observations contains
+a qualifying block. This gives \(p\ge c\) simultaneously. If no count
+works, return \([A,B]\). The exact scan routine covers \(1/2\le c<1\).
+
+\sub{Step 2. Bound displacement uniformly \refn{9}}
+Write \(W=b-a,\ p=p_F(I),\ m=m_F(I)\). Let \(\widehat m\) be the
+ordinary mean of all observations in \(I\) and
+\(\widehat D=\widehat m-\bar Y\). With
+\(\eta=\sqrt{\log(2/\alpha_d)/(2n)}\), the Dvoretzky--Kiefer--Wolfowitz
+inequality gives \(\|F_n-F\|_\infty\le\eta\) except with probability
+at most \(\alpha_d\). On this event every qualifying interval satisfies
+\[
+ \boxed{|\D(I)|\le C_d(I)=|\widehat D|+
+ \eta\{R+2(1-c)W/c\}.}
+\]
+\textbf{Proof.} For \(h(y)=(y-\widehat m)(\I_I(y)-p)\) we have
+\((P-P_n)h=p(\D-\widehat D)\), where \(P,P_n\) denote population
+and sample averages. The total variation of \(h\) on the support is
+at most \(p(R-W)+(1-p)W+W\). The last term sums the two endpoint
+jumps. The integral of a bounded-variation function against \(P-P_n\)
+is bounded by its variation times \(\eta\), by decomposing into signed
+threshold increments, using left limits where needed. Divide by \(p\)
+and use \(p\ge c\). The argument is simultaneous even though \(h\)
+uses the data. It also gives \(|\mu-\bar Y|\le R\eta\) by taking the
+identity function.
+
+\boxx{The fractional weights that recover the empirical MTI score
+equations are useful for fitting. The displacement bound above uses
+ordinary, unweighted in-interval observations at the final endpoints.}
+\newpage
+\hd{06\quad REFINEMENTS AND PROOF}{Using information from the tails}
+\textbf{Step 3.} Set \(K=n-k+1\). For \(i=1,\ldots,K\), let \(T_i\)
+be the \(1-\alpha_t/(2K)\) quantile of \({\rm Beta}(i,n+1-i)\).
+By the uniform order-statistic law and a union bound,
+\(F(x_i)\le T_i\) and \(1-F(x_{n+1-i})\le T_i\) simultaneously with
+confidence at least \(1-\alpha_t\). For a candidate \([a,b]\) whose
+first and last included ranks are \(i,j\), take \(L=T_i,\ U=T_{n+1-j}\).
+Set \(L=0\) if \(a=A\) and \(U=0\) if \(b=B\).
+
+Let \(\mu_\pm=\bar Y\pm R\eta\), clipped to \([A,B]\).
+Writing \(l=F(a),r=1-F(b)\) and \(m_L,m_R\) for the two excluded
+means gives \(D=l(m-m_L)-r(m_R-m)\), with zero terms for empty tails.
+Consequently \(D\le L(b-A)\) and \(D\le L(\mu+D-A)\).
+The right tail gives analogous bounds on \(-D\). Therefore
+\[
+ \begin{split}
+ C_+&=\min\{L(b-A),L(\mu_+-A)/(1-L)\},\\
+ C_-&=\min\{U(B-a),U(B-\mu_-)/(1-U)\},\\
+ C(I)&=\min\{(1-c)R,\ C_d(I),\ \max(C_+,C_-)\}.
+ \end{split}
+\]
+\boxx{\textbf{Joint theorem.} Select any qualifying interval with
+\(C(I)\le\varepsilon\). Return the full support if no candidate qualifies.
+The resulting interval has content at least \(c\) and absolute population
+mean displacement at most \(\varepsilon\) jointly with probability at
+least \(1-\alpha\).}
+
+\textbf{Proof.} All three simultaneous events hold together except on
+a set of probability at most \(\alpha_s+\alpha_t+\alpha_d\). On their
+intersection every accepted interval satisfies both requirements.
+The support fallback has mass one and displacement zero. No independence
+between the events is required. A guarantee conditional on avoiding the
+fallback does not follow.
+
+\sub{Unbounded observations with known \(\sigma\le S\)}
+Use Step 1 and a DKW event. Allocate the remaining error probability
+\(\alpha_m>0\) to \(|\bar Y-\mu|\le S/\sqrt{n\alpha_m}\) by Chebyshev.
+For finite candidate endpoints the variation of
+\((y-\widehat m)\I_I(y)\) is \(2W\). Thus the same reasoning gives
+\[
+ |\D(I)|\le|\widehat D|+2W\eta/c+S/\sqrt{n\alpha_m}.
+\]
+Use \(\alpha_s+\alpha_d+\alpha_m=\alpha\) and the whole line on
+failure. This analytical alternative can be conservative.
+\newpage
+\begingroup\fontsize{10.95}{13.45}\selectfont
+\hd{07\quad LARGE-SAMPLE BEHAVIOUR}{Does the cost of certification vanish?}
+\textbf{Proposition 5.} Suppose the support is the known compact
+interval \([A,B]\), \(F\) is continuous and strictly increasing on it,
+and \(0<c<1,\ \varepsilon>0\) are fixed. Use the full grid of all
+blocks of at least \(k\) observations on page 8, with fixed positive
+error allocations and Steps 1--3. As \(n\to\infty\), the selected width
+converges almost surely to \(V_c(\varepsilon)\). If the population
+minimiser is unique, both endpoints converge almost surely. No
+unimodality assumption is needed.
+
+\sub{Proof}
+\textbf{1. The count fraction converges to the target.} For uniform
+data, \(\max_i|U_{(i)}-i/n|\to0\) almost surely by uniform convergence
+of the empirical distribution. Hence every \(k\)-point span differs
+from \((k-1)/n\) by at most twice this maximum, uniformly in \(k\).
+For any small \(h>0\), counts with fractions approaching \(c-h\) and
+\(c+h\) have scan success probabilities tending to zero and one,
+respectively. By monotonicity the threshold exists eventually and
+\(k/n\to c\).
+
+\textbf{2. No limiting interval can be too short.} On an almost-sure
+path let \(e_n=\|F_n-F\|_\infty\to0\). Every block considered has mass
+at least \(k/n-2e_n\). Thus the mass is eventually bounded away from
+zero. The variation argument on page 5 with \(e_n\) in place of \(\eta\)
+gives uniform convergence of ordinary empirical displacements to their
+population counterparts on these blocks. The beta tail bounds also
+approach their rank fractions uniformly from above up to \(o(1)\):
+for each \(i\), apply the uniform DKW event at failure probability
+\(\alpha_t/(2K)\) to \(U_{(i)}\), giving
+\(T_i\le i/n+\sqrt{\log(4K/\alpha_t)/(2n)}\).
+For the reverse bound, the same event puts probability at most
+\(\alpha_t/(2K)\) below the corresponding lower endpoint.
+Therefore rank errors, mean errors and all margins vanish almost surely.
+The denominators \(1-L,1-U\) stay away from zero since
+\(K/n\to1-c\). Each component of \(C\) bounds \(|D|\) up to a uniform
+\(o(1)\), including the range term because \(p\ge c-o(1)\).
+Compactness and continuity imply that every subsequential limit is
+feasible, including limits of full-range fallbacks.
+
+\textbf{3. Approximate the optimum from inside the constraints.}
+At content \(c\), move an optimal window slightly toward the MPI,
+if necessary, to achieve strict mean slack. Enlarge it slightly to
+mass above \(c\) while preserving slack. Continuity of \(Q\) permits
+arbitrarily small width changes. Approximate both endpoints by sample
+order statistics. These blocks eventually exceed the required count
+and pass \(C_d\) because its margin tends to zero. Taking arbitrarily
+close approximations proves the upper limit, completing the proof.
+\endgroup\newpage
+\hd{08\quad NUMERICAL CHECK}{What the guarantee costs}
+The experiment uses independent beta samples on the known range
+\([0,1]\), 5,000 replications per law and sample size, \(c=.90\) and
+95\% confidence. The permitted displacement is in response units,
+not standard deviations. We compare the shortest count-qualified block
+at the full 95\% content confidence with the joint rule on pages 5--6.
+The latter tries every block of size at least \(k\), plus the intervals
+from a known support endpoint to an order statistic. It returns the
+shortest passing candidate, including the full support if necessary.
+
+\begin{center}\small\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}lrr rr rr r@{}}
+\toprule
+&&&\multicolumn{2}{c}{Content only}&\multicolumn{2}{c}{Joint rule}&Full range\\
+Law & \(n\)&\(\varepsilon\)& Width& Both&Width&Both& fallback\\\midrule
+Beta(2,5)&100&.025&.610&97.62\%&1.000&100\%&99.76\%\\
+&200&.025&.563&93.46\%&.969&100\%&0\%\\
+&500&.025&.534&81.88\%&.678&100\%&0\%\\
+&500&.050&.534&97.74\%&.585&99.48\%&0\%\\\midrule
+Beta(1,5)&500&.025&.417&53.66\%&.640&99.96\%&0\%\\
+Beta(4,4)&500&.025&.588&97.34\%&.692&100\%&0\%\\\bottomrule
+\end{tabular}\end{center}
+{\small\color{slate}Width is the Monte Carlo mean. Both is the percentage
+meeting both population requirements. The largest possible Monte Carlo
+standard error for these percentages is 0.71 percentage points. A result
+of 100\% means zero observed failures. The theorem supplies the guarantee.}
+
+\sub{Interpretation}
+Under Beta(2,5) the content-only procedure becomes narrower with
+larger samples. Its joint success falls because its target can exclude
+too much of the upper tail. At \(n=500\), the joint procedure costs
+27\% more width at .025 but only 10\% more at .050. At \(n=100\)
+and .025, success comes almost entirely from returning the full range.
+A very wide interval can also avoid the literal fallback. Report both
+its frequency and the width.
+
+True content uses the beta CDF \(F_{a,b}\). For endpoints \(l,u\) the
+retained mean is
+\[
+ \frac{a}{a+b}\frac{F_{a+1,b}(u)-F_{a+1,b}(l)}
+ {F_{a,b}(u)-F_{a,b}(l)} .
+\]
+The procedure does not use the beta law. It uses the known range.
+The comparisons illustrate the cost of simultaneous protection under
+one error allocation. They do not establish optimality of these bounds.
+\newpage
+\hd{09\quad LITERATURE AND POSITIONING}{What could be new?}
+\textbf{The starting point.} Relaxed quantile regression \refn{1} uses a
+product of endpoint residuals. The indexed MTI preprint \refn{2},
+Sections 4 and 8, already describes signed tilt, shortest and equal-tail
+recovery, a calibrated scan and a hybrid posterior screen. Distinguish
+that version from later implementations. A scan used only to initialise
+a fit cannot protect endpoints subsequently moved without a count check.
+
+\textbf{A close mathematical precedent.} The shadow of a point mass
+\(c\) at \(\mu+\delta\) in \(F\) is a quantile slice of mass \(c\)
+with that barycentre when feasible \refn{3, Example 4.7}. It is least
+in convex order among competing submeasures of that mass and mean.
+This explains a dispersion property at fixed tilt. Zonoid trimming
+\refn{4} studies the broader set of means attainable by reweighting.
+Neither fixed-barycentre result alone specifies how much mean change
+a user will accept in exchange for a shorter interval.
+
+\textbf{The appropriate comparison depends on the decision.}
+Shortest tolerance regions \refn{5} prioritise size. Separate tail
+control \refn{6} limits the two exclusion probabilities. One-sided limits
+address directional failures. Forecast scoring \refn{7} distinguishes
+the incentives for reporting different interval functionals. A shift
+constraint can permit substantial tail imbalance, and equal tail
+probabilities can exclude unequal first moments. If a mode or a gap is
+important, compare with disconnected regions as well.
+
+\textbf{Novelty assessment.} Searches covered tolerance and prediction
+intervals, asymmetric trimming, prescribed barycentres, constrained
+coverage and distributional confidence bounds \refn{8--10}. I found
+no direct match for the particular combination of a retained-mean
+budget, reciprocal-density width geometry and joint full-sample rule.
+The clipping formula is a short consequence of unimodality, and the
+confidence ingredients are classical. The stronger research claim would
+concern the frontier and demonstrably useful joint inference. This is
+a scoped literature assessment, not a priority determination.
+
+\sub{Selected sources}
+\begingroup\fontsize{8.9}{10.5}\selectfont\setlength{\parskip}{1.5pt}
+\src{1}{Pouplin et al. (2024). Relaxed quantile regression.}{https://arxiv.org/abs/2406.03258}
+\src{2}{De Leon, Prado and Sans\'o. MTI preprint, indexed text, Sections 4 and 8.}{https://arxiv.org/abs/2607.26098}
+\src{3}{Beiglb\"ock and Juillet (2016). On a problem of optimal transport under marginal martingale constraints.}{https://irma.math.unistra.fr/~juillet/papers/MartingaleTransport_BJ_revised.pdf}
+\src{4}{Koshevoy and Mosler (1997). Zonoid trimming for multivariate distributions.}{https://wisotypo3.uni-koeln.de/sites/statistik/pdf_publikationen/1997_KoshevoyM97.pdf}
+\src{5}{Di Bucchianico, Einmahl and Mushkudiani (2001). Smallest nonparametric tolerance regions.}{https://doi.org/10.1214/aos/1013203456}
+\src{6}{Adepoju and Krishnamoorthy (2026). Nonparametric tolerance intervals controlling both tails.}{https://doi.org/10.1080/02664763.2025.2520339}
+\src{7}{Brehmer and Gneiting. Scoring interval forecasts.}{https://arxiv.org/abs/2007.05709}
+\src{8}{Romano and Wolf (2000). Finite sample nonparametric inference and large sample efficiency.}{https://doi.org/10.1214/aos/1015951997}
+\src{9}{Massart (1990). The tight constant in the Dvoretzky--Kiefer--Wolfowitz inequality.}{https://doi.org/10.1214/aop/1176990746}
+\src{10}{Snell et al. (2023). Quantile risk control.}{https://arxiv.org/abs/2212.13629}
+\endgroup
+\end{document}

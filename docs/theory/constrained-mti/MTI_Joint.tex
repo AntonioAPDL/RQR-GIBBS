@@ -1,0 +1,572 @@
+\documentclass[11pt]{article}
+\usepackage[paperwidth=7.55in,paperheight=10.2in,left=.69in,right=.69in,top=.79in,bottom=.75in,headheight=15pt,headsep=16pt,footskip=26pt]{geometry}
+\usepackage{lmodern,amsmath,amssymb,microtype,booktabs,fancyhdr,tikz}
+\definecolor{ink}{HTML}{182E42}\definecolor{sea}{HTML}{006E69}\definecolor{copper}{HTML}{AE4A22}\definecolor{slate}{HTML}{496174}
+\usepackage[colorlinks=true,urlcolor=sea,linkcolor=sea,pdftitle={Joint tolerance guarantees without splitting}]{hyperref}
+\pagestyle{fancy}\fancyhf{}\fancyhead[L]{\sffamily\small\bfseries\color{sea}STATISTICAL INFERENCE}\fancyhead[R]{\sffamily\small\color{slate}Joint inference \quad / \quad MTI}
+\fancyfoot[L]{\color{slate}\sffamily\footnotesize Research note \quad \textbullet\quad December 2026}
+\fancyfoot[R]{\color{sea}\sffamily\small\bfseries\thepage\enspace / \enspace 12}
+\renewcommand{\headrulewidth}{.35pt}
+\setlength{\parindent}{0pt}\setlength{\parskip}{4.1pt}
+\newcommand{\E}{\mathbb E}\newcommand{\R}{\mathbb R}\newcommand{\I}{\mathbf1}
+\newcommand{\hd}[2]{{\sffamily\bfseries\small\color{copper}#1\par}\vspace{1pt}{\sffamily\bfseries\fontsize{22}{24}\selectfont #2\par}\vspace{3pt}}
+\newcommand{\sub}[1]{\par\vspace{4pt}{\sffamily\bfseries\color{sea}\large #1\par}\nopagebreak}
+\newcommand{\boxx}[1]{\par\begingroup\setlength{\fboxsep}{9pt}\colorbox{sea!7}{\parbox{\dimexpr\linewidth-18pt}{#1}}\par\endgroup}
+\newcommand{\refn}[1]{{\color{slate}\sffamily\footnotesize[#1]}}
+\newcommand{\src}[3]{\par\noindent\hangindent=19pt\makebox[19pt][l]{\color{sea}\bfseries #1}#2 \href{#3}{\textsf{Source}}}
+\linespread{1.065}\begin{document}\color{ink}\raggedbottom
+\setlength{\abovedisplayskip}{6pt}\setlength{\belowdisplayskip}{6pt}
+\newcommand{\D}{D_F}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\EE}{\mathcal E}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\ind}{\mathbf{1}}
+\hd{01\quad RESEARCH NOTE}{Joint tolerance without sample splitting}
+{\large\color{sea}Shorter intervals with a bound on retained-mean displacement\par}
+For a sample of 200 from a Beta(2,5) population on \([0,1]\), the
+previous rule returned an interval wider than .95 in 96\% of samples.
+The task was to retain at least 90\% of the population and keep its
+retained mean within .025 of the original mean, jointly with 95\%
+confidence. A refinement reduced mean width from .9685 to .7264.
+It has a useful property for deployment. On every sample, it can
+return an interval at least as short as the earlier rule.
+
+\sub{The inferential target}
+Take \(n\) iid observations from a continuous law \(F\) on a known
+finite range \([A,B]\). Rescale to \(X=(Y-A)/(B-A)\). Divide the
+absolute displacement allowance by \(B-A\) to obtain \(\eps\).
+For \(I=[a,b]\subseteq[0,1]\), put
+\[
+ \mu=\E X,\quad p(I)=\Pp(X\in I),\quad
+ m(I)=\E[X\mid X\in I],\quad D(I)=m(I)-\mu .
+\]
+The joint requirement for the selected interval is
+\[
+ \boxed{\Pp_{F^n}\{p(\widehat I)\ge c,\ |D(\widehat I)|\le\eps\}
+ \ \ge\ 1-\alpha.}
+\]
+Here \(F\) denotes the rescaled law. Fix \(n,c,\eps,\alpha\), the
+range and the rule before observing data. Zero content fails the
+requirement. We use contiguous intervals, \(1/2\le c<1\) and
+\(0<\alpha<1\). Means concern future observations. The guarantee
+averages over training samples, including any full-range fallback.
+
+\boxx{\textbf{Two choices.} Use \texttt{nested} to preserve the previous
+rule's width on every sample or improve it. Use \texttt{guard} if
+average width is the priority and an occasional increase is acceptable.
+Both use the full sample. Each protects both requirements. Taking the
+shorter of two separately certified outputs is generally unjustified.}
+
+\sub{What changed}
+The earlier method paid for each tail rank separately and bounded
+missing probability at the most adverse value. We calculate how often
+the old rank bounds fail together, use the observed tail values, and
+test the two directions of mean shift separately. Pages 2--7 give the
+proofs. Pages 8--10 report experiments and limits. Page 11 studies auxiliary simulation. Page 12 connects
+the arguments to the literature. All results refer to the rules specified
+here, independently of the numerical behaviour of an MTI optimiser.
+\newpage
+\hd{02\quad STARTING POINT}{The original full-data rule}
+Write \(x_i=X_{(i)}\). Let \(U_{(i)}\) be order statistics of \(n\)
+independent uniforms. For a count \(k\), define the scan failure probability
+\[
+ s_k=\Pp\{\min_{1\le i\le n-k+1}(U_{(i+k-1)}-U_{(i)})<c\}.
+\]
+Use the smallest \(k\) with \(s_k\le\alpha/2\). On the complementary
+event for \(U_i=F(X_i)\), every interval containing at least \(k\)
+observations has content at least \(c\). It contains a consecutive block
+of \(k\) points. If no such count exists, return the full known range.
+This is the scan principle used in earlier work \refn{1--3}.
+
+\sub{Exact evaluation}
+For \(h=n-k+1,\ M\sim{\rm Bin}(n,2(1-c))\),
+\[
+ 1-s_k=\sum_{v=2h}^n \Pp(M=v)2^{-v}
+ \sum_{l=h}^{v-h}\left[\binom vl-\binom v{h-1}\right].
+\]
+To see this, move a window of length \(c\) across the unit interval.
+Only the outer strips of length \(1-c\) matter. Conditional on \(M=v\),
+fold the right strip onto the left. The ordered labels are fair independent
+signs. With \(l\) left labels, the outside count starts at \(v-l\)
+and ends at \(l\), moving up for a left label. Reflect the path before
+its first visit to \(h-1\). Exactly \(\binom v{h-1}\) paths fail for
+each admissible \(l\). Equality at a fixed spacing has probability zero.
+
+\sub{How the earlier rule controlled displacement}
+Set \(K=n-k+1\), \(H_i={\rm Beta}^{-1}_{i,n+1-i}(1-.3\alpha/(2K))\).
+For endpoints \(x_i,x_{n+1-j}\), bound the excluded masses by
+\(L=H_i,\ R=H_j\), using zero at a known support endpoint. The original
+union bound costs \(.3\alpha\). A DKW event \refn{4} of cost \(.2\alpha\)
+gives \(\|F_n-F\|_\infty\le\eta=\sqrt{\log(2/(.2\alpha))/(2n)}\)
+and \(\mu_\pm=\bar X\pm\eta\) clipped to \([0,1]\) bracket \(\mu\).
+The original directional bounds are
+\[
+ D\le\min\{Lb,L\mu_+/(1-L)\},\qquad
+ -D\le\min\{R(1-a),R(1-\mu_-)/(1-R)\}.
+\]
+Indeed \(D\le Lm=L(\mu+D)\) by decomposing the mean over both
+tails and the interval. Reflect \(X\) for the other side. Page 3
+gives the other two bounds used by the original procedure.
+\newpage
+\hd{03\quad SIMULTANEOUS RANK BOUNDS}{Using observed tail values}
+All candidates have observed endpoints or a known range endpoint.
+We search every block of size \(k\) or larger and the qualifying intervals with one or both endpoints at the support boundaries. The earlier procedure also used \(|D|\le 1-c\) and
+\[
+ |D|\le|\widehat m-\bar X|+\eta\{1+2(1-c)(b-a)/c\},
+\]
+where \(\widehat m\) is the ordinary in-interval mean. To prove the latter,
+integrate \(g(x)=(x-\widehat m)(\ind_I(x)-p)\) against \(P-P_n\).
+This gives \(p(D-\widehat m+\bar X)\). The total variation of \(g\)
+is at most \(p+2(1-p)(b-a)\), including endpoint jumps. Apply the
+DKW bound and divide by \(p\ge c\).
+
+\sub{A signed integral test}
+Consider the negative displacement direction. For \(t=\mu-\eps\),
+\[
+ p(D+\eps)=\eps-\E[(X-t)\ind_{X\notin I}].
+\]
+Thus an upper bound of \(\eps\) on the excluded integral certifies
+\(D\ge-\eps\). Replace \(t\) by its lower bound \(t_0=\mu_- -\eps\).
+Integration by parts gives the left and right contributions
+\[
+ (a-t_0)F(a)-\int_0^a F(x)\,dx,\quad
+ (b-t_0)(1-F(b))+\int_b^1 (1-F(x))\,dx .
+\]
+For each endpoint probability take its upper bound when its coefficient
+is positive and its lower bound otherwise. On a gap \([x_j,x_{j+1}]\),
+bound \(F\) below by its lower bound at \(x_j\) and above by its upper
+bound at \(x_{j+1}\). Apply the same rule to \(1-X\) for survival
+probabilities. Use \(x_0=0,x_{n+1}=1\). Summing gap lengths times
+these bounds evaluates both integrals. Reflect the entire test to bound
+\(D\le\eps\). This retains evidence of cancellation between the tails.
+
+\sub{Two alternative benchmarks}
+For \texttt{rank} and \texttt{integral}, write \(r=\alpha-s_k\).
+Use \(.12r\) for a two-sided DKW mean bracket and \(.44r\) per
+tail. Within a tail choose the largest common \(z\) whose simultaneous
+beta intervals with quantiles \(.2z,1-.8z\) have crossing probability
+at most \(.44r\). Compute it by conditioning a rate-\(n\) Poisson process
+on total count \(n\), convolving independent increments at each cutoff
+and discarding states violating rank inequalities \refn{5--7}.
+The first procedure uses the two directional bounds on page 2.
+The second also admits intervals passing both signed integral tests.
+\newpage
+\hd{04\quad A SINGLE BOUNDARY}{When one binomial test is enough}
+To protect \(D\ge-\eps\), write \(r_b=\Pp(X>b)\). Removing the
+lower tail only raises the retained mean at a fixed upper endpoint.
+In particular, the bound on page 2 implies
+\[
+ D<-\eps\quad\Longrightarrow\quad
+ r_b>q_*=\frac{\eps}{1-\mu+\eps}.
+\]
+We can therefore test whether the excluded right mass is small enough.
+It is unnecessary to cover every rank with a separate confidence limit.
+
+\sub{Theorem 1. Directional count test}
+Let \(d\) be the permitted error in this direction. Let \(N_b\) count
+observations strictly above \(b\). Use \(q_0=\eps/(1-\mu_-+\eps)\).
+Certify the direction if \(b=1\) or
+\[
+ \Pp\{{\rm Bin}(n,q_0)\le N_b\}\le d .
+\]
+The chance of falsely certifying this direction for \emph{any} candidate
+while the mean bracket holds is at most \(d\).
+
+\textbf{Proof.} Use the population cut \(b_*\) with right mass \(q_*\)
+for positive \(\eps\). Every false endpoint has \(b<b_*\), hence
+\(N_b\ge N_{b_*}\). Since \(q_0\le q_*\), the displayed probability
+is at least the binomial CDF at \(N_{b_*}\) with parameter \(q_*\).
+This last value is a valid discrete lower-tail \(p\)-value. The result
+follows by inclusion of events, without conditioning on the estimated
+mean. If \(\eps=0\) the count test passes only the known boundary.
+Use \(1-X\) for the other direction. Both tests can reuse all data.
+
+\sub{What the count throws away}
+The count test treats every excluded upper value as potentially as
+large as 1. For example, two samples with four observations above
+\(b=.5\) produce the same count. If the full sample means agree, the
+test cannot distinguish four values near .52 from four near .99.
+The next procedure uses their magnitudes.
+
+\boxx{\textbf{Simplest implementation.} The \texttt{count} rule allocates
+\(.12(\alpha-s_k)\) to the mean bracket and \(.44(\alpha-s_k)\)
+to each direction. For \(b=x_{n+1-j}\) the condition is equivalent
+to comparing the \(1-d\) beta quantile for rank \(j\) with \(q_0\).
+No Bonferroni factor for the number of ranks appears. This equivalence
+uses a single fixed population threshold for each direction.}
+\newpage
+\hd{05\quad TESTING THE CONDITIONAL MEAN}{A product test over all upper endpoints}
+Fix a lower anchor \(u\) before observing data. For \(J=[u,b]\),
+\(0<\lambda\le1\), and a candidate mean \(v<1\), define
+\[
+ G(x;J,v)=
+ \begin{cases}
+ 1+\lambda\eps/(1-v),&x\in J,\\
+ 1+\lambda(v-x)/(1-v),&x\notin J .
+ \end{cases}
+\]
+Both factors are nonnegative and nondecreasing in \(v\). At the
+true mean,
+\[
+ \E G(X;J,\mu)=1+\lambda\,p(J)(D(J)+\eps)/(1-\mu).
+\]
+Interpret the numerator as \(\int_J(x-\mu+\eps)dF\) for zero mass.
+For a fixed interval violating the lower displacement requirement
+the product over independent observations therefore has expectation
+at most one. Such a nonnegative test statistic is called an e-value
+\refn{8--10}. Direct substitution of selected endpoints would require
+a further argument.
+
+\sub{Theorem 2. Simultaneous directional evidence}
+At \(x>b\), replace \(G\) by the minimum of the inside and outside
+factors. Elsewhere keep \(G\) unchanged. Denote the product of these
+modified factors at \(v=\mu_-\) by \(E_u(b)\). This product is
+nondecreasing in \(b\ge u\): crossing an observation can only increase
+its factor. Let \(I=[a,b]\), \(a\ge u\). If \(D(I)<-\eps\), then
+\(m([u,b])\le m(I)\), so the anchored interval also violates the bound.
+
+\textbf{Proof.} For a fixed anchor let \(b_u\) be the largest
+\(b\in[u,1]\) for which \(\int_{[u,b]}(x-\mu+\eps)dF\le0\).
+The set contains \(u\) and is closed by continuity. On the mean event,
+at every false candidate with \(a\ge u\),
+\[
+ E_u(b)\le E_u(b_u)\le\prod_i G(X_i;[u,b_u],\mu)=Z_u .
+\]
+Crucially \(b_u\) depends on the law alone. Hence \(\E Z_u\le1\).
+Markov's inequality controls the chance of any false pass at threshold
+\(1/d\) by \(d\). If \(b=1\) the direction is automatic.
+
+\boxx{\textbf{Mixtures.} For a fixed probability distribution \(\Pi\)
+over anchors and stakes, use \(\int_{u\le a}E_u(b)\,d\Pi(u,\lambda)\).
+On any false pass it is bounded by the integral of \(Z_u\) over the
+entire prior, with expectation at most one by Tonelli. Do not renormalise
+the prior after observing \(a\). Reflection handles the other direction.}
+\newpage
+\hd{06\quad PRESERVING THE PREVIOUS RULE}{Reusing unused error probability}
+The original rank bounds \(H_i\) on page 2 were charged their summed
+marginal failure probabilities. These events overlap. Their actual
+union probability in one direction is
+\(t=\Pp(\exists i\le K: U_{(i)}>H_i)\).
+The following recursion evaluates it without simulated critical values.
+
+\sub{First crossing calculation}
+Let \(V_j\) be the Lebesgue volume in \([0,1]^j\) where the ordered
+coordinates satisfy their first \(j\) upper bounds. With \(V_0=1\),
+\[
+ V_m=H_m^m-\sum_{j=0}^{m-1}\binom mj V_j(H_m-H_{j+1})^{m-j},
+ \qquad
+ t=\sum_{j=0}^{K-1}\binom nj V_j(1-H_{j+1})^{n-j}.
+\]
+Indeed, at first failure \(j+1\), exactly \(j\) coordinates satisfy
+the earlier cutoffs and all others exceed \(H_{j+1}\). Choose their
+labels and integrate on the two regions. For the first formula restrict
+all coordinates to \([0,H_m]\). For the second use the unit cube.
+The code rounds thresholds \emph{down} on a \(10^{-10}\) grid by
+integer binomial inversion for this probability calculation only.
+This gives a conservative upper bound \(t^+\), capped at \(.15\alpha\).
+
+\sub{Theorem 3. A nested improvement}
+Keep the earlier scan and DKW event. For each direction retain the
+old rank certificate and add the integral test with upper ranks \(H_i\)
+and lower ranks \(\max(0,i/n-\eta)\) from DKW. Both use existing events.
+The additional error available in each direction is
+\[
+ d_{\rm extra}=\tfrac12\{\alpha-s_k-.2\alpha-2t^+\}.
+\]
+Run the combined directional tests on page 7 at this level. Accept
+each direction if any of its protected tests passes. Also retain the
+original two absolute bounds. Choose the shortest accepted interval
+among count-eligible candidates. Always include the full range.
+
+\boxx{\textbf{Proof.} A failure implies scan failure, DKW failure,
+a rank crossing or a false directional pass on the mean event. The
+union bound is at most \(\alpha\). Every interval admitted by the prior
+procedure is still admitted, hence on every sample
+\(\operatorname{width}(\widehat I_{\rm nested})\le
+\operatorname{width}(\widehat I_{\rm prior})\).
+The inequality concerns width. Actual content and actual mean shift
+can change in either direction.}
+\newpage
+\hd{07\quad SPECIFICATION AND LIMITS}{How to combine the tests}
+Let \(r=\alpha-s_k\). Outside \texttt{nested}, use a DKW bracket with
+failure probability \(.12r\) and allow \(d=.44r\) in each direction.
+In \texttt{nested} retain the prior bracket and use \(d_{\rm extra}\)
+for extra tests. These choices and the following weights are fixed
+designs, informed by pilot experiments. They are not estimated on
+the sample to be certified.
+
+\textbf{Edge.} Use anchor 0 and stake 1. \textbf{Mix.} Give anchor
+0 probability .60 and use a Beta(1,4) law for the remaining .40.
+Independently use stakes \(1,.8,.4,n^{-1/3}\) with probabilities
+\(.57,.24,.14,.05\). Integrate exactly by adding masses over gaps
+between consecutive observations, since the product stays constant
+within each gap. \textbf{Blend.} Average the two e-values with weight
+.90 on Edge if \(n\eps\le6\), otherwise .22. Compare to \(1/d\).
+
+\textbf{Guard.} At \(n\eps\le6\) use Blend alone. Otherwise split
+the directional allowance equally between Blend and Count and accept
+either in that direction. Combine the two directions by requiring both.
+Use this same logic with \(d_{\rm extra}\) for Nested. If the available
+extra budget vanishes, omit the extra tests. The search, including
+selection across different successful tests in each direction, is valid
+by the simultaneous bounds. No sample splitting is involved.
+
+\sub{Theorem 4. Convergence of width}
+Suppose \(F\) has a positive continuous density on \((0,1)\), the
+whole unit interval is its support, and \(\eps>0\). The widths from
+Nested and Guard converge almost surely to the shortest population
+width at \(p\ge c, |D|\le\eps\). Unique optimisers give endpoint
+convergence. For this asymptotic assertion let the design error decrease
+as \(\alpha_n=\alpha/(1+n)^2\), with exact arithmetic. This sufficient condition concerns a sequence of
+designs with decreasing error. The simulations use fixed \(\alpha=.05\).
+
+\textbf{Proof.} Summability and Borel--Cantelli give eventual feasibility,
+so compactness gives the lower limit. DKW implies \(k/n\to c\) since
+the error at polynomial confidence vanishes. Any optimum can be
+approximated by strictly feasible intervals: trim to content \(c\) at
+the same mean by sliding a subwindow, move slightly toward zero tilt,
+then enlarge slightly. Approximate by order statistics. The prior DKW
+test eventually passes these candidates. For Guard, nearby fixed anchors
+below the limiting lower endpoint retain strict slack by continuity
+(use the atom at zero if needed). The upper endpoint exceeds \(\mu-\eps\),
+so clipping is inactive there eventually. The empirical mean of the
+unit-stake increment is uniformly positive on these anchors by uniform
+convergence of interval masses and first moments. Increments are bounded
+for fixed \(F\). Thus the \(n^{-1/3}\) stake gives log evidence of order
+at least \(n^{2/3}\), exceeding the logarithmic threshold. Reflect for the
+opposite side. Taking arbitrarily close approximations proves the claim.
+\newpage
+\hd{08\quad PAIRED EXPERIMENTS}{Width and joint success}
+The 18 primary settings cross \(n=100,200,500\), Beta(1,5), Beta(2,5)
+and Beta(4,4), and \(\eps=.025,.05\) on \([0,1]\). Each uses 5,000
+fresh samples at \(c=.90,\ 1-\alpha=.95\). All procedures receive the
+same samples in each setting. The 24 stress settings on page 9 and
+four additional settings at \(c=.95\) use 3,000 samples each. Evaluation
+uses the true CDF and truncated first moments, without test-sample noise.
+
+\begin{center}\small\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}lrrrr@{}}\toprule
+&\multicolumn{3}{c}{Mean width across settings}&Lowest joint\\
+Method & Primary&Stress&\(c=.95\)& success, all 46\\\midrule
+Previous rule&.781&.791&.766&98.83\%\\
+Rank&.750&.782&.705&98.70\%\\
+Integral&.726&.781&.698&97.83\%\\
+Count&.686&.758&.700&98.37\%\\
+Edge&.671&.822&.687&97.83\%\\
+Mix&.697&.798&.696&97.83\%\\
+Blend&.671&.786&.689&97.83\%\\
+Guard&.674&.770&.690&97.83\%\\
+Nested&.700&.784&.699&97.83\%\\\midrule
+Content only&.556&.530&.674&0.00\%\\
+Empirical filter&.556&.598&.674&37.23\%\\\bottomrule
+\end{tabular}\end{center}
+{\small\color{slate}The last two rows lack joint protection. Content only
+uses the same scan count. The empirical filter chooses the shortest
+exactly \(k\)-point block passing the raw mean check, with full-range
+fallback. The final column reports a minimum over settings, not a
+confidence limit.}
+
+\sub{How much width did the stronger tests save?}
+The reduction in primary mean width was 10.4\% for Nested and 13.7\%
+for Guard. Paired Monte Carlo standard errors for the absolute reductions
+were .000116 and .000139. These quantify simulation error for the fixed
+design, not uncertainty about other populations. The confidence bound
+comes from the proofs. Most procedures still substantially overattain.
+
+For Beta(2,5), \(n=200,\eps=.025\), the mean widths were .9685,
+.7264 and .6982 for the original, Nested and Guard rules. The paired
+standard errors of the reductions were .00090 and .00085. All three
+succeeded on all 5,000 samples. The proportions wider than .95 were
+96.02\%, 0\% and 0\%. Nested was never wider in any of the 174,000
+bounded samples. At \(n=100,\eps=.025\) it still exceeded .95 in
+97.2\% of the Beta(2,5) samples.
+\newpage
+\hd{09\quad STRESS TESTS}{When an apparently efficient rule fails}
+The stress design crosses \(n=100,500\) and \(\eps=.025,.05\) with
+six laws. These are Beta(.5,.5), uniform on [.26,.45], and four mixtures
+of uniforms. The mixtures are equally weighted [.05,.20] and [.55,.88],
+a bulk [.19,.21] with 3.2\% on [.999,1], a bulk [.489,.511] with 3\%
+on each of [0,.001] and [.999,1], and a bulk [.02,.04] with 5.3\% on
+[.99,1]. Only the known outer range [0,1] enters estimation.
+
+\sub{Rare extremes can reverse the ranking}
+\begin{center}\small\renewcommand{\arraystretch}{1.14}
+\begin{tabular}{@{}llrrrrr@{}}\toprule
+Law & \(n\)&Previous&Edge&Count&Guard&Nested\\\midrule
+Right extreme &500&.583&.808&.357&.436&.514\\
+Two extremes &500&.204&.998&.201&.201&.201\\
+Two extremes &100&.909&.951&.798&.951&.909\\\bottomrule
+\end{tabular}\end{center}
+{\small\color{slate}Mean width at \(c=.90,\eps=.05\). In the first row
+the bulk is [.19,.21]. The second and third rows share the same law.}
+
+With stake one, a single excluded observation near 1 contributes a factor
+near zero to the negative-shift product. This can erase substantial
+evidence. Edge also ignores cancellation. The binomial count is insensitive
+to extreme magnitudes and was notably useful here. At \(n=100\) Guard
+did not activate Count. This explains why the pilot rule cannot be
+recommended as uniformly superior.
+
+\sub{A lower bound from unseen contamination}
+Let \(F_0\) be a reference distribution below \(1-h\), with mean \(\mu_0\).
+Let \(d_0\) be the largest positive displacement possible at mass at least
+\(c\), obtained by the top \(c\) fraction. Mix in proportion \(\pi\) from a
+continuous distribution supported in \([1-h,1]\) with mean \(\nu\).
+If \(\pi(\nu-\mu_0)>\eps+d_0\), every interval ending below \(1-h\)
+fails under the mixture: it either misses content or its retained mean
+is at most \(\mu_0+d_0\). Conditioning on no contamination gives
+\[
+ \Pp_{F_0^n}(\widehat b\ge1-h)\ge
+ \left[1-\alpha/(1-\pi)^n\right]_+ .
+\]
+For \(F_0\) uniform on [.49,.51], \(c=.90,\eps=.005,\ n=100\),
+\(\pi=.013\) and contamination uniform on [.999,1], the bound exceeds
+81\%. Reflection gives the same bound on reaching .001 at the left.
+A union bound forces width at least .998 with probability above 62\%.
+This is a limitation of uniform validity over continuous laws, not a
+claim that the proposed procedures attain the optimal width.
+\newpage
+\hd{10\quad SUPPORT AND EXTENSIONS}{What changes on an unbounded scale?}
+Without tail information there is no general solution with bounded
+endpoints and a finite absolute allowance. A sufficiently rare continuous
+component far to the right can leave the observed sample unchanged
+with probability arbitrarily close to one while raising the mean without
+bound. Choose a finite high quantile of the original procedure's upper
+endpoint and move the mixture mean above it by more than \(\eps\).
+The joint success probability can be made arbitrarily small \refn{11}.
+
+\sub{A transfer result with a known tail envelope}
+Suppose \(Y\ge0\) and \(\Pp(Y>y)\le e^{-y}\) for \(y\ge T\), with
+\(T=\log(4/\varepsilon_Y)\) fixed in advance for an allowance
+\(0<\varepsilon_Y<1\). Let \(v=(Y-T)_+\) and
+\[
+ Z=\min(Y,T)+v/(1+v).
+\]
+This is strictly increasing and bounded by \(T+1\), so intervals map
+back without changing content. Also \(\E|Y-Z|\le e^{-T}\).
+On any event \(I\) with \(p\ge1/2\), the displacement difference satisfies
+\[
+ |D_Y(I)-D_Z(I)|=
+ |\E[(Y-Z)(\ind_I/p-1)]|\le\E|Y-Z|.
+\]
+Apply a bounded rule to \(Z\) with allowance \(3\varepsilon_Y/4\)
+before rescaling. Invert the endpoints, mapping \(T+1\) to infinity.
+This gives the stated joint guarantee on the original scale. More
+generally, a known bound on \(\E|Y-Z|\) suffices. Optimising transformed
+width need not minimise width after inversion.
+
+\sub{Exponential experiment}
+\begin{center}\small
+\begin{tabular}{@{}rrrrrr@{}}\toprule
+\(n\)&\(\varepsilon_Y\)&Previous&Count&Guard&Nested\\\midrule
+200&.10&\(\infty\)&\(\infty\)&\(\infty\)&\(\infty\)\\
+200&.20&5.591&4.289&4.737&4.737\\
+500&.10&6.539&5.185&5.191&5.657\\
+500&.20&4.166&3.719&3.803&3.816\\
+1000&.10&5.334&4.603&4.702&4.795\\
+1000&.20&3.768&3.464&3.503&3.536\\\bottomrule
+\end{tabular}\end{center}
+{\small\color{slate}Median original-scale width over 2,000 independent
+rate-one exponential samples per setting. Content .90, confidence .95.
+All four procedures used the same transform. All endpoints were finite
+except in the first row, where every upper endpoint was infinite.}
+
+The smallest observed joint attainment was 99.65\%. Better tail
+assumptions can permit greater precision. Estimating the envelope from
+the same data would require additional simultaneous protection.
+\newpage
+\hd{11\quad OPTIONAL RANDOMISED PROCEDURE}{Calibrating all three events together}
+The rank, scan and DKW failures share the same empirical distribution.
+A preliminary experiment with 100,000 independent uniform samples per
+design suggested appreciable overlap. For \(n=100,c=.90\), the upper
+bound \(s_k+2t^++ .2\alpha=.03754\) compared with an estimated union
+probability of .02842 (simulation standard error .00053). This motivated
+a second, independent calibration. An estimated probability on its own
+would not establish finite-sample confidence.
+
+\sub{Theorem 5. Auxiliary Monte Carlo calibration}
+Let \(u\) be the probability of at least one of the three original failures,
+counting both tail directions. All events are functions of uniform order
+statistics under the probability integral transform. For the DKW event
+use the maximum of \(i/n-U_{(i)}\) and \(U_{(i)}-(i-1)/n\) over all ranks.
+Simulate \(M\) independent uniform samples of size \(n\), independently
+of the observed sample. If \(H\) simulated unions occur, put
+\[
+ U=\min\left\{s_k+2t^++ .2\alpha,\
+ {\rm Beta}^{-1}_{H+1,M-H}(1-\delta)\right\},\qquad
+ d_M=\max\{0,(\alpha-\delta-U)/2\}.
+\]
+The second bound is 1 if \(H=M\). Use \(d_M\) in place of the extra
+allowance in Nested. If zero, omit additional tests.
+
+\textbf{Proof.} Inverting the binomial count gives
+\(\Pp_{\rm MC}(u>U)\le\delta\). On the good calibration event with
+positive allowance, conditional on calibration the original failures
+and extra directional tests cost at most \(U+2d_M\le\alpha-\delta\).
+With zero allowance the previous event bound suffices if its analytic
+debit is at most \(\alpha-\delta\), as it is in every design below.
+The unconditional failure probability is then at most \(\alpha\).
+For general use, check the analytic debit condition first. Otherwise
+use deterministic Nested regardless of the simulation. Never repeat
+the calibration to select a favourable seed.
+
+\sub{Observed effect at \(c=.90\)}
+\begin{center}\small
+\begin{tabular}{@{}rrrrr@{}}\toprule
+\(n\)&\(H\) of 100,000& Upper limit & Analytic extra & Simulated extra\\\midrule
+100&2864&.03065&.00623&.00962\\
+200&2491&.02679&.00944&.01155\\
+500&2936&.03140&.00857&.00925\\\bottomrule
+\end{tabular}\end{center}
+Here \(\delta=.0001\). The observed additional budget at \(n=100\)
+reduced Beta(1,5) mean width from .994 to .629 at \(\eps=.05\).
+Across the 18 primary settings mean width fell from .6996 to .6766. The guarantee includes auxiliary randomness. A particular stored seed
+does not have a deterministic coverage proof. This follow-up reused
+evaluation samples and is exploratory.
+\newpage
+\hd{12\quad LITERATURE AND NEXT STEPS}{Which parts have precedents?}
+\textbf{Interval selection.} MTI supplies the mean-displacement target
+\refn{1}. Shortest nonparametric regions and scan statistics \refn{2--3}
+explain the count rule. Separate tail control \refn{12} addresses two
+tail probabilities. Even when each tail is small, one can carry most
+of the excluded first moment. The new tests use that moment explicitly.
+
+\textbf{Confidence bands.} DKW \refn{4} treats all probability levels
+alike. Exact Berk--Jones statistics and boundary crossing computations
+\refn{5--6} motivate rank-specific limits. Quantile risk control \refn{7}
+uses distributional bounds to control functionals of loss. Here the
+signed integral test avoids bounding two large means independently.
+The direct rank calculation is useful as an independent check, though
+it was less efficient than directional testing in the primary designs.
+
+\textbf{Testing.} Fixed-sequence risk control \refn{8}, bounded-mean
+betting \refn{9} and e-value combination \refn{10} supply the general
+logic. Expected shortfall backtesting \refn{13} also uses evidence about
+tail magnitudes. Our problem concerns a selected two-sided interval on
+the same observations used for estimation. The fixed population
+boundary in Theorem 2 is what justifies that reuse.
+
+\textbf{Research status.} The signed test, anchor mixture and nesting
+are derivations in this note. I found no direct match for the complete
+procedure. The ingredients have substantial precedents. Priority and
+optimality remain open. A promising next step is to calculate a single
+crossing probability for the scan and both tails together. This could
+release more error probability without changing the accepted set. Page 11 explores this by simulation. An exact deterministic calculation remains open.
+
+\sub{Sources}
+\begingroup\fontsize{8.85}{10.35}\selectfont\setlength{\parskip}{1.0pt}
+\src{1}{De Leon, Prado and Sans\'o. Mean-tilted intervals, preprint.}{https://arxiv.org/abs/2607.26098}
+\src{2}{Di Bucchianico, Einmahl and Mushkudiani (2001). Smallest nonparametric tolerance regions.}{https://doi.org/10.1214/aos/1013203456}
+\src{3}{Naus (1965). The distribution of the size of the maximum cluster of points on a line.}{https://doi.org/10.1080/01621459.1965.10480810}
+\src{4}{Massart (1990). The tight constant in the Dvoretzky--Kiefer--Wolfowitz inequality.}{https://doi.org/10.1214/aop/1176990746}
+\src{5}{Moscovich, Nadler and Spiegelman. On the exact Berk--Jones statistics and their p-value calculation.}{https://arxiv.org/abs/1311.3190}
+\src{6}{Moscovich and Nadler. Fast calculation of boundary crossing probabilities for Poisson processes.}{https://arxiv.org/abs/1503.04363}
+\src{7}{Snell et al. Quantile risk control.}{https://arxiv.org/abs/2212.13629}
+\src{8}{Angelopoulos et al. Learn then test.}{https://arxiv.org/abs/2110.01052}
+\src{9}{Waudby-Smith and Ramdas. Estimating means of bounded random variables by betting.}{https://arxiv.org/abs/2010.09686}
+\src{10}{Vovk and Wang. E-values, calibration, combination and applications.}{https://arxiv.org/abs/1912.06116}
+\src{11}{Romano and Wolf (2000). Finite sample nonparametric inference and large sample efficiency.}{https://doi.org/10.1214/aos/1015951997}
+\src{12}{Adepoju and Krishnamoorthy. Nonparametric tolerance intervals controlling both tails.}{https://doi.org/10.1080/02664763.2025.2520339}
+\src{13}{Wang, Wang and Ziegel. E-backtesting.}{https://arxiv.org/abs/2209.00991}
+\endgroup
+\end{document}

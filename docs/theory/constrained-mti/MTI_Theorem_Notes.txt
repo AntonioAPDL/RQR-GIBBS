@@ -1,0 +1,186 @@
+CONSTRAINED MEAN-TILTED INTERVALS
+Theorem notes, implementation decisions and open questions
+15 December 2026
+
+This file is a compact research handoff. MTI_Joint.pdf gives proofs and numerical
+results. The companion Constrained_MTI.pdf develops the earlier population and
+empirical theory. The code is a research prototype for iid continuous scalars.
+No result below supplies time-series, regression-conditional or batch-cluster
+coverage. All probability guarantees refer to repeated sampling.
+
+1. WHAT TO OPTIMISE
+
+Write p=P(Y in I), m=E[Y|Y in I], mu=E[Y], D=m-mu. Among contiguous
+intervals minimize width subject to p>=c and |D|<=eps. eps is absolute.
+The target eps must have a substantive interpretation. Taking eps=0 gives
+the mean-preserving interval (MPI). Increasing eps eventually recovers the
+shortest interval. An asymmetric bound is also meaningful when the direction
+of displacement matters. For 0<p<1 the excluded mean is mu-p D/(1-p).
+At zero tilt the retained and excluded means agree, though their tail
+probabilities and higher moments generally differ.
+
+The loss for fitted content q and signed tilt d is
+  rho_q((Y-a)(Y-b)) - q d (a+b-2Y),  rho_q(z)=z(q-1{z<0}).
+With finite second moment, no atoms and distinct finite roots, work in
+(a+b,ab), where the loss is convex. Its stationary equations target mass
+q and mean mu+d. Comparing fitted widths across d is different from direct
+minimisation of the loss over d. The latter compares different objectives.
+
+2. POPULATION RESULTS
+
+For a strictly increasing continuous CDF on an interval let Q be its inverse.
+Every feasible interval of mass above c contains a mass-c subinterval with
+the same mean by sliding a c-window between its extremes. For t in [0,1-c]
+  a=Q(t), b=Q(t+c), W=b-a, d(t)=integral_t^(t+c) Q(v) dv / c - mu.
+On the interior d'(t)=W/c>0. Under strict unimodality or strict monotonicity
+the constrained optimal tilt is the shortest tilt clipped to [-eps,eps].
+This follows from the derivative of width with respect to t and the single
+change of sign across the mode. Multimodal laws require a global comparison.
+
+For positive continuous interior density f, write g=1/f. Then
+  dw/dd = c [g(b)-g(a)]/(b-a).
+The initial gain from relaxing eps is |w'(0)| eps + o(eps). Convex g
+implies convex w by monotonicity of secant slopes. For differentiable g the
+converse holds if w is convex for all sufficiently small contents, by taking
+limits of those secants. Strictly decreasing densities can benefit greatly.
+A mode inside the support is unnecessary.
+
+A further implication for the nested population MPI path is worth keeping.
+For a continuous nested family I_q with P(I_q)=q and D(I_q)=0 at all q,
+the entry score S=inf{q:Y in I_q} is uniform and E[Y|S]=mu, provided
+{S<=q} agrees with membership up to null sets. Integrate Y-mu over these
+events and use the generating half-lines. This is mean independence, not
+full independence. A fitted or freely tilted path need not have this property.
+For a varying tilt d(q) on a nested exact-content path, the integrated
+identity is E[(Y-mu)1{S<=q}]=q d(q). Differentiation gives d(q)+q d'(q)
+as the conditional displacement at almost every q under absolute continuity.
+Do not assume an estimated collection of independently selected intervals
+is nested. The name 'nested' in the new code refers to inclusion of candidate
+menus at one fixed target, not nesting across q.
+
+3. FITTED VERSUS TRUE DISPLACEMENT
+
+The joint target is Pr_{F^n}(p>=c AND |D|<=eps)>=1-alpha. Ordinary
+predictive coverage concerns E p. Posterior content concerns conditioning
+on a model and a realised dataset. Neither is interchangeable with this target.
+For an empirical block of k observations choose q=(k-1)/n. Weight interior
+points one and endpoints one half. Its weighted mean minus the full-sample
+mean is a tilt yielding zero loss subgradients. A zero-tilt fit uses unequal
+fractional endpoint weights. These are identities of the unpenalised
+empirical loss. The post-fit certificate uses actual endpoints, ordinary
+counts and population inequalities. It can be applied after an ECM fit or
+Bayesian menu search if the final intervals are covered by the proof.
+The numerical studies here search the entire stated order-statistic menu.
+
+4. WHAT IS POSSIBLE
+
+No procedure with bounded endpoints can give uniform joint success for a
+fixed finite absolute eps over unrestricted continuous integrable laws.
+An arbitrarily rare component can move the mean arbitrarily far. Even two
+gammas with common mode 1 (shape 2, rate 1, and shape 1+l, rate l) give
+strictly unimodal examples as l decreases to zero. Finite variance without
+a known common upper bound is insufficient. For standardized displacement
+one always has |D|/sigma <= sqrt((1-p)/p) by covariance with the indicator.
+Known bounded support gives |D| <= (1-p)(B-A). Known variance bounds can
+instead be combined with concentration of mu and the conditional mean.
+For compression of unbounded observations, if Z=h(Y) is strictly increasing
+and bounded with E|Y-Z|<=b known, then |D_Y-D_Z|<=b for p>=1/2.
+This follows from |1_I/p-1|<=1. Use eps-b on the compressed scale.
+See tail.py and page 10. Infinite endpoints can result.
+
+5. SIMULTANEOUS CONTENT AND THE EARLIER RULE
+
+Normalize to [0,1] with known bounds and divide eps by B-A. Never use
+sample extrema for the bounds. Fix n,c,alpha,eps and the rule in advance.
+For iid uniforms let s_k be the probability some k-point span has length
+below c. The code computes s_k exactly for 1/2<=c<1 using a reflection
+formula. Choose the first k with s_k<=alpha/2. If no count qualifies, use
+the full range. On the scan event every interval containing at least k
+observations has population content at least c, simultaneously.
+For K=n-k+1 the older rule uses upper beta limits H_i for the first K
+uniform order statistics and their reflection, spending .3 alpha total.
+A DKW event costing .2 alpha brackets mu and yields the bound
+  |D| <= |mean_inside - mean_all| + eta [1+2(1-c) width/c].
+The directional bounds on pages 2-3 use the excluded masses.
+With eps>0 and full compact support, its width is strongly consistent
+under fixed confidence as shown in the companion note.
+
+6. NEW PROCEDURES (THEOREM NUMBERS IN MTI_JOINT.PDF)
+
+Theorem 1, Count. If D < -eps, mass above b exceeds
+eps/(1-mu+eps). Compare the number above b to the binomial at this single
+population boundary, replacing mu by a protected lower bound. Stochastic
+ordering covers every false b at once. Reflect for D>eps. Very inexpensive.
+
+Rank and Integral. Calibrate an unequal two-sided beta band by a Poisson
+boundary-crossing calculation conditional on total n. Integrate the CDF
+envelope over each excluded tail. For t=mu-eps use
+  p(D+eps)=eps-E[(X-t)1_out].
+This allows the two tail moments to offset one another. Reflect for D>eps.
+
+Theorem 2, directional product. Fix a lower anchor u and stake lambda in
+(0,1]. For J=[u,b] use factors 1+lambda eps/(1-v) inside and
+1+lambda(v-X)/(1-v) outside. At v=mu the expected factor is
+1+lambda p(J)(D(J)+eps)/(1-mu). For X>b clip the outside factor to at
+most the inside factor. The resulting product increases with b and v.
+If [a,b] violates the negative direction, then every anchor u<=a is also
+unsafe at b. At the fixed last unsafe b for each anchor, the unmodified
+product has expectation at most one. It dominates all relevant clipped
+products on the mean event. Average the products with fixed prior weights,
+discarding anchors above a WITHOUT renormalizing. Markov controls any false
+pass simultaneously. See page 7 for the stakes and anchor laws. Guard
+combines these tests with Count by spending separate directional allowances.
+
+Theorem 3, Nested. Calculate the true cost of the original rank event via
+disjoint first crossings. Use a conservative rational upper bound t+ per
+tail. The extra risk per direction is
+  (alpha - s_k - .2 alpha - 2 t+)/2.
+The code keeps all prior tests, adds signed integral tests on the same
+events, and spends the recovered allowance on directional tests. Accept
+either protected test in each direction, require both signs and the scan.
+The minimum width is no larger on ANY sample than the previous default
+full-grid rule in exact arithmetic. This is not pointwise dominance of
+actual coverage, mean shift or all possible interval procedures.
+
+Theorem 4, asymptotic efficiency. With a positive continuous density on
+the full unit interval, fixed eps>0 and polynomially shrinking summable
+error, Nested and Guard converge almost surely to the oracle width. In
+the mixture a vanishing stake n^(-1/3) produces growing log evidence
+for every strictly feasible interior approximation. Endpoint convergence
+requires uniqueness. The theorem uses exact arithmetic, not a numerical
+routine below its supported alpha range. No claim of a finite-n rate.
+
+Theorem 5, optional Monte Carlo. Simulate the joint original event with
+independent uniforms. Use a one-sided binomial upper confidence bound,
+paying the calibration failure probability from alpha. The resulting
+guarantee averages over independent calibration randomness. A fixed stored
+seed does not give a deterministic proof. Never cherry-pick seeds.
+
+7. EVIDENCE AND RECOMMENDATION
+
+The deterministic final study uses 174,000 paired samples over 46 settings,
+plus a separate 12,000-sample exponential experiment. On 18 primary beta
+settings, mean widths were .78068 prior, .69956 Nested, .67410 Guard,
+.68605 Count and .67097 Edge. Edge can fail badly on width with rare tails.
+Pick Nested to protect prior width or Guard as a prespecified alternative.
+The auxiliary MC follow-up on the same evaluation draws gave .67663.
+Do not select across standalone methods by observed width. For eps=.025,
+n=100, even Nested often returns nearly the whole [0,1]. An unseen-tail
+lower bound is on page 9. Always report width, fallback, joint success,
+and separate failure rates, not just marginal prediction or mean content.
+
+8. OPEN RESEARCH
+
+(a) Derive the joint rank/scan/DKW failure probability deterministically.
+The overlap pilot suggests non-negligible savings, especially at n=100.
+(b) Determine minimax lower bounds for expected width and match them.
+(c) Improve the mean bracket and the mixture stakes without data snooping.
+(d) Preserve original-scale width after nonlinear compression. Optimizing
+compressed width can reverse original-scale rankings.
+(e) Extend to independent clusters or conditional response models only after
+new validity proofs. The scalar PIT event is insufficient in those settings.
+
+Read pages 11-12 for calibration and literature. The preceding results
+are proposed arguments and numerical evidence, not a claim of novelty or
+external peer review. Reproducible inputs and effective assumptions are in
+README.md. Source files include all formulae and references.
