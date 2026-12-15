@@ -42,10 +42,8 @@
 \DeclareMathOperator{\argmin}{arg\,min}
 \newtheorem{proposition}{Proposition}
 \newtheorem{lemma}{Lemma}
-\newtheorem{theorem}{Theorem}
 \renewcommand{\theproposition}{S\arabic{proposition}}
 \renewcommand{\thelemma}{S\arabic{lemma}}
-\renewcommand{\thetheorem}{S\arabic{theorem}}
 \newcounter{algorithm}
 \renewcommand{\thealgorithm}{S\arabic{algorithm}}
 \newenvironment{algorithmblock}[1]{%
@@ -260,7 +258,7 @@ Thus MPI balances omitted tail probability multiplied by average
 tail displacement from the conditional mean. The two omitted tail probabilities
 may differ.
 
-\begin{theorem}[Quantile-window identification]
+\begin{proposition}[Quantile-window identification]
 \label{thm:supp-quantile-window}
 Suppose, in addition, that \(F_x\) is continuous and strictly increasing on
 its support, and let \(Q_x=F_x^{-1}\). Define
@@ -273,7 +271,7 @@ satisfying \(M_{c,x}\{u_c(x)\}=\mu_x\). The corresponding interval is
 \[
 \left[Q_x\{u_c(x)\},Q_x\{u_c(x)+c\}\right].
 \]
-\end{theorem}
+\end{proposition}
 
 \begin{proof}
 Modulo conditional probability-zero portions outside the support, every
@@ -516,7 +514,7 @@ Let \(I_{m,h}(Y)=\ind(|Y-m|<h)\). Away from endpoint atoms,
 \end{align}
 The first equation gives content \(c\). Substitution into the second gives
 \(\E\{YI_{m,h}(Y)\}=c(\mu+\delta)\), which is the retained-mean equation.
-Theorem~\ref{thm:supp-quantile-window} and strict monotonicity of \(M_c\)
+Proposition~\ref{thm:supp-quantile-window} and strict monotonicity of \(M_c\)
 give the quantile-window statement.
 \end{proof}
 
@@ -589,7 +587,7 @@ The same inequalities give one-sided derivatives at a finite-support
 transition.
 \end{proof}
 
-\begin{theorem}[Global profiled-risk identification]
+\begin{proposition}[Global profiled-risk identification]
 \label{thm:supp-profiled-risk}
 Under the conditions of Lemma~\ref{lem:supp-profile-radius}, set
 \(u_c(m)=F\{m-h_c(m)\}\), so \(u_c(m)\in[0,1-c]\). For
@@ -605,7 +603,7 @@ M_c(u_\delta)=\mu+\delta.
 Nondegeneracy gives \(\delta_-<0<\delta_+\), so MPI is an interior
 member. The two raw root-label permutations represent the same ordered
 interval.
-\end{theorem}
+\end{proposition}
 
 \begin{proof}
 Write \(a_c(m)=m-h_c(m)\) and \(b_c(m)=m+h_c(m)\). Continuity gives
@@ -867,7 +865,7 @@ where \(s_i=c-1\) if \(\widehat e_i<0\), \(s_i=c\) if
 \(\widehat w_i=0\) strictly outside, and
 \(\widehat w_i\in[0,1]\) only at fitted roots.
 
-\begin{theorem}[Exact fractional empirical balance]
+\begin{proposition}[Exact fractional empirical balance]
 \label{thm:supp-fractional-balance}
 At any interior subgradient-stationary intercept-only MTI solution,
 there are allocations \(\widehat w_i\in[0,1]\) with the membership convention
@@ -878,7 +876,7 @@ above such that
 \sum_{i=1}^n\widehat w_i y_i
 =nc(\overline y+\delta).
 \]
-\end{theorem}
+\end{proposition}
 
 \begin{proof}
 The endpoint subgradient equations are
@@ -896,7 +894,7 @@ back into either endpoint equation gives
 which is the retained-mean balance.
 \end{proof}
 
-If \(B_n=\#\{i:\widehat e_i=0\}\), then the theorem immediately implies
+If \(B_n=\#\{i:\widehat e_i=0\}\), then the proposition immediately implies
 \[
 P_n(\widehat a<Y<\widehat b)\le c\le
 P_n(\widehat a\le Y\le\widehat b),

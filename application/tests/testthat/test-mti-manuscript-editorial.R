@@ -40,7 +40,7 @@ testthat::test_that("the MPI entry score keeps its population and fixed-ranking 
 
 testthat::test_that("placement identities and the shortest-window reference occur in their theory sections", {
   tilt <- editorial_between(editorial_main, "\\label{prop:mean-tilt}",
-    "\\begin{theorem}[Global identification")
+    "\\begin{proposition}[Global identification")
   testthat::expect_true(grepl("I_{c,\\delta}=[a_\\delta,b_\\delta]", tilt, fixed = TRUE))
   testthat::expect_true(grepl("\\mu-\\frac{c}{1-c}\\delta", tilt, fixed = TRUE))
   testthat::expect_true(grepl("\\mu-1.9\\sigma", tilt, fixed = TRUE))
@@ -104,4 +104,33 @@ testthat::test_that("the reader revision defines the model before candidate sele
   testthat::expect_false(grepl("finite-panel|assurance|approximation layer|external target specification",
                               paste(editorial_main, supplement)))
   testthat::expect_true(grepl("conditional on development", supplement, fixed = TRUE))
+})
+
+testthat::test_that("formal results use propositions consistently with stable labels", {
+  expected <- list(
+    "main.tex" = c("prop:population-characterization", "thm:quantile-window",
+      "prop:mean-tilt", "thm:profiled-mean-tilt"),
+    "rqr-gibbs-supplement.tex" = c("thm:supp-quantile-window",
+      "prop:supp-convex-order", "prop:supp-mean-tilt", "thm:supp-profiled-risk",
+      "thm:supp-fractional-balance", "prop:supp-mti-posterior-proper",
+      "prop:supp-dp-content-law")
+  )
+  for (file in names(expected)) {
+    text <- paste(readLines(file.path(root, file)), collapse = "\n")
+    for (obsolete in c("\\begin{theorem}", "\\end{theorem}",
+                       "\\newtheorem{theorem}", "Theorem")) {
+      testthat::expect_false(grepl(obsolete, text, fixed = TRUE), info = file)
+    }
+    statements <- regmatches(text, gregexpr(
+      "(?s)\\\\begin\\{proposition\\}.*?\\\\end\\{proposition\\}",
+      text, perl = TRUE))[[1]]
+    testthat::expect_length(statements, length(expected[[file]]))
+    for (i in seq_along(statements)) {
+      testthat::expect_true(grepl(paste0("\\label{", expected[[file]][i], "}"),
+                                  statements[i], fixed = TRUE))
+    }
+  }
+  testthat::expect_true(grepl(
+    "Propositions~\\ref{thm:quantile-window} and~\\ref{thm:profiled-mean-tilt}",
+    editorial_main, fixed = TRUE))
 })

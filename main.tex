@@ -47,7 +47,6 @@
 \input{tables/mti_gibbs_decisions_20261118/numbers.tex}
 \DeclareMathOperator{\argmin}{arg\,min}
 \newtheorem{proposition}{Proposition}
-\newtheorem{theorem}{Theorem}
 \newtheorem{corollary}{Corollary}
 \newcounter{algorithm}
 \newenvironment{algorithmblock}[1]{%
@@ -412,10 +411,10 @@ stronger second-moment assumption ensures that the expected MPI loss
 is finite and supports the profiled-risk analysis. This distinction matters
 because the loss grows quadratically in an extreme response.
 
-The next theorem converts the score identities into a quantile-window
+The next proposition converts the score identities into a quantile-window
 functional. This is the object that the unrestricted population loss estimates.
 
-\begin{theorem}[Quantile-window identification]
+\begin{proposition}[Quantile-window identification]
 \label{thm:quantile-window}
 In addition to the conditions of
 Proposition~\ref{prop:population-characterization}, suppose that \(F_x\) is
@@ -434,14 +433,14 @@ b_c(x)=Q_x\{u_c(x)+c\}.
 \]
 If \(F_x\) is symmetric about \(\mu_x\), then
 \(u_c(x)=(1-c)/2\), and the MPI and equal-tailed intervals coincide.
-\end{theorem}
+\end{proposition}
 
-This theorem identifies the unique regular stationary window.
-Theorem~\ref{thm:profiled-mean-tilt} below strengthens that statement to
+This proposition identifies the unique regular stationary window.
+Proposition~\ref{thm:profiled-mean-tilt} below strengthens that statement to
 the unique global expected-loss minimizer by profiling over the half-width.
 The supplement proves these results and records the restricted score
 equations. Under the connected-support and local positive-density conditions
-used in Theorem~\ref{thm:profiled-mean-tilt}, the regular unrestricted
+used in Proposition~\ref{thm:profiled-mean-tilt}, the regular unrestricted
 population intervals form a nested path. If the conditional quantile function
 is continuous at \(p_{\mu,x}=F_x(\mu_x)\) and
 \(Q_x(p_{\mu,x})=\mu_x\), the two endpoints converge to \(\mu_x\) as
@@ -470,7 +469,7 @@ fitted endpoints: the endpoints depend on the data, and the empirical
 objective is nonsmooth when an observation coincides with a root. Finite-sample
 or asymptotic guarantees require a separate empirical-process argument.
 
-For the continuous population model of Theorem~\ref{thm:profiled-mean-tilt},
+For the continuous population model of Proposition~\ref{thm:profiled-mean-tilt},
 write \(I_{t,0}\) for the MPI of content \(t\) and define the entry score
 \[
  S_F(y)=\inf\{t\in(0,1):y\in I_{t,0}\},
@@ -567,7 +566,7 @@ by profiling over the unique content-\(c\) radius at each midpoint and
 differentiating the profiled risk; the supplement gives the radius and
 envelope-derivative argument.
 
-\begin{theorem}[Global identification of the MTI target]
+\begin{proposition}[Global identification of the MTI target]
 \label{thm:profiled-mean-tilt}
 Suppose that the support closure is an interval (possibly with infinite
 endpoints), \(F\) is absolutely continuous and strictly increasing between its
@@ -585,7 +584,7 @@ M_c(u_\delta)=\mu+\delta.
 \]
 Nondegeneracy gives \(M_c(0)<\mu<M_c(1-c)\), so MPI is the interior
 special case \(\delta=0\).
-\end{theorem}
+\end{proposition}
 
 The effect of changing the tilt can be seen directly by differentiating
 the retained mean with respect to the lower tail probability,
@@ -982,7 +981,7 @@ outcomes. Exact binomial bounds quantify Monte Carlo uncertainty. The
 calibration assessment and validation concern the specified distributions;
 a distribution-free tolerance theorem for this rule remains open.
 
-Theorems~\ref{thm:quantile-window}--\ref{thm:profiled-mean-tilt} identify
+Propositions~\ref{thm:quantile-window} and~\ref{thm:profiled-mean-tilt} identify
 the population MTI family and its admissible tilt coordinate. The DP law
 describes posterior content under the response-distribution model. Neither
 supplies a distribution-free tolerance theorem for the fitted-content and tilt selection rule;
