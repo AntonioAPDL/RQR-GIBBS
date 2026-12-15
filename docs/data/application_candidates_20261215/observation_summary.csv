@@ -1,0 +1,5 @@
+"candidate","source_rows","measurement_rows","distinct_unit_ids","sampling_groups","min_measurements_per_group","max_measurements_per_group","missing_responses","distinct_values","largest_tie","descriptive_skewness","repeated_unit_ids","independence_established","interpretation"
+"syringe_diameter",25,150,150,25,6,6,0,148,2,-0.229670625037338,FALSE,FALSE,"Distinct sample slots within hours; independence and physical units require confirmation."
+"tablet_thickness",675,675,15,3,225,225,0,672,2,-0.168180356545424,TRUE,FALSE,"Row-weighted description of repeated measurements; five distinct tablets per size, not 225 independent tablets."
+"tablet_weight",137,137,137,1,137,137,0,45,7,-1.48979149961447,FALSE,FALSE,"Part IDs are unique; target value is not a verified lot identifier and units remain ambiguous."
+"gear_diameter",100,100,100,10,10,10,0,26,15,-0.1069575902671,FALSE,FALSE,"Ten source batches; individual rows do not establish iid sampling across batches."

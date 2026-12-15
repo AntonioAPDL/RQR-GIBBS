@@ -80,9 +80,14 @@ source/evidence rejection.
 
 ## Remaining Scientific Questions
 
-Author inquiries are prepared locally and have not been sent. A confirmed
-correction would require a new source/evidence version and a focused impact
-assessment. An unresolved definition should lead to an explicitly descriptive
-or shortened application, not automatic numerical repair. No new simulation
+The measurement definitions remain unresolved in the available source
+material. A confirmed correction would require a new source/evidence version
+and a focused impact assessment. An unresolved definition should lead to an
+explicitly descriptive or shortened application, not automatic numerical repair. No new simulation
 study, method tuning, or needle-shield small-sample extension is authorized
 by this source-analysis update.
+
+The [December 2026 application assessment](mti_application_candidates_20261215.md)
+records the availability and sampling limitations of alternative public
+sources. The existing qualified illustration remains unchanged while a
+replacement has not been established.

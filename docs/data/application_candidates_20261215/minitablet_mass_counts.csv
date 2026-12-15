@@ -1,0 +1,4 @@
+"batch","response","units","recorded_mass_values","source_cells","distinct_values","independence_established","interpretation"
+"B1","tablet mass","mg",10,"B5:B14",5,FALSE,"Ten mass values in one formulation batch; no pooling across batches."
+"B2","tablet mass","mg",10,"C5:C14",6,FALSE,"Ten mass values in one formulation batch; no pooling across batches."
+"B4","tablet mass","mg",10,"D5:D14",8,FALSE,"Ten mass values in one formulation batch; no pooling across batches."

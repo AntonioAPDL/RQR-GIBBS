@@ -270,6 +270,16 @@ historical-tolerance-tables:
 	$(R) tables/generate_tolerance_validation_gibbs_diagnostic_table.R --diagnostics-csv=$(RQR_TOLERANCE_GIBBS_DIAGNOSTIC_SOURCE) --output-dir=$(THEORY_TABLE_DIR)
 
 .PHONY: pharma-source-prepare pharma-source-tables verify-pharma-source test-pharma-source
+.PHONY: application-candidates-prepare verify-application-candidates test-application-candidates
+application-candidates-prepare:
+	$(R) application/scripts/review_mti_application_candidates.R --prepare $(if $(filter true,$(APPLICATION_CANDIDATES_DOWNLOAD)),--download,)
+
+verify-application-candidates:
+	$(R) application/scripts/review_mti_application_candidates.R --verify
+
+test-application-candidates:
+	$(R) -e 'testthat::test_file("application/tests/testthat/test-mti-application-candidates.R",reporter="summary",stop_on_failure=TRUE)'
+
 pharma-source-prepare:
 	$(R) application/scripts/103_review_pharma_source_structure.R --config=$(PHARMA_SOURCE_CONFIG) --mode=prepare --laboratory-file=$(PHARMA_SOURCE_LAB) --process-archive=$(PHARMA_SOURCE_ARCHIVE) --download=$(PHARMA_SOURCE_DOWNLOAD)
 
