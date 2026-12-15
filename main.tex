@@ -93,115 +93,145 @@ Posterior-mean intervals generally increase width and content
 attainment, with an underattainment warning in one heavy-tailed setting.
 Independent interval calibration provides finite-panel tolerance assurance
 for a separate Gibbs rule.
-A historical pharmaceutical example examines interval placement, held-out
-empirical content, and sensitivity to data partitioning.
 \end{abstract}
 
 
 \section{Introduction}
 \label{sec:introduction}
 
-A prescribed probability content defines a class of possible intervals. Equal-tailed,
-shortest-contiguous, and other intervals may contain the same population fraction
-while placing their endpoints in different parts of the distribution. Tolerance
-intervals add a second requirement: with confidence \(1-\alpha\), the reported
-random interval should contain at least content \(c\) of the population
-\citep{Wilks1941ToleranceLimits,Wilks1942StatisticalPrediction,Robbins1944DistributionFreeTolerance}.
-Thus content, placement, and repeated-sampling confidence are separate parts of
-the problem. Fitting the two conditional quantiles at \((1-c)/2\) and
-\((1+c)/2\) is appropriate for a central equal-tailed target
-\citep{KoenkerBassett1978}. Shortest-interval and mean-preserving questions
-require different functionals, so their validation should be aligned with the
-interval being estimated \citep{BrehmerGneiting2021Intervals,FisslerEtAl2021SetValued}.
+Let \(D_n=(Y_1,\ldots,Y_n)\) be a random sample from a continuous
+distribution \(F\). A two-sided tolerance interval \([L_n,U_n]\) of
+content \(c\) and confidence \(1-\alpha\) satisfies
+\[
+ \Pr_{D_n}\{C_n\geq c\}\geq 1-\alpha,\qquad
+ C_n=F(U_n)-F(L_n).
+\]
+The tolerance requirement constrains the probability content of the
+interval but leaves its width unspecified. We consider how to choose
+the two limits to obtain a short interval when the form of \(F\) is
+unknown.
 
-Pouplin et al. introduced a residual-product criterion under the name Relaxed
-Quantile Regression \citep{PouplinEtAl2024RQR}. The loss depends on
-\((y-\eta_1)(y-\eta_2)\), whose sign records whether \(y\) lies between two raw
-roots. The population score equations identify the unrestricted regular target:
-among contiguous intervals with content \(c\), the minimizer is the interval
-whose retained mean equals the population mean. We call this target the
-mean-preserving interval (MPI). The terminology is descriptive; the original
-residual-product construction is due to Pouplin et al.
+The distribution-free construction of \citet{Wilks1941ToleranceLimits}
+makes the role of interval placement explicit.
+For fixed ranks \(r<s\), the content of \([Y_{(r)},Y_{(s)}]\) has a
+\(\mathrm{Beta}(s-r,n+1-s+r)\) distribution. Hence shifting both
+ranks by the same amount leaves the distribution of the content
+unchanged. The corresponding change in width depends on the spacings
+between successive observations at either end of the interval.
 
-Their approach estimates endpoints by empirical loss minimization. Here we
-use this loss to update a prior on interval roots through generalized Bayes
-\citep{BissiriHolmesWalker2016GeneralBayes}. A normal--exponential augmentation
-gives Gaussian full conditional distributions for the roots and
-generalized-inverse-Gaussian full conditional distributions for latent scales
-\citep{KozumiKobayashi2011Gibbs}. These distributions give a Gibbs sampler
-for interval-root uncertainty and an ECM algorithm for mode estimation.
+Choosing the shortest observed interval for a given rank difference
+makes the ranks depend on the sample. The fixed-rank beta law then
+need no longer hold. \citet{DiBucchianico2001} address this problem
+by studying the sampling properties of the shortest interval containing
+a prescribed number of observations. We use such an interval as a
+starting point for estimating the limits. Our approach allows us to
+vary both the proportion of the population we aim to include and the
+allocation of the remaining probability between the two tails.
 
-The same score structure gives a placement family. The mean-tilted interval
-(MTI) loss keeps the MPI content score and replaces retained-mean equality by a
-fixed retained-mean offset \(\delta\). MPI is the \(\delta=0\) member of the
-family. Nonzero tilts move the interval within the content-\(c\) class, and the
-equal-tailed and shortest-contiguous intervals correspond to
-distribution-specific tilts. The tilt is therefore part of the target
-specification, or it is selected by a separate calibration rule before empirical
-claims are made.
-The linear tilt preserves the conditional conjugacy of the augmented
-calculation under proper Gaussian root priors. Thus MPI and fixed-tilt MTI
-share the same Gibbs and ECM construction; selecting the tilt changes the
-interval target while retaining this computational form.
+To describe how we vary this allocation, consider first the population
+problem. We assume that \(F\) has a finite second moment and a positive
+continuous density on the interior of its support, which we take to be
+an interval. Writing \(Q\) for the quantile function of \(F\), an
+interval of content \(c\) and its width can be expressed as
+\[
+ I_c(u)=[Q(u),Q(u+c)],\qquad W_c(u)=Q(u+c)-Q(u),
+ \qquad 0\leq u\leq 1-c,
+\]
+where \(u\) is the probability below the lower limit and boundary
+quantiles are interpreted as limits. If \(u\) is specified, the two
+endpoints can be estimated separately by minimising the corresponding
+quantile losses \citep{KoenkerBassett1978}. A common choice is
+\(u=(1-c)/2\). For a symmetric unimodal density this also minimises
+\(W_c(u)\), although in general the value of \(u\) giving the shortest
+interval is unknown.
 
-This target geometry suggests a tolerance procedure that searches over fitted
-content and interval placement. For each candidate content \(q>c\) and tilt
-\(\delta\), ECM estimates endpoints under the
-MTI generalized-posterior criterion. A separate Dirichlet-process (DP)
-response-distribution posterior supplies a content-probability check, and the
-shortest eligible fitted interval is reported.
-The fitted content \(q\) allows for sampling uncertainty about the required
-population content \(c\), while the tilt controls placement.
+In developing prediction intervals for asymmetric errors,
+\citet{PouplinEtAl2024RQR} proposed estimating the endpoints jointly
+without specifying \(u\). In the absence of covariates, their
+unpenalised relaxed quantile regression loss is
+\[
+ \ell_c(a,b;y)=\rho_c\{(y-a)(y-b)\},\qquad
+ \rho_c(z)=z\{c-\ind(z<0)\}.
+\]
+For \(a<b\), the product of the residuals is negative precisely when
+\(a<y<b\). The probability of a negative product is thus the content
+of the interval. What determines the allocation of probability
+between the tails when we minimise the expected loss?
 
-The candidate-grid rule is specified before calibration. A uniform-scan retained
-fraction provides a reference for fitted content; additional contents near one
-allow finite-root estimation when the reference is the sample range.
-Posterior probability cutoffs are fixed by sample size and requested content.
-Separate simulation samples assess these cutoffs under the declared priors,
-followed by independent validation. These calculations provide evidence for the
-specified distributional panel; a distribution-free guarantee for the selected
-interval requires further theory. A companion
-manuscript develops generalized-Bayes endpoint regression, basis-expansion
-endpoint models, and time-varying endpoint models
-\citep{DeLeonPradoSanso2026MTIExtensions}. The present paper treats
-fixed-content geometry, intercept-only computation, and iid tolerance validation.
+We show that the minimising interval satisfies
+\[
+ \Pr(a<Y<b)=c,\qquad \E(Y\mid a<Y<b)=\E(Y)=\mu.
+\]
+We refer to this interval as the \emph{mean-preserving interval} (MPI).
+It follows that the mean of the observations in the two tails, taken
+together, is also \(\mu\). If observations above the upper limit are,
+on average, further from \(\mu\) than those below the lower limit,
+the upper tail must consequently have the smaller probability.
 
-The contributions are as follows. First, the residual-product loss is shown to
-target MPI, and MTI is shown to generalize MPI by indexing admissible contiguous
-fixed-content windows through retained-mean tilt. Second, this geometry is used
-to develop a generalized posterior with conditionally conjugate Gibbs updates
-and corresponding ECM calculations for MPI and fixed-tilt MTI. Paired ECM
-and Gibbs calculations assess posterior uncertainty at the selected targets.
-The tolerance
-procedure then searches over fitted content and tilt using these endpoint fits
-and a separate DP content check.
-Third, an independent validation study compares MTI-ECM,
-Young--Mathew interpolation, and Wilks
-intervals across feasible sample-size/content cells and a distributional panel
-chosen to include symmetric, heavy-tailed, and strongly skewed cases.
-Finally, a pharmaceutical-manufacturing application illustrates endpoint
-placement on historical batch data using the same prespecified rules.
+The allocation that preserves the mean need not minimise width.
+To see how the two criteria are related, consider increasing \(u\)
+while holding \(c\) fixed. The probability removed at the lower
+end of the interval is replaced by an equal probability at the upper
+end. The mean within the interval therefore increases strictly with
+\(u\), even though its width may increase or decrease. This suggests
+indexing the intervals by the difference \(\delta\) between the mean
+within the interval and the population mean. We obtain the corresponding
+\emph{mean-tilted interval} (MTI) by minimising the expectation of
+\[
+ \ell_{c,\delta}(a,b;y)
+ =\rho_c\{(y-a)(y-b)\}-c\delta(a+b-2y).
+\]
+For each interior admissible tilt, the resulting interval has content
+\(c\) and conditional mean \(\mu+\delta\). The MPI is recovered at
+\(\delta=0\). The tilt yielding a shortest interval depends on \(F\)
+and \(c\) and may occur at the boundary. Thus we must estimate which
+tilt to use. This is consistent with the result of
+\citet{BrehmerGneiting2021Intervals} that, over broad classes of
+distributions, no single scoring function uniquely elicits the shortest
+interval.
 
-The tolerance study concerns iid continuous univariate samples. The population
-MTI characterizations and the fixed-interval DP content law hold under their
-respective assumptions; the reported tolerance performance is empirical.
-Regression-family and dynamic tolerance
-calibration require additional theory. Generalized-posterior endpoint summaries
-are loss-based summaries of interval-root functionals; response prediction would
-require a separate response-distribution model. Proper scoring rules remain useful when their target matches the
-forecast object \citep{GneitingRaftery2007,Gneiting2011,GneitingKatzfuss2014};
-the usual interval score targets an equal-tailed interval and is secondary here
-\citep{BrehmerGneiting2021Intervals}.
+Returning to the sample problem, an interval fitted at content \(c\)
+can contain less than \(c\) of the population even when its endpoints
+are estimated accurately. We therefore fit intervals at a range of
+contents \(q>c\). Increasing \(q\) generally increases width, and the
+tilt that gives the shortest interval at one content may be quite
+different at another. We allow both \(q\) and \(\delta\) to vary when
+selecting the shortest fitted interval for which there is sufficient
+evidence that the required content has been attained.
 
-The paper proceeds as follows. Section~\ref{sec:interval-functionals} defines
-the fixed-content interval class. Sections~\ref{sec:mpi-loss}
-and~\ref{sec:mti-loss} identify the MPI target and the MTI placement family.
-Section~\ref{sec:static-theory-statements} records the empirical balance
-identity and the fixed-target generalized-Bayes criterion used in the validation study.
-Section~\ref{sec:mti-tolerance} defines the calibrated MTI tolerance procedure
-and its scan reference. Section~\ref{sec:evaluation} gives the independent
-validation design, Section~\ref{sec:pharma-application} presents the
-pharmaceutical application, and Section~\ref{sec:discussion} concludes.
+\citet{PourmohamadRichardsonSanso2026CalibratedBNP}
+estimate quantiles using a Gibbs posterior and calibrate the learning
+rate of the quantile loss. Here we keep the learning rate fixed and
+use a loss-based update
+\citep{BissiriHolmesWalker2016GeneralBayes} to estimate both endpoints
+jointly at each \((q,\delta)\). To assess the content of these fitted
+intervals we follow \citet{ChoiPourmohamadSanso2025DPTolerance} in
+placing a Dirichlet process (DP) prior on \(F\). Whereas these authors
+derive limits from the posterior distributions of quantiles, we
+evaluate, for each fitted interval \(\widehat I_j\),
+\[
+ P_j=\Pr\{F(\widehat I_j)\geq c\mid D_n\},
+\]
+where \(F(I)\) denotes the probability assigned to \(I\).
+
+We report the shortest fitted interval for which \(P_j\geq\gamma\),
+if one exists. The posterior probability \(P_j\) refers to a particular
+interval given the observed sample. The tolerance requirement concerns
+how often the entire procedure selects an interval of sufficient
+content under repeated sampling. We therefore calibrate the threshold
+\(\gamma\) by simulation and evaluate the procedure on independent
+samples. We compare
+widths and content attainment with those of the sample range and the
+intervals of \citet{YoungMathew2014NonparametricTolerance}, who use
+interpolation and extrapolation to overcome the discreteness of the
+ranks.
+
+Sections~\ref{sec:interval-functionals}--\ref{sec:mti-loss} develop the
+population results. Sections~\ref{sec:static-theory-statements}
+and~\ref{sec:mti-tolerance} describe estimation and calibration.
+We evaluate the procedure in Sections~\ref{sec:evaluation} and~\ref{sec:pharma-application} and conclude in
+Section~\ref{sec:discussion}. A companion manuscript considers regression
+and dynamic models \citep{DeLeonPradoSanso2026MTIExtensions}.
 
 \section{Fixed-Content Interval Targets}
 \label{sec:interval-functionals}
@@ -223,7 +253,7 @@ but not its lower-tail index \(u\). We use ET for equal-tailed, MPI for
 mean-preserving, and SH for shortest-contiguous intervals.
 Table~\ref{tab:interval-functionals} summarizes these three principal
 placement rules.
-\begin{table}[h!]
+\begin{table}[!ht]
 \centering
 \caption{\textbf{Three contiguous fixed-content interval functionals.}}
 \label{tab:interval-functionals}
@@ -442,6 +472,46 @@ fitted endpoints: the endpoints depend on the data, and the empirical
 objective is nonsmooth when an observation coincides with a root. Finite-sample
 or asymptotic guarantees require a separate empirical-process argument.
 
+For the continuous population model of Theorem~\ref{thm:profiled-mean-tilt},
+write \(I_{t,0}\) for the MPI of content \(t\) and define the entry score
+\[
+ S_F(y)=\inf\{t\in(0,1):y\in I_{t,0}\},
+\]
+taking the infimum to be one if the set is empty. By nesting and
+continuity of the endpoints, \(\{S_F(Y)\le t\}=\{Y\in I_{t,0}\}\)
+almost surely for \(0<t<1\). Hence
+\[
+ \Pr\{S_F(Y)\le t\}=t,\qquad
+ \E[(Y-\mu)\ind\{S_F(Y)\le t\}]=0 .
+\]
+The second identity holds for all lower half-lines, which determine
+the finite signed measure \(B\mapsto\E[(Y-\mu)\ind\{S_F(Y)\in B\}]\).
+Consequently,
+\[
+ S_F(Y)\sim{\rm Uniform}(0,1),\qquad \E[Y\mid S_F(Y)]=\mu
+ \quad\text{almost surely}.
+\]
+Uniformity follows from nesting and exact content. Mean independence
+uses the additional moment condition at every content. These are
+population statements. A fitted score need not have either property,
+even when an independent exchangeable calibration sample provides
+valid marginal prediction.
+
+The entry score places the MPI within the nested conformal framework of
+\citet{Gupta2022Nested}. In particular, thresholding \(S_F\) at \(t\)
+recovers the MPI of content \(t\). If a nested family is estimated on
+a training sample, the scores of an independent calibration sample
+can be used to choose the threshold. For iid observations and continuous
+scores, the content at the \(k\)th smallest of \(m\) calibration
+scores has a \(\mathrm{Beta}(k,m+1-k)\) distribution conditional on
+the training sample \citep{Hulsman2022Tolerance}. Its mean gives
+marginal predictive coverage, whereas its upper tail probability at
+\(c\) gives the probability of attaining content \(c\). This calculation
+presupposes a fixed ranking. Searching over tilts using the calibration
+observations can change that ranking \citep{Liang2024}. We therefore
+assess the tolerance properties of the full search in
+Section~\ref{sec:evaluation}.
+
 \section{Mean-Tilted Intervals}
 \label{sec:mti-loss}
 
@@ -483,6 +553,17 @@ M_c(u_\delta)=\mu+\delta.
 \]
 \end{proposition}
 
+The mean among the excluded observations follows by conditioning on
+membership in \(I_{c,\delta}=[a_\delta,b_\delta]\). For \(0<c<1\),
+\[
+ \E(Y\mid Y\notin I_{c,\delta})=\mu-\frac{c}{1-c}\delta.
+\]
+For example, if \(c=0.95\) and \(\delta=0.1\sigma\) is admissible,
+where \(\sigma\) is the population standard deviation, the excluded
+observations have mean \(\mu-1.9\sigma\). The factor \(c/(1-c)\)
+explains why a small shift in the mean of a high-content interval can
+correspond to a substantial change in the tails.
+
 The score equations identify stationary points. Global identification follows
 by profiling over the unique content-\(c\) radius at each midpoint and
 differentiating the profiled risk; the supplement gives the radius and
@@ -507,6 +588,17 @@ M_c(u_\delta)=\mu+\delta.
 Nondegeneracy gives \(M_c(0)<\mu<M_c(1-c)\), so MPI is the interior
 special case \(\delta=0\).
 \end{theorem}
+
+The effect of changing the tilt can be seen directly by differentiating
+the retained mean with respect to the lower tail probability,
+\[
+ M_c'(u)=\frac{Q(u+c)-Q(u)}{c}=\frac{W_c(u)}{c}>0,\qquad 0<u<1-c.
+\]
+Thus each interior value of the retained mean identifies a unique
+probability window. In particular, a search over admissible
+tilts covers the same interior intervals as a search over lower tail
+probabilities. The advantage of using the retained mean is that we can
+fit each such interval by adding a linear term to the original loss.
 
 Finite second moments make both endpoint tilt values finite, even when a
 support endpoint is infinite. Boundary tilts correspond to one-sided
@@ -835,6 +927,10 @@ eligible, the procedure records that no interval was produced. No substitute
 interval is inserted into the comparison.
 
 \paragraph{Uniform-scan reference.}
+As in \citet{DiBucchianico2001}, the shortest interval covering
+\(k\) observations has width
+\(\min_{1\le i\le n-k+1}\{Y_{(i+k-1)}-Y_{(i)}\}\).
+Here that interval supplies a starting point for the fit.
 The scan chooses a retained count before analyzing a particular sample.
 For independent uniform observations, let \(M_n(c)\) be the largest number
 falling in any window of probability length \(c\). Choose \(k\) so that

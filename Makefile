@@ -518,6 +518,10 @@ test-pharma-application: package-install
 test-manuscript-language:
 	$(R) application/scripts/63_validate_manuscript_bayesian_language.R
 
+.PHONY: test-mti-manuscript-editorial
+test-mti-manuscript-editorial:
+	$(R) application/scripts/66_run_testthat_file_strict.R application/tests/testthat/test-mti-manuscript-editorial.R
+
 test-mpi-mti-naming:
 	$(R) application/scripts/73_validate_mpi_mti_naming_migration.R
 
