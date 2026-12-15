@@ -1,0 +1,292 @@
+\documentclass[11pt]{article}
+\usepackage[paperwidth=7.55in,paperheight=10.2in,left=.69in,right=.69in,top=.79in,bottom=.75in,headheight=15pt,headsep=16pt,footskip=26pt]{geometry}
+\usepackage{lmodern,amsmath,amssymb,microtype,booktabs,fancyhdr,tikz}
+\definecolor{ink}{HTML}{182E42}\definecolor{sea}{HTML}{006E69}\definecolor{copper}{HTML}{AE4A22}\definecolor{slate}{HTML}{496174}
+\usepackage[colorlinks=true,urlcolor=sea,linkcolor=sea,pdftitle={MTI article audit}]{hyperref}
+\pagestyle{fancy}\fancyhf{}\fancyhead[L]{\sffamily\small\bfseries\color{sea}STATISTICAL INFERENCE}\fancyhead[R]{\sffamily\small\color{slate}Article audit \quad / \quad MTI}
+\fancyfoot[L]{\color{slate}\sffamily\footnotesize Research note \quad \textbullet\quad December 2026}
+\fancyfoot[R]{\color{sea}\sffamily\small\bfseries\thepage\enspace / \enspace 13}
+\renewcommand{\headrulewidth}{.35pt}
+\setlength{\parindent}{0pt}\setlength{\parskip}{4.1pt}
+\newcommand{\E}{\mathbb E}\newcommand{\R}{\mathbb R}\newcommand{\I}{\mathbf1}
+\newcommand{\hd}[2]{{\sffamily\bfseries\small\color{copper}#1\par}\vspace{1pt}{\sffamily\bfseries\fontsize{22}{24}\selectfont #2\par}\vspace{3pt}}
+\newcommand{\sub}[1]{\par\vspace{4pt}{\sffamily\bfseries\color{sea}\large #1\par}\nopagebreak}
+\newcommand{\boxx}[1]{\par\begingroup\setlength{\fboxsep}{9pt}\colorbox{sea!7}{\parbox{\dimexpr\linewidth-18pt}{#1}}\par\endgroup}
+\newcommand{\refn}[1]{{\color{slate}\sffamily\footnotesize[#1]}}
+\newcommand{\src}[3]{\par\noindent\hangindent=19pt\makebox[19pt][l]{\color{sea}\bfseries #1}#2 \href{#3}{\textsf{Source}}}
+\linespread{1.065}\begin{document}\color{ink}\raggedbottom
+\setlength{\abovedisplayskip}{6pt}\setlength{\belowdisplayskip}{6pt}
+\newcommand{\D}{D_F}
+\newcommand{\Pp}{\mathbb P}
+\hd{01\quad MANUSCRIPT REVIEW \quad / \quad 15 DECEMBER 2026}{How short can a representative interval be?}
+{\large\color{slate}A revision plan for the mean-tilted interval paper\par}
+\sub{The decision}
+Refocus the article on the width gained by allowing a specified change in the retained mean. Keep the loss, its identification theory and a practical fitting algorithm. Give the primary tolerance rule an explicit count requirement. Retain the current posterior screen as a benchmark. I would defer replacing the whole paper with the joint confidence procedure.
+
+\boxx{For a distribution $F$ with mean $\mu$, how much shorter can an interval become if its retained observations may have a population mean up to $\varepsilon$ away from $\mu$? The answer is a curve. Its endpoints are MPI and the shortest fixed-content interval. The scientifically useful part is often between them.}
+
+\sub{Three findings behind that decision}
+\textbf{A simpler comparator explains much of the observed width gain.}
+In 60 asymmetric cells with room to trim, the manuscript's ECM procedure saved 18.93\% in width against Young--Mathew. A separate simulation of the shortest count-qualified block saved 18.69\% against the same reported benchmark. These unpaired estimates make a matched comparison essential.
+
+\textbf{The posterior screen can be simplified.}
+In all 3,004 historical fits, replacing it with the 98-observation requirement would preserve the choice from the same candidate menu. Across the nine simulation designs the two rules can differ. Pages 5--7 give the exact conditions.
+
+\textbf{Joint protection changes the answer.}
+For the article's Beta$(1,8)$ law at $n=1000$ and $c=.90$, a content scan met both targets in only 41.85\% of samples at a $0.20$ SD allowance. Imposing sample mean balance raised this to 51.80\%. A joint procedure reached 99.70\% at a 29\% width cost. At $n=100$ it used almost the entire support.
+
+\sub{What I would change first}
+Add the constrained population target and the scan comparator before rerunning ECM. Then measure whether fitting improves mean control at comparable width. If direct order statistics do as well, give them the main computational role and retain the loss for fixed-target inference.
+\newpage
+\hd{02\quad POPULATION THEORY}{One family, three decisions}
+Let $Y$ have an interval support, continuous positive density in its interior and finite second moment. Write $Q=F^{-1}$, $p(I)=\Pp(Y\in I)$ and $D(I)=\E(Y\mid Y\in I)-\mu$. For $0<c<1$ define
+\[
+ V_c(\varepsilon)=\inf_{I:\ p(I)\ge c,\ |D(I)|\le\varepsilon}|I|.
+\]
+Intervals are connected. Include finite support endpoints and interpret infinite endpoints by limits. The geometry needs only integrability. The second moment is used for the expected product loss.
+
+\sub{Proposition 1. Exact mass suffices for the oracle}
+Inside any interval of mass $p>c$, slide a window of probability $c$ from its left to its right edge. Its mean varies continuously from the mean of the lowest $c/p$ fraction to that of the highest $c/p$ fraction. Those values bracket the original mean by monotonicity of $Q$. An intermediate window therefore has the same mean and no larger width. For a finite interval of excess mass it is strictly shorter.
+
+Consequently, with $0\le u\le 1-c$,
+\[
+ W(u)=Q(u+c)-Q(u),\qquad d(u)=c^{-1}\int_u^{u+c} Q(v)\,dv-\mu,
+ \qquad V_c(\varepsilon)=\min_{|d(u)|\le\varepsilon} W(u).
+\]
+The last minimum exists by lower semicontinuity on a compact feasible set containing the finite MPI. Since $d'=W/c>0$, feasibility is a single interval in $u$. At zero allowance its only member is MPI. For $S=\arg\min W$, the exact saturation threshold is
+\[
+ \varepsilon_*=\min_{u\in S}|d(u)|.
+\]
+The shortest width is recovered iff $\varepsilon\ge\varepsilon_*$. Ties need a declared convention.
+
+\sub{Where the MTI loss enters}
+The paper already identifies the interior window at tilt $\delta=d(u)$ by minimizing the expected loss
+\[
+ \rho_c((Y-a)(Y-b))-c\delta(a+b-2Y),\qquad
+ \rho_c(z)=z(c-\I\{z<0\}).
+\]
+Minimize \emph{width} over these targets. Comparing minimized loss values across tilts changes the decision problem. Keep boundary windows explicitly in the search.
+\newpage
+\hd{03\quad GEOMETRY}{When a little tilt saves a lot of width}
+\sub{Proposition 2. The cost of tightening the constraint}
+If $W$ decreases to a unique minimum and then increases, the optimal tilt is the shortest-window tilt clipped to $[-\varepsilon,\varepsilon]$. Indeed, the map $u\mapsto d(u)$ preserves order. A strictly increasing then strictly decreasing density suffices for this shape of $W$ since
+\[
+ W'(u)=1/f(Q(u+c))-1/f(Q(u)).
+\]
+Below the mode the derivative is negative, above it positive. Across the mode the first reciprocal increases and the second decreases. Monotone densities give boundary minima. With multiple modes, minimize on the whole feasible segment.
+
+At the MPI index $u_0$, the right derivative of $V_c$ at zero is $-c|W'(u_0)|/W(u_0)$ by the inverse function theorem. A large imbalance in endpoint densities can make relaxing exact balance valuable. At a smooth interior minimum with positive curvature the remaining excess width vanishes quadratically in $\varepsilon_*-\varepsilon$ by Taylor expansion. A boundary optimum need not behave this way.
+
+\begin{center}\includegraphics[width=\linewidth]{evidence/frontier.pdf}\end{center}
+{\small\color{slate}Population calculations at $c=.90$. Points give six allowances. Lines only join points. The reported shortest windows were checked against quantile integrals for all 36 law--content pairs.}\par
+For lognormal log-SD 1.50, width falls from 7.38 to 3.21 SD at just 0.05 SD of displacement. For Beta$(1,8)$ it falls from 3.64 to 3.31. A long upper tail can make the mean expensive to preserve even when the shortest interval's shift in SD units looks modest.
+\newpage
+\hd{04\quad ESTIMATION}{Why fitting at \(q=c\) cannot do both jobs}
+The oracle knows $F$. An estimator only sees a sample. Distinguish the desired population content $c$, the loss index $q$, the number $N$ of observations inside the closed answer and its random population mass $p$. None of the last three can be substituted for one another.
+
+\sub{A finite-sample obstruction in the present algorithm}
+For distinct observations and ordered distinct roots, the supplement's joint subgradient equations at a stationary fit give weights $w_i$ equal to one inside, zero outside and in $[0,1]$ at the roots. With zero-centered Gaussian root priors write $t=\lambda/\omega_{\rm R}$, here $1/4$. Then
+\[
+ \sum w_i=nq-t,\quad
+ \sum w_iY_i=nq(\bar Y+\delta)-t(a+b),\quad
+ nq-t\le N\le nq-t+2 .
+\]
+The last inequality counts at most two boundary observations. Set $t=0$ for the unpenalized estimator. A necessary condition to pass any count floor $h$ is $q\ge(h-2+t)/n$.
+
+At $n=100,c=.90$, the current DP screen requires at least 97 observations and the scan requires 98. A stationary penalized fit with $q=.90$ can include at most 91. In every design on page 6 the DP floor exceeds $nc+2$. Thus deleting the larger $q$ values and keeping the rest of the procedure would defeat the screen. Check joint subgradients separately from coordinate stopping diagnostics. Ties and approximate fits require direct counts.
+
+\sub{A second check independent of the loss}
+Even a prespecified block spanning 91 observations out of 100 has population mass distributed as Beta$(90,11)$ by uniform spacings. Its chance of reaching $.90$ is only $.4168$. A shortest 91-point block attained $.90$ in $.3875$ of the new Beta simulations. The latter is an empirical illustration of adaptive placement.
+
+\boxx{Use $q=c$ to estimate an oracle curve. For tolerance inference either fit at several $q$ and verify the final interval, or impose the required count directly. A direct block search needs no fitted-content grid at all. Shrinking a certified interval to estimated mass $c$ can destroy the certificate.}
+\newpage
+\hd{05\quad POSTERIOR SCREEN}{Exactly what does \(\gamma\) buy?}
+There are two posterior calculations. The generalized posterior concerns endpoints for a given $(q,\delta)$. The Dirichlet process (DP) posterior models $F$ and supplies a content probability at the fitted interval. Removing the latter leaves fixed-target Gibbs inference available.
+
+\sub{Proposition 3. One borderline count}
+With concentration one, base probability $H(I)$ and closed count $N$, define
+\[
+ B(s)=\Pp\{\mathrm{Beta}(s,n+1-s)\ge c\},\quad
+ r=B^{-1}(\gamma),\qquad h=\lfloor r\rfloor .
+\]
+The DP posterior passes exactly when $N+H(I)\ge r$. DP conjugacy gives these beta shapes, and the ratio of beta densities at $s_2>s_1$ is proportional to $(x/(1-x))^{s_2-s_1}$, strictly increasing. This proves uniqueness of the inverse by continuity and the limiting tail probabilities zero and one.
+
+For a finite nondegenerate interval under the Normal base, $0<H(I)<1$. Counts below $h$ fail, counts above $h$ pass, and $N=h$ passes iff $H(I)\ge r-h$. At integer $r$ the rule is just $N\ge r$. At concentration $\eta$, replace $n+1$ by $n+\eta$ and $H$ by $\eta H$ in the score. The one-count result uses $\eta=1$.
+
+\sub{A design-specific equivalence}
+For an integer $k$, $B(k)=\Pp\{\mathrm{Bin}(n,c)\le k-1\}$ by the order-statistic identity. It follows that
+\[
+ \boxed{\ \gamma=B(k)\quad\Longleftrightarrow\quad r=k\ }\qquad
+ \Rightarrow\qquad \text{DP pass}\ \Longleftrightarrow\ N\ge k .
+\]
+If $\gamma\le B(k)$, adding the DP screen after $N\ge k$ changes nothing. If $\gamma\ge B(k)$, every DP pass already has $N\ge k$. Only equality gives both implications uniformly over arbitrary base masses.
+
+\boxx{For a repeated-sampling count requirement, check the integer directly. Preserve the DP probability if the reader wants a posterior assessment under a stated model. Its value can then be reported without a second decision threshold.}
+\newpage
+\hd{06\quad EXACT DESIGN AUDIT}{Five designs on one side, four on the other}
+For iid continuous observations let $U_{(i)}$ be uniform order statistics and set
+\[
+ A_n(k,c)=\Pp\!\left\{\min_{1\le i\le n-k+1}
+ (U_{(i+k-1)}-U_{(i)})\ge c\right\},\quad
+ k_*=\min\{k:A_n(k,c)\ge .95\}.
+\]
+By the probability integral transform every closed interval containing at least $k$ observations covers at least $c$ on this event, even if chosen after inspecting the entire sample. This simultaneous bound need not equal the attainment of a specific selection rule.
+\begin{center}\small\setlength{\tabcolsep}{5pt}
+\begin{tabular}{rr rrr rrr}
+\toprule
+$n$&$c$&$k_*$&$r$&$B(k_*)$&$A_n(h,c)$&$A_n(k_*,c)$&$k_{.975}$\\\midrule
+50&.90&50&50.0123&.99485&.96621&.96621&---\\
+100&.90&98&97.3490&.99806&.94440&.98331&98\\
+100&.95&100&100.0686&.99408&.96292&.96292&---\\
+500&.90&467&466.9780&.99505&.93427&.95525&469\\
+500&.95&487&487.1354&.99449&.95528&.95528&488\\
+500&.99&500&500.1110&.99343&.96025&.96025&---\\
+1000&.90&924&924.1508&.99475&.95113&.95113&927\\
+1000&.95&968&967.3584&.99634&.94997&.96640&969\\
+1000&.99&998&997.7225&.99732&.93498&.97906&998\\\bottomrule
+\end{tabular}\end{center}
+{\small\color{slate}Exact rational scan probabilities, rounded for display. Beta inversion uses $\gamma=.995$ except $.996$ in the last row. A dash means even the sample range fails the 97.5\% requirement.}\par
+\sub{What can safely be claimed}
+Writing $R$ for the event of returning an interval, the existing rule satisfies
+$\Pp(R,\ p<c)\le1-A_n(h,c)$. In five rows this is at most $.05$. In the other four a borderline pass can be one short. The bound does not prove undercoverage. Nor does it give 95\% success conditional on return. Overall success is at least $A_n(h,c)-\Pp(R^c)$.
+
+Enforce $N\ge k_*$ and default to the shortest $k_*$ block on any failure to obtain unconditional content protection in all nine. For every feasible half-budget count in the last column the old DP screen is redundant once that count is enforced. The three dashes concern this allocation alone.
+\newpage
+\hd{07\quad APPLICATION REPLAY}{The pharmaceutical fits settle one question}
+I reconstructed all 1,502 training sets for each response from the archived partition file, joining both analysis and source row identifiers. Each contains 100 of 187 batches. Recomputed closed counts, $H(I)$ under $\mathcal N(0,4^2)$ on the recorded scale, DP probabilities and held-out fractions reproduced the saved probabilities and fractions within $10^{-8}$.
+
+\sub{An exact same-menu result}
+Of 3,004 selected ECM intervals, 2,979 contain 98 observations and 25 contain 99. At this design $r=97.3490$. Every candidate with $N\ge98$ passes. Since the winning interval is in this subset, removing all lower counts leaves the winner unchanged under the same menu, convergence policy and tie ordering. This argument needs no rejected candidates. It applies to these recorded fits only.
+
+\sub{Changing the candidate family does change width}
+For each random training split I separately minimized width over all closed spans of 98 sorted observations, resolving ties by the first index. Entries below average over the 1,000 paired random partitions. Widths are in response-specific recorded units.
+\begin{center}\small
+\begin{tabular}{lrrrr}
+\toprule
+&\multicolumn{2}{c}{Mean width}&\multicolumn{2}{c}{Held-out fraction}\\
+Response&ECM&Scan&ECM&Scan\\\midrule
+Film-coated tensile metric&.5567&.5489&.9580&.9548\\
+Tablet weight RSD&2.2235&1.9561&.9666&.9604\\\bottomrule
+\end{tabular}\end{center}
+The scan reduced mean width by 1.4\% and 12.0\%, respectively. Held-out inclusion also declined slightly. Chronological and grouped summaries are in the archive. Rounding and repeated values are especially relevant to weight RSD.
+
+\sub{How to use this application}
+Keep it as a descriptive case. The splits overlap, campaigns recur and measurement units and product acceptance criteria are unresolved. No external bound on displacement or defensible finite support is documented. Show width, exclusions by tail and the held-out retained-minus-overall mean by campaign. Flag empty retained sets. Do not infer a 95\% iid guarantee from historical partitions or select $\varepsilon$ using them.
+\newpage
+\hd{08\quad SIMULATION AUDIT}{What explains the advantage under skew?}
+The current paper uses 12 standardized laws, nine designs and 1,000 validation samples per cell, paired across its methods. I added 4,000 new samples per cell for a full-budget scan. The table averages cellwise percentage reductions in mean width relative to the archived Young--Mathew mean. Positive values favor the column method.
+
+\begin{center}\small\setlength{\tabcolsep}{5pt}
+\begin{tabular}{lrrrrr}
+\toprule
+Group & Cells & ECM wins & ECM & Scan & ECM / scan attainment\\\midrule
+Asymmetric, $k_*<n$&60&60&18.93&18.69&.9907 / .9901\\
+Symmetric, $k_*<n$&12&3&0.47&$-1.25$&.9795 / .9804\\
+Asymmetric, $k_*=n$&30&0&$-5.02$&$-4.89$&.9620 / .9635\\
+Symmetric, $k_*=n$&6&0&$-3.42$&$-3.37$&.9630 / .9628\\\bottomrule
+\end{tabular}\end{center}
+\textbf{Interpretation.} ECM wins consistently for the ten skewed laws only with room to trim. Mean ECM gains across those six designs range from 5.79\% for two-piece Normal to 30.55\% for lognormal log-SD 1.50. Even monotone Gamma$(.5,1)$ gains 17.97\%. The data argue against restricting the paper to interior modes. Young--Mathew attainment averages .9535 in the 60 cells. Excess attainment near .99 deserves an efficiency analysis.
+
+The new scan comparison is unpaired with ECM and uses a shared historical denominator. The small average difference cannot establish equivalence or attribute a causal contribution to the loss. The minimum ECM attainment across all cells was .948, based on 1,000 samples. This is compatible with Monte Carlo variability around .95.
+
+\sub{Isolating the DP rule on a common block menu}
+For each new sample, compare the scan to the shortest DP-eligible order-statistic span. Only $h$-point spans passing the base-mass threshold and all $(h+1)$-point spans need checking, since any larger block contains a shorter eligible one. At $(100,.90)$ widths differed in 40.2\% of draws, at $(1000,.90)$ in 26.0\%. DP reduced average width in the former and increased it in the latter. These are block experiments. The archived ECM summaries cannot reveal rejected-menu behavior.
+\newpage
+\hd{09\quad JOINT INFERENCE}{A stronger promise can cost a great deal}
+For a fixed allowance, joint inference requires
+$\Pp_{F^n}\{p(\widehat I)\ge c,\ |D(\widehat I)|\le\varepsilon\}\ge1-\alpha$.
+This implies content protection. The current estimator has no such mean test. The branch's Guard combines directional product and count tests. Nested preserves the accepted set of an earlier \emph{joint} procedure. Its width inequality does not compare it with ECM.
+
+\sub{Matched pilot on the article's bounded law}
+I used 2,000 new iid Beta$(1,8)$ samples at each size, known support $[0,1]$, $c=.90$, $\alpha=.05$ and $\varepsilon=.20\sigma$, with $\sigma=\sqrt{8/810}$. Results use true masses and truncated first moments. Width is in population SD. The last column is an unpaired historical reference.
+\begin{center}\small\setlength{\tabcolsep}{5pt}
+\begin{tabular}{r rr rr rr r}
+\toprule
+&\multicolumn{2}{c}{Full-budget scan}&\multicolumn{2}{c}{Guard}&\multicolumn{2}{c}{Nested}&ECM\\
+$n$&Width&Joint&Width&Joint&Width&Joint&Width\\\midrule
+100&3.689&.9795&10.050&1.000&10.050&1.000&3.616\\
+500&2.885&.7685&4.086&.9965&4.163&.9955&2.889\\
+1000&2.764&.4185&3.559&.9970&3.572&.9970&2.759\\\bottomrule
+\end{tabular}\end{center}
+At $n=1000$, joint success MC standard errors are .0110 for the scan and .0012 for Guard. At $n=100$ every Guard width exceeded 95\% of the known range, although none equaled the entire range. A fallback count alone would conceal this loss of selectivity.
+
+\sub{Why success falls as the scan improves}
+The shortest population interval shifts the mean by $-.2486\sigma$, outside the allowance. Its width is $2.517\sigma$, versus $2.668\sigma$ for the constrained oracle. As the scan approaches this unique shortest interval, mean violations become systematic. At $\varepsilon=.30\sigma$ the limit is feasible. At $n=1000$ the scan then achieved .9935 joint success, while Guard still averaged $3.034\sigma$ in width.
+
+\boxx{There is room to improve certification. The oracle gap includes estimation error and the cost of uniform protection. These comparisons cannot identify the avoidable portion or the current ECM joint success rate.}
+\newpage
+\hd{10\quad PROOF PROGRAM}{What remains to establish}
+\sub{1 \quad Prove the direct estimator works}
+For each count $m\ge k_*$, enumerate sorted blocks with prefix sums. Require $|\bar Y_{\rm block}-\bar Y|\le\varepsilon$ and choose the shortest feasible span. The sample range is always feasible for distinct data. This solves the empirical problem exactly in $O(n\log n+(n-k_*+1)^2)$ time. The scan protects content. Mean balance here is empirical.
+
+For fixed $\varepsilon>0$, prove width consistency first on compact interval support. Uniform convergence of counts and truncated sums follows from uniform CDF convergence and integration by parts. Also $k_*/n\to c$ by uniform convergence for intervals on the probability scale. Any limit of selected endpoints is therefore feasible. For the upper bound, move an optimizer slightly toward zero tilt and expand to mass above $c$ with strict mean slack. Nearby sample blocks eventually qualify. Let the perturbation vanish. Unique optimizers give endpoint consistency. For integrable unbounded laws, truncate the first moments uniformly and establish tightness using a finite feasible comparator.
+
+At zero allowance, a proper block almost surely cannot match the full sample mean under an absolutely continuous joint law. Use fractional scores or shrinking slack larger than the estimation error. Treat boundary optima and tied minima separately. Do not assume routine Gaussian endpoint inference for a shortest-window estimator.
+
+\sub{2 \quad Distinguish the limits of certification}
+Known $[A,B]$ gives $|D|=(1-p)|m_{\rm in}-m_{\rm out}|\le(1-c)(B-A)$ for $p\ge c$, taking $D=0$ at $p=1$. Above that allowance use all $\alpha$ on content. With a known SD upper bound $s$, Cauchy--Schwarz instead gives $|D|\le s\sqrt{(1-p)/p}$. A scan at $\max\{c,s^2/(s^2+\varepsilon^2)\}$ is a valid, potentially very wide benchmark when feasible.
+
+\sub{3 \quad Identify unavoidable width}
+A remote contamination of probability $\pi$ escapes detection with probability $(1-\pi)^n$ and can move the mean arbitrarily far. For any almost surely finite rule choose $\pi$ so this exceeds $\alpha$, then place the contamination beyond a high quantile of the rule's upper endpoint under a bounded reference law. On enough uncontaminated samples the retained mean stays bounded and fails. Finite variance without a uniform bound cannot suffice.
+\newpage
+\hd{11\quad A TEST OF EMPIRICAL BALANCE}{Why an accurate estimate can fail half the time}
+I implemented the direct algorithm on page 10 and replayed the same 2,000 samples per size as on page 9. Every chosen block passed the empirical constraint. These are the population results at $c=.90$ and $\varepsilon=.20\sigma$.
+\begin{center}\small
+\begin{tabular}{rrrrrr}
+\toprule
+$n$&Width / $\sigma$&Mean $|D|/\sigma$&Content pass&Mean pass&Joint pass\\\midrule
+100&3.689&.0833&.9895&.9840&.9795\\
+500&2.888&.1818&.9945&.7685&.7685\\
+1000&2.785&.1973&.9935&.5180&.5180\\\bottomrule
+\end{tabular}
+\end{center}
+At $n=1000$, imposing empirical balance gained 9.95 percentage points of joint success over the scan (paired SE 0.67 points) for only $0.0217\sigma$ of extra width (SE $0.0007\sigma$). Yet nearly half the answers still missed the mean requirement. At $.05\sigma$, joint success was .5240. At $.30\sigma$, the unconstrained scan was already feasible empirically in these runs.
+
+\sub{A conditional limit worth developing}
+Suppose $I_n$ converges to a unique interval $I_*$ with $D(I_*)=-\varepsilon<0$. Let $\widehat D$ use empirical means. Assume the selected fit binds to first order, $\widehat D(I_n)+\varepsilon=o_p(n^{-1/2})$, and the centered empirical process for displacement is stochastically equicontinuous near $I_*$. Then
+\[
+ \sqrt n\{D(I_n)+\varepsilon\}
+ =-n^{-1/2}\sum_i\left[
+ \frac{\I\{Y_i\in I_*\}}{p_*}(Y_i-m_*)-(Y_i-\mu)\right]+o_p(1),
+\]
+where $m_*$ and $p_*$ are the retained mean and mass. This follows by subtracting the empirical error and expanding the fixed-interval ratio. With positive finite influence variance the mean pass probability tends to $1/2$. Joint success also depends on content.
+
+\boxx{The key open step is verifying first-order binding for the chosen algorithm. The pilot is consistent with this argument. Test an inward margin of order $n^{-1/2}$ using the displayed variance, then compare with the honest finite-sample bounds. Such a margin requires its own validity proof.}
+\newpage
+\hd{12\quad CONFIRMATORY DESIGN}{The comparison that should decide the paper}
+\sub{Stage 1 \quad Replay the original 108 cells}
+Use identical samples within each replication. Archive the full ECM menu once, including $q,\delta$, roots, exact counts, prior mass, convergence, eligibility, ties and all failures. Compare the original screen, $N\ge k_*$ alone, both together, and the same grid with $q=c$ only as a diagnostic. Preserve the original no-return outcome. Report the count fallback separately. Include Wilks, Young--Mathew and the shortest $k_*$ block.
+
+\sub{Stage 2 \quad Measure the value of the constraint}
+On the same draws add MPI, constrained ECM using observed retained mean, and the direct constrained block estimator. Vary $\varepsilon/\sigma$ over $0,.05,.10,.20,.30$ and unrestricted. Use the known design SD for this experiment. Compare the true shift with nominal tilt and fitted shift. Record $p$, signed and absolute displacement, error by tail, joint success, excess width versus $V_c$, return, runtime and near-full widths. Report widths of failed procedures separately. A narrow invalid answer is no efficiency gain.
+
+Keep the ten skewed laws and two symmetric controls. Separate $k_*=n$ cases. Vary skew within two-piece Normal and Beta families, reflect laws to check invariance, and match tail behavior where possible. Use endpoint-density imbalance, $\varepsilon_*$ and relative MPI cost alongside quantile skewness. Student $t_3$ lacks a finite third absolute moment. Include a bimodal stress case to check global search.
+
+\sub{Stage 3 \quad Test joint inference under credible assumptions}
+Add Beta$(2,5)$, Beta$(4,4)$ and rare remote mixtures. Compare Guard, Nested, the earlier joint rule and a content-only control at the same joint count. Vary declared support width. For unbounded laws separate known-envelope experiments from descriptive evaluation. Vary the prespecified allocation over attainable counts, spending residual $\alpha-1+A_n(k,c)$ on mean tests. Choose the design on independent pilots. Selecting the narrowest allocation on target data requires simultaneous protection.
+
+\boxx{Freeze after development. Start with 2,000 paired runs per cell, then size fresh validation for paired precision. Near .95, 7,300 independent runs give approximately .005 pointwise 95\% half-width. Use exact binomial intervals, paired difference errors and multiplicity adjustments for family claims.}
+\newpage
+\hd{13\quad EDITORIAL PLAN}{What belongs in the revised manuscript}
+\sub{A proposed title and sequence}
+\textbf{Mean-tilted intervals under a constraint on the retained mean}
+
+\textbf{Introduction and targets.} Lead with the cost of preserving a mean when cases outside an interval are excluded. Specify who uses the retained average and how much change is tolerable. Give the width curve first. Keep separate-tail control as an alternative when each tail has its own cost.
+
+\textbf{MPI and MTI.} Combine the current identification sections around one theorem, followed by exact-mass reduction, the saturation threshold and the slope. Put recovering other intervals in a short table. Quantile slices with prescribed barycenter have precedent in martingale transport. The loss representation and the inferential comparison need independent positioning.
+
+\textbf{Computation and tolerance.} Present direct blocks beside loss fitting. Put augmentation, Gibbs diagnostics and the historical DP calibration in the supplement. Retain a concise account of fixed-target endpoint uncertainty. Give the final count rule, proof and fallback in the main text. The current scan only initializes fitting. Any changed algorithm needs fresh validation.
+
+\textbf{Results and discussion.} Use one population curve, one matched width versus mean-violation plot and one attainment table stratified by room to trim. Keep the application descriptive. Promote the joint method only if defensible bounds and an external allowance exist, the proof and numerical implementation pass audit, and the width remains useful. Otherwise develop it separately.
+
+\sub{Evidence and priority checks}
+\begingroup\fontsize{9.25}{11.3}\selectfont\setlength{\parskip}{2.4pt}
+\src{1}{\textit{RQR-GIBBS}, main 150a7b7. Main text, lines 512--1016 and 1018--1375. Supplement, lines 1267--1280 and 1473--1639.}{https://github.com/AntonioAPDL/RQR-GIBBS/tree/150a7b7d8da2ebba61fed66674c8a044e550c33d}
+\src{2}{Research branch 0dc4f49. Joint proofs, implementation and earlier comparisons. The new pilot uses the branch routines.}{https://github.com/AntonioAPDL/RQR-GIBBS/tree/0dc4f493a7c93f86a015d7a78ba74cbc5671f043/docs/theory/constrained-mti}
+\src{3}{Di Bucchianico, Einmahl and Mushkudiani (2001). Smallest nonparametric tolerance regions. Essential comparator.}{https://doi.org/10.1214/aos/1013203456}
+\src{4}{Naus (1965). Maximum cluster of points on a line. Scan probabilities.}{https://doi.org/10.1080/01621459.1965.10480810}
+\src{5}{Ferguson (1973). A Bayesian analysis of some nonparametric problems. DP posterior.}{https://doi.org/10.1214/aos/1176342360}
+\src{6}{Beiglb\"ock and Juillet (2016). On a problem of optimal transport under marginal martingale constraints. Shadow of an atom.}{https://irma.math.unistra.fr/~juillet/papers/MartingaleTransport_BJ_revised.pdf}
+\src{7}{Young and Mathew (2014). Interpolated and extrapolated order statistics.}{https://doi.org/10.1080/10485252.2014.906594}
+\endgroup
+\end{document}

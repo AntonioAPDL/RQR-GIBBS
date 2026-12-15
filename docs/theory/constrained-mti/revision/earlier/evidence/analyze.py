@@ -1,0 +1,20 @@
+import pandas as pd, numpy as np
+p=pd.read_csv("primary_cells.csv")
+x=p.query("method=='ecm'").rename(columns={'law_id':'law','content':'c'}).merge(pd.read_csv("blocks.csv"))
+x=x.merge(p.query("method=='young_mathew'")[['law_id','n','content','mean_width','attainment']].rename(columns={'law_id':'law','content':'c','mean_width':'ym','attainment':'yma'}))
+x['gain']=100*(1-x.mean_width/x.ym)
+x['other']=100*(1-x.scan/x.ym)
+x['delta']=100*(x.mean_width/x.scan-1)
+x['asym']=~x.law.isin(['normal','student_t3'])
+x['free']=x.n*(1-x.c)>6
+x['win']=x.gain>0
+x['behind']=x.attainment<x.yma
+x.to_csv('contrasts.csv',index=False)
+print(x.groupby(['asym','free'])[['gain','other','delta','attainment','attain','yma','win','behind']].mean().round(5).to_string())
+print(x.groupby(['n','c'])[['different','dpreturn','gap','delta']].mean())
+print(x[x.asym&x.free].groupby('law')[['gain','other','delta']].mean().round(3))
+t=pd.read_csv('curves.csv')
+print(t[t.c==.9].pivot(index='law',columns='eps',values='width').round(3).to_string())
+print(x[x.asym&x.free].gain.min(),x[x.asym&x.free].gain.max())
+print(x[x.asym&x.free].behind.sum())
+print(x[x.asym&x.free].attainment.min())

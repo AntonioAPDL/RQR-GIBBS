@@ -1,0 +1,296 @@
+\documentclass[11pt]{article}
+\usepackage[paperwidth=7.55in,paperheight=10.2in,left=.69in,right=.69in,top=.79in,bottom=.75in,headheight=15pt,headsep=16pt,footskip=26pt]{geometry}
+\usepackage{lmodern,amsmath,amssymb,microtype,booktabs,fancyhdr,tikz}
+\definecolor{ink}{HTML}{182E42}\definecolor{sea}{HTML}{006E69}\definecolor{copper}{HTML}{AE4A22}\definecolor{slate}{HTML}{496174}
+\usepackage[colorlinks=true,urlcolor=sea,linkcolor=sea,pdftitle={Constrained MTI revision plan}]{hyperref}
+\pagestyle{fancy}\fancyhf{}\fancyhead[L]{\sffamily\small\bfseries\color{sea}STATISTICAL INFERENCE}\fancyhead[R]{\sffamily\small\color{slate}Research design \quad / \quad MTI}
+\fancyfoot[L]{\color{slate}\sffamily\footnotesize Research note \quad \textbullet\quad December 2026}
+\fancyfoot[R]{\color{sea}\sffamily\small\bfseries\thepage\enspace / \enspace 14}
+\renewcommand{\headrulewidth}{.35pt}
+\setlength{\parindent}{0pt}\setlength{\parskip}{4.1pt}
+\newcommand{\E}{\mathbb E}\newcommand{\R}{\mathbb R}\newcommand{\I}{\mathbf1}
+\newcommand{\hd}[2]{{\sffamily\bfseries\small\color{copper}#1\par}\vspace{1pt}{\sffamily\bfseries\fontsize{22}{24}\selectfont #2\par}\vspace{3pt}}
+\newcommand{\sub}[1]{\par\vspace{4pt}{\sffamily\bfseries\color{sea}\large #1\par}\nopagebreak}
+\newcommand{\boxx}[1]{\par\begingroup\setlength{\fboxsep}{9pt}\colorbox{sea!7}{\parbox{\dimexpr\linewidth-18pt}{#1}}\par\endgroup}
+\newcommand{\refn}[1]{{\color{slate}\sffamily\footnotesize[#1]}}
+\newcommand{\src}[3]{\par\noindent\hangindent=19pt\makebox[19pt][l]{\color{sea}\bfseries #1}#2 \href{#3}{\textsf{Source}}}
+\linespread{1.065}\begin{document}\color{ink}\raggedbottom
+\setlength{\abovedisplayskip}{6pt}\setlength{\belowdisplayskip}{6pt}
+\newcommand{\D}{D_F}
+\newcommand{\Pp}{\mathbb P}
+\hd{01\quad RESEARCH DECISION \quad / \quad 15 DECEMBER 2026}{A revision plan for mean-tilted intervals}
+{\large\color{slate}Population targets, exact fitting and the cost of confidence\par}
+\sub{Recommendation}
+Write one article about how tightly a population can be summarized when the mean of the retained cases must remain representative. Give the reader a curve of optimal widths, a loss that identifies each target, an exact sample algorithm and a clear statement of which properties survive sampling. Remove the pharmaceutical application from the submission for now.
+
+\boxx{\textbf{Proposed title}\quad Short intervals with a constraint on the retained mean\\[3pt]
+\textbf{Central question}\quad How much width can be saved if the mean of the retained population is allowed to move by at most a specified amount?}
+
+\sub{Three decisions that change the paper}
+\textbf{Make the loss computationally useful.} At fitted mass $k/n$, an exact unpenalized solution over a continuum of allowed tilts requires only consecutive $k$-point blocks and adjacent pairs. Sorting is the main cost. I checked the result against 864 linear programs and exhaustive searches. This changes my earlier proposal to enumerate all larger counts.
+
+\textbf{Separate three inferential claims.} Give finite-sample content protection for the main fit. Develop joint asymptotic inference for a regular active constraint. Include a simple finite-sample result for standardized displacement. Keep the more elaborate bounded-support procedure in a companion study unless the intended use demands it.
+
+\textbf{Retain the negative results.} Under a tight allowance, reaching the support boundary is sometimes unavoidable. A large-sample adjustment performed poorly for lognormal data. A modification that shortened intervals for skewed Beta data lost badly under rare contamination until a count safeguard was restored.
+
+\sub{Scope of the evidence}
+I reviewed the manuscript at 150a7b7 and the research notes at 0dc4f49. New calculations are development experiments, including one adaptation informed by pilot outcomes. The existing manuscript, fitting pipeline and production simulations remain untouched. Pages 2--4 give the article design and estimator, 5--11 the inferential results, and 12--14 the validation and delivery plan.
+\newpage
+\hd{02\quad EDITORIAL DESIGN}{How the argument should unfold}
+\sub{Title, abstract and introduction}
+Begin with a fixed population fraction. For skewed distributions, retaining the shortest interval can remove observations that contribute disproportionately to the mean. Specify that the target is the mean of retained observations. Neither containing the population mean nor centering the endpoints on it solves that problem.
+
+The abstract should state the width criterion, the role of tilt, the exact fitting result and the scope of the confidence statement. Add numerical results only after validation. In the introduction, use the population frontier as Figure 1. Defer tolerance calibration until the reader knows what is being estimated.
+
+\sub{What to keep from the current sections}
+\textbf{Current sections 2--4.} Combine the quantile window, MPI and MTI arguments. Lead with a single identification result, then derive the constrained optimum. Keep MPI as the zero-displacement endpoint. Retain the convex-order interpretation briefly if it helps explain dispersion. Move conditional regression and the broader catalogue of recoverable intervals to the supplement.
+
+\textbf{Section 5.} Replace the main algorithm with the exact block solution. Retain fixed-target generalized Bayes, normal--exponential augmentation, Gibbs and ECM in the supplement as an alternative when a prior or parameter uncertainty is required. Keep a computational example only if it answers a live question. No post-selection interpretation of fixed-target posterior draws.
+
+\textbf{Sections 6--7.} Replace the posterior gate with an explicit count for the primary frequentist rule. Keep the old algorithm frozen for a paired comparison. Rebuild the tables around population mean displacement, width and content. Reuse validated historical summaries for context only.
+
+\textbf{Sections 8--9.} Remove the batch example from the main text. End with what is lost by selection, how a meaningful allowance is chosen and why small samples can force a nearly uninformative interval. Keep extensive joint testing machinery in the research branch.
+
+\sub{Why this changes the central claim}
+Across 60 earlier asymmetric cells with room to trim, ECM and an independently simulated scan saved 18.93\% and 18.69\% against Young--Mathew. That unpaired comparison motivates a stronger benchmark. It does not establish equality. The scientific contribution must survive comparison with the simple scan.
+\newpage
+\hd{03\quad THEORY TO RETAIN}{The population frontier}
+Assume iid scalar observations, an interval support, positive continuous interior density $f$ and finite second moment. Write $Q=F^{-1}$, $\mu=\E Y$, $p(I)=P(Y\in I)$ and $D(I)=\E(Y\mid Y\in I)-\mu$. For $0<c<1$, set
+\[
+ V_c(e)=\min_{p(I)\ge c,\ |D(I)|\le e}|I|,
+ \quad I_c(u)=[Q(u),Q(u+c)],\quad 0\le u\le1-c.
+\]
+The choice of $e$ precedes inference. A curve is useful if no single value is justified. The width target is for one connected interval.
+
+\sub{Population reduction and identification}
+A larger-mass interval contains a mass-$c$ subinterval with the same retained mean. Slide a probability window between its extreme positions. Their means bracket the original mean, and continuity gives an intermediate solution. Thus it suffices to minimize
+\[
+ W(u)=Q(u+c)-Q(u)\quad\text{over}\quad
+ |d(u)|=\left|c^{-1}\int_u^{u+c}Q(t)\,dt-\mu\right|\le e .
+\]
+Since $d'=W/c>0$, each interior tilt selects a unique window. The original MTI loss identifies it. For a strictly unimodal density $W$ decreases and then increases, by the sign of $1/f(Q(u+c))-1/f(Q(u))$. Clip the shortest tilt to $[-e,e]$. Monotone densities allow a boundary optimum. For multiple modes search the whole feasible segment.
+
+\sub{Two quantities to report}
+For $S=\arg\min W$, the smallest allowance giving the unconstrained minimum is $e_*=\min_{u\in S}|d(u)|$. At an interior MPI with endpoints $a,b$, the initial saving per unit of allowance is
+\[
+ -V'_c(0+)=\frac{c}{b-a}\left|\frac1{f(b)}-\frac1{f(a)}\right|.
+\]
+Plot $V_c(e)/V_c(0)$ against $e/\sigma$ and mark $e_*$. At $c=.90$, lognormal log-SD 1.50 saves about 57\% by $.05\sigma$, Beta$(1,8)$ about 9\%. Both are right-skewed. Endpoint densities and the price of exact balance explain more than a skewness ranking. Include symmetric controls and reflected cases.
+\newpage
+\hd{04\quad NEW DERIVATION}{An exact estimator from the original loss}
+Let $x_1<\cdots<x_n$, $2\le k<n$, $q=k/n$, $s=a+b$, $v=ab$. For fixed tilt $\delta$ minimize
+\[
+ L_\delta(s,v)=\sum_i \rho_q(x_i^2-sx_i+v)-k\delta(s-2\bar x),
+ \qquad \rho_q(z)=z(q-\I\{z<0\}).
+\]
+\textbf{Proposition.} Among all distinct-root global minimizers at tilts $|\delta|\le e$, the smallest width is the minimum of the following two lists, where $d_j=k^{-1}\sum_{i=j}^{j+k-1}x_i-\bar x$.
+\[
+\begin{array}{ll}
+ x_{j+k-1}-x_j & |d_j|\le e,\\
+ x_{j+k}-x_j & [d_j,d_{j+1}]\cap[-e,e]\ne\varnothing .
+\end{array}
+\]
+Use only valid indices. The second list is needed when the allowed band lies between neighboring means. With unrestricted tilt the shortest $k$-block results.
+
+\sub{Proof}
+The loss is convex in $(s,v)$. Distinct roots give an open chart. At an optimum there are weights one in the interior, zero outside, fractional at roots, satisfying $\sum w_i=k$ and $\sum w_ix_i=k(\bar x+\delta)$. Conversely these conditions give a zero subgradient and certify global optimality.
+
+The positive weights are consecutive. If all are one, contract the hull to the extreme positive observations. Otherwise integer mass forces two fractional endpoints summing to one. The resulting weights are the convex combination of two neighboring $k$-blocks. Their means interpolate the entire bracket. Both constructions attain the listed widths. The lowest and highest block means bracket $\bar x$, proving existence even at zero allowance.
+
+\sub{Implementation and limits}
+Prefix sums give linear work after sorting. Report the narrowest closed hull, break ties by lower endpoint, then choose the feasible tilt nearest zero on that hull. For $k=n$ use the range as a separate boundary rule. The closed count is $k$ or $k+1$. Ordinary retained balance can differ from fractional balance by at most width$/ (k+1)$. Gaussian penalties, ties and regression need separate analysis. This theorem concerns the unpenalized intercept-only loss.
+
+\sub{Independent check}
+For $n=5,9,16$, all integer masses from 2 through $n$, four allowances and eight draws per combination, I compared the selected hull with exhaustive enumeration. At its selected tilt I also compared the loss to an unrestricted linear program in $(s,v)$ with one epigraph variable per observation. All 864 checks passed, including the range convention.
+\newpage
+\hd{05\quad FINITE-SAMPLE CONTENT}{One fitted mass replaces the content grid}
+Let $A_n(k,c)$ be the probability that every $k$-point span of $n$ ordered iid uniforms has length at least $c$. For continuous iid data set
+\[
+ k_*=\min\{k:A_n(k,c)\ge1-\alpha\},\qquad q_n=k_*/n .
+\]
+Every output of page 4 contains at least $k_*$ observations. On the uniform event, every such interval has population content at least $c$ by the probability integral transform. This holds simultaneously over tilts and allowances for a fixed design. Searching over $c$ or confidence allocations needs further protection.
+
+\sub{A precise answer about \(q\)}
+One can fix exact mass $c$ for the population optimum. For estimation alone take an integer approximation to $nc$. For a tolerance guarantee take the design-specific $k_*$. At $n=1000,c=.90,\alpha=.05$ this gives $q_n=.924$. No fitted-content search is necessary. If no count qualifies, report infeasibility of sample-bounded certification or use a declared full-support fallback. Record infinite widths.
+
+\sub{What the old posterior screen was doing}
+For concentration one and Normal base $H$, define $B(s)=P\{\mathrm{Beta}(s,n+1-s)\ge c\}$. The posterior screen passes iff $N+H(I)\ge B^{-1}(\gamma)$. This follows from DP conjugacy and monotonicity in the first shape at fixed total shape. Only one integer count is ambiguous. Setting $\gamma=B(k_*)$ gives exactly the count rule for finite nondegenerate intervals.
+
+In five original designs a DP pass already implies the required count. In four a borderline pass can fall one short. Nonproduction still affects unconditional success. For the same historical ECM menus, all 3,004 pharmaceutical selections survive replacing the screen with 98 observations. The earlier audit and replay are archived alongside this plan.
+
+\boxx{Keep a DP probability only if a posterior question remains. Calibrating $\gamma$ again adds little to the proposed primary rule. A fixed-target generalized posterior solves a separate problem. Neither posterior automatically quantifies uncertainty after selecting the shortest fit.}
+\newpage
+\hd{06\quad ASYMPTOTIC THEORY}{Why empirical balance can miss half the time}
+Consider a unique interior optimum $I_*=[a,b]$ at $p=c$, $D=-e$ with $e>0$. Assume $f$ is positive and continuous near both roots and $W'(u_*)>0$. This last condition says that moving toward larger retained means strictly increases width locally. Reflect for the other sign.
+
+\sub{Proposition. First-order binding}
+Suppose $k/n=c+O(n^{-1/2})$ and the empirical allowance is $e_n=e+O_p(n^{-1/2})$. For the estimator on page 4,
+\[
+ P_n(\widehat I)=k/n+O(1/n),\qquad
+ \widehat D(\widehat I)=-e_n+o_p(n^{-1/2}).
+\]
+Here $\widehat D$ uses ordinary closed membership. The result is pointwise. It excludes zero allowance, an inactive constraint, ties, boundary endpoints and tangency.
+
+\textbf{Proof outline.} Parameterize blocks by their lower rank fraction. Uniform convergence of empirical quantile integrals follows from integrability. Uniform quantile convergence on compact interior sets gives local width convergence. The first feasible block converges to $u_*$ since $d'>0$. Its mean overshoot is $O_p(1/n)$ by the consecutive difference $(x_{j+k}-x_j)/k$. Localization follows by uniqueness and lower semicontinuity at the support edges. A diverging endpoint cannot improve a bounded competitor.
+
+Adjacent pairs containing a feasible block cannot improve it. With positive fixed limiting allowance, a jump across the entire band near its boundary has vanishing probability. Compare the minimizing block with the first feasible one. The centered empirical quantile process is stochastically equicontinuous locally. Hence the difference of their width errors relative to $W_{k/n}$ is $o_p(n^{-1/2})$. The positive slope forces their rank fractions to differ by $o_p(n^{-1/2})$. Local boundedness transfers this rate to their means.
+
+\sub{Implication}
+At an active constraint, convergence to the right interval is compatible with a persistent probability of missing the bound. With no inward adjustment and positive influence variance, the limiting chance of meeting the mean requirement alone is one half. Page 7 derives the joint limit. Expand the localization and random-index arguments in the supplement before submission.
+\newpage
+\hd{07\quad JOINT LIMIT}{Calibrating two errors together}
+At $I_*$ write $J=\I\{Y\in I_*\}$, $m=\mu-e$, $s_p^2=c(1-c)$ and
+\[
+ \psi_p=J-c,\qquad \psi_D=J(Y-m)/c-(Y-\mu),\qquad
+ s_D^2=\E\psi_D^2>0.
+\]
+Let $k/n=c+zs_p/\sqrt n+o(n^{-1/2})$ and $e_n=e-t\widehat s_D/\sqrt n$ with a consistent plug-in standard deviation. The interval and first-moment empirical processes are asymptotically equicontinuous by the interval VC property with square-integrable envelope. A ratio expansion and page 6 give
+\[
+ \sqrt n\binom{p(\widehat I)-c}{D(\widehat I)+e}
+ =\binom{zs_p}{ts_D}-n^{-1/2}\sum_i
+ \binom{\psi_{p,i}}{\psi_{D,i}}+o_p(1).
+\]
+Since $\E[J(Y-m)]=0$, the covariance equals $ce$. The other mean inequality is slack. Consequently
+\[
+ P\{p\ge c,\ |D|\le e\}\longrightarrow
+ \Phi_2(z,t;\rho),\qquad \rho=ce/(s_ps_D).
+\]
+At $z=t=0$ this is $1/4+\arcsin(\rho)/(2\pi)$. For Beta$(1,8)$ at $c=.90$, $e=.10\sigma$, this predicts .320. The raw block pilot gave .283 at $n=8000$. Local width selection can converge slowly even in this regular case.
+
+\sub{How to allocate the two margins}
+Write $g=1/f$, $w=b-a$, $L=c[g(b)-g(a)]/w>0$. Differentiation at fixed mass gives $W_D=L$. At fixed displacement, $W_p=g(b)-L(b-m)/c>0$, a weighted average of the endpoint reciprocals. Minimize $s_p W_p z+s_D L t$ subject to $\Phi_2(z,t;\rho)\ge .95$. This minimizes the deterministic first-order width increment within this local class.
+
+In the Beta example the oracle pair is $(2.06,1.82)$, saving only 2.6\% of the \emph{increment} over equal Bonferroni margins. For lognormal log-SD 1.25 the saving is 8.3\%. These are oracle calculations. Density estimation and regime selection could consume the benefit.
+
+\sub{A useful diagnostic for the full study}
+Evaluate the known population active tilt, the fitted first feasible block and the empirical width minimizer on the same draws. Track $\sqrt n$ times the difference between their empirical displacements. A persistent gap between the latter two would indicate that the binding approximation is poor at the available sizes. Estimate the covariance of the two influence functions separately from the selected endpoints.
+\newpage
+\hd{08\quad LARGE-SAMPLE PILOTS}{A promising correction with a clear failure}
+For $c=.90$ and $e=.10\sigma$, I fitted the exact fractional rule at the 95\% scan count. The inward version subtracts $1.645\widehat s_D/\sqrt n$ from the allowance. The initial constrained fit supplies $\widehat s_D$. A negative allowance counts as failure. This is a diagnostic using a one-sided mean margin. The scan's content risk still has to be budgeted for joint inference.
+\begin{center}\includegraphics[width=.98\linewidth]{balance.pdf}\end{center}
+{\small\color{slate}Sample size on the horizontal axis. Each point uses 1,200 samples. MPI uses zero empirical tilt and is evaluated at the same population allowance. Dashed line at .95.}\par
+At $n=1000$ the Beta mean constraint alone improved from .546 to .958. Joint success improved from .545 to .952. For the lognormal, joint success increased from .467 to .893. The latter was only .906 at $n=2000$. The near-perfect MPI success reflects the positive evaluation allowance. Its width must also be reported.
+
+\sub{A second experiment}
+I tested whole blocks with $z=t=1.96$, including an inactive symmetric control. At $n=500$, joint success was .948 for Beta$(1,8)$, .958 for Beta$(2,5)$, .967 for exponential and .782 for lognormal. In the last case only 87.25\% returned an answer. Even among returned answers the joint fraction was about .897.
+
+These pilots use known design SDs to fix the scientific allowance. At 1,200 replications the standard error near .95 is .0063. Next isolate skewed influence functions, variance estimation and local search error. Do not advertise a finite guarantee from a Gaussian approximation.
+\newpage
+\hd{09\quad A FINITE-SAMPLE BENCHMARK}{A guarantee without a known support}
+If a relative allowance is meaningful, the target can be $|D|\le r\sigma$ for fixed $r>0$ and unknown $0<\sigma<\infty$. This is a different question from an absolute limit in measurement units. It is attractive for unbounded simulation laws.
+
+\sub{Proposition. A scale-free sufficient count}
+Cauchy--Schwarz applied to $Y$ and the interval indicator gives
+\[
+ p|D|=|\mathrm{Cov}(Y,\I_I)|\le\sigma\sqrt{p(1-p)}.
+\]
+Set $c_r=\max\{c,1/(1+r^2)\}$. At confidence $1-\alpha$ take the scan count for $c_r$ and minimize width over its qualifying blocks. Whenever the count exists, both requirements hold with at least that confidence. The procedure never estimates $\sigma$. Two separated, increasingly narrow components show the inequality is sharp given only $p$ and $\sigma$. That does not imply the resulting interval is optimal.
+
+\begin{center}\small
+\begin{tabular}{rrrrrr}
+\toprule
+$r$&$c_r$&$n=100$&500&1000&2000\\\midrule
+.05&.99751&---&---&---&2000\\
+.10&.99010&---&500&998&1991\\
+.20&.96154&---&492&977&1945\\
+.30&.91743&99&474&940&1866\\\bottomrule
+\end{tabular}
+\end{center}
+{\small\color{slate}Counts for $c=.90$ at 95\% confidence. A dash indicates that the range fails this particular scan requirement. It is not a universal impossibility claim.}\par
+\sub{Use the cost to decide its role}
+At $n=1000,r=.10$, mean widths in SD units were 5.27 for Beta$(1,8)$, 5.97 for exponential and 8.04 for lognormal log-SD 1.25. Their constrained population optima are 3.05, 3.02 and 2.37. At $r=.20$ the corresponding scan widths fell to 3.77, 3.75 and 2.83. Each estimate uses 1,200 samples.
+
+Use this result as a transparent benchmark. A fixed bound $\sigma\le s$ also permits an absolute allowance $e$ by using $r=e/s$. Inserting an observed SD into an absolute guarantee without accounting for its uncertainty is unjustified.
+\newpage
+\hd{10\quad BOUNDED-SUPPORT INFERENCE}{What we can improve without splitting}
+Rescale a known support to $[0,1]$ and express $e$ on that scale. Assume continuous iid data. For the pilot take $k$ at scan confidence .975 and let $R=.05-(1-A_n(k,c))$. If infeasible return the known support. Otherwise reserve $.04R$ per side to bound the mean. Use $.92R$ for two directional tests. Require both directions and the count. Always include the support. This search includes larger blocks and support endpoints.
+
+\sub{Replace the Hoeffding mean bound}
+For $v>0$ use $T(v)=\frac13\sum_{\lambda\in\{.03,.15,.55\}}\prod_i[1-\lambda+\lambda X_i/v]$. At $v=\mu$ its expectation is one by independence. It decreases in $v$, so the largest rejected $v$ at threshold $1/(.04R)$ is a lower confidence bound by Markov. Reflect $X$ for the upper bound. This is a fixed betting construction, using established bounded-mean ideas.
+
+\sub{Use observed tail magnitudes}
+For the negative direction, a fixed left anchor $u\le a$ and $J=[u,b]$, multiply factors $1+\lambda e/(1-v)$ inside $J$ and $1+\lambda(v-X)/(1-v)$ outside. At the true mean each has expectation $1+\lambda p(J)(D(J)+e)/(1-\mu)$. On the right of $b$ cap factors at the inside value. Products now increase with $b$ and $v$.
+
+If $[a,b]$ violates the lower bound then $J$ does too. Its upper endpoint cannot exceed the fixed population last crossing of $\int_J(x-\mu+e)dF\le0$. On the mean event each candidate product is bounded by the uncapped product at that crossing and true mean. Integrate over fixed anchors up to $a$ and fixed stakes without renormalizing. The dominating full mixture has expectation at most one. Thus threshold $1/d$ protects all candidates in this direction at cost $d$. Reflect for the other side.
+
+\sub{Keep a count safeguard}
+When $D<-e$, the excluded right mass exceeds $e/(1-\mu+e)$. Invert a binomial lower-tail test at the conservative lower mean bound. A false endpoint excludes at least the count beyond the fixed true cutoff, so one test protects the whole side. Allocate its error before combining tests. Details and boundary cases are in the branch proofs.
+\newpage
+\hd{11\quad STRESS TESTS}{What narrower intervals cost}
+The pilot used known unit support, 600 paired samples per setting and 36 settings across three Beta laws and one rare-component mixture. The hybrid gives 65\% of the directional budget to protecting against negative displacement. When $ne>6$ on the unit scale, it spends 30\% of each directional allocation on the count safeguard. All choices must be fixed before target data are observed.
+\begin{center}\small\setlength{\tabcolsep}{5pt}
+\begin{tabular}{lrrrrrr}
+\toprule
+Law&$n$&$e/\sigma$&Guard&Hybrid&Change (SE)&Joint\\\midrule
+Beta$(1,8)$&500&.20&4.061&3.727&$-.334$ (.007)&.995\\
+Beta$(1,8)$&1000&.20&3.555&3.318&$-.237$ (.003)&1.000\\
+Beta$(1,8)$&1000&.05&5.932&6.024&$+.092$ (.008)&1.000\\
+Beta$(2,5)$&500&.20&3.621&3.531&$-.091$ (.003)&.993\\
+Rare mixture&500&.30&4.684&3.467&$-1.217$ (.120)&.992\\\bottomrule
+\end{tabular}
+\end{center}
+{\small\color{slate}Mean widths in SD units. Joint refers to the hybrid. The mixture is 99\% uniform on $[.02,.16]$ and 1\% uniform on $[.97,1]$.}\par
+The hybrid was shorter on average in 27 settings, wider in two and tied in seven within numerical tolerance. The safeguards were revised after seeing the mixture. These are development results. The earlier 80/20 variant without a count safeguard averaged 7.600 on the last row. The pilot does not identify a uniformly best allocation.
+
+\sub{A lower bound on unavoidable conservatism}
+For reference $F$ on $[0,1]$, mix in mass $\pi$ uniformly near one. Conditional on no contamination the sample still has law $F^n$. Any interval missing that component must retain at least $p_\pi=c/(1-\pi)$ under $F$, hence its retained mean is at most the mean $M^+(p_\pi)$ of the top $p_\pi$ fraction. If
+$\pi(1-\mu)>e+M^+(p_\pi)-\mu$, the mean requirement fails for all sufficiently narrow contaminating components.
+
+Let their width decrease to zero. Uniform joint validity forces $P_F(U\ge1)\ge[1-\alpha/(1-\pi)^n]_+$. For Beta$(1,8)$ at $n=100,e=.05\sigma$, the limiting threshold is $\pi=.016606$. The upper boundary is necessary with probability at least .733, implying expected width at least $6.78\sigma$ by intersecting with baseline content success ($L\le Q(.10)$).
+\newpage
+\hd{12\quad VALIDATION PLAN}{Which simulations need to be rerun?}
+\sub{First reproduce the old comparison}
+Freeze the manuscript commit, external package revision, R environment, priors, seeds, grid, numerical flags, comparator conventions and tie rules. Verify membership and row counts on a small partition of archived samples. Regenerate from seeds where raw draws are absent. If exact matching fails, label the new cohort separately and run every method on those same samples. Never impute paired differences from old means.
+
+\textbf{Factor the changes.} On a shared menu replay DP alone, the final count alone and both. Add the shortest count block, exact fractional MPI and constrained MTI, ordinary constrained blocks, Wilks and Young--Mathew. Retain the historical failures. Display fallback results separately. For the fixed-target comparison, evaluate Gibbs and ECM only on a small prespecified subset. Do not rerun every Bayesian chain merely to obtain the new primary table.
+
+\sub{Then evaluate the new questions}
+Keep the original 12 laws by nine feasible designs. Ten laws are asymmetric. Split full-range cases from cases with room to trim. For the main grid predeclare $e/\sigma=0,.05,.10,.20,.30,\infty$ by design, with exact balance assessed by estimation error rather than probability of exact equality. Include $e_*/2$ and a neighborhood of $e_*$ only as oracle diagnostics.
+
+Add reflected pairs, a skewness path, matched heavy tails, a near-symmetric transition, multimodal stress and rare mixtures. Test joint rules separately under documented supports, loose support bounds, known tail envelopes and the standardized benchmark. Include tail misspecification as a violation of assumptions. Budget fresh simulations for joint tuning choices.
+
+\sub{What to estimate}
+Report true mass, signed shift, absolute shift, both individual pass rates and their intersection, median and mean width, upper width quantiles, width relative to the population frontier, each tail omission, failure, fraction near full support and time. For empirical comparisons use paired mean differences with Monte Carlo errors. Give exact binomial intervals for success, accounting for the declared family of claims.
+
+Use development runs for precision planning. A pointwise 95\% half-width of .005 near .95 takes about 7,300 independent draws. For paired width precision $h$, use $(1.96s_{\rm diff}/h)^2$ as a starting size. Lock fresh seeds, sizes and all rules before confirmation. Report inconclusive comparisons.
+\newpage
+\hd{13\quad APPLICATION AND LITERATURE}{When an application earns its place}
+\sub{Drop the batch example from this submission}
+The public tensile metric lacks resolved physical units and a defensible displacement allowance. Repeated partitions share production campaigns. The second response has ties. An attractive width comparison cannot establish why excluding observations should leave the retained mean nearly unchanged. Preserve the reproduction scripts and historical tables in the repository. If a replacement is unavailable, a theory and simulation paper is defensible.
+
+\sub{A test for the next dataset}
+The decision maker must actually select a connected range. A specified fraction must be retained. The average among those retained must affect a downstream decision, and the cost of a wider interval must be credible. Establish units, an external tolerance or useful sensitivity range, the independent sampling unit and any physical bounds before fitting.
+
+For microsphere size classification, first check whether the operational constraint concerns particle counts, mass or drug loading. If retained mass and mean loading matter, a count-weighted interval for particle diameter answers a different question. A cross-variable constraint on loading loses the monotone retained-mean identity. Within-lot particles and histogram bins cannot be treated as iid lots. Reject the example unless the actual measurements and decision support the stated estimand.
+
+\sub{Keep the literature selective}
+\textbf{Interval scoring.} Explain why identifying a fixed tilt by a loss differs from eliciting the shortest interval with one score. Do not infer the latter from profiling. \refn{1}
+
+\textbf{Prescribed mass and mean.} Quantile slices with a fixed barycenter appear in the shadow of an atom. Acknowledge that geometry. Investigate priority for the exact loss-based constrained algorithm and active-limit results separately. \refn{2}
+
+\textbf{Tolerance intervals.} Fixed ranks and shortest adaptive spans are direct competitors. Count protection is prior methodology. \refn{3,4} Conformal inference deserves a short distinction between marginal predictive coverage $\E p$ and high-probability population content. The uniform MPI entry score requires a nested population family. Arbitrary fitted tilts need not form one.
+
+\textbf{Risk control.} Cite betting and multiple testing where the simultaneous proof uses them. The actual error claim concerns selection on one sample. A posterior probability, a held-out fraction and a confidence guarantee need distinct names. \refn{5--7}
+\newpage
+\hd{14\quad DELIVERY ORDER}{What to finish before a production run}
+\textbf{1. Agree on the article.} Lead with the constrained population problem and exact empirical solution. Use finite content as the unconditional main theorem. Keep the active asymptotic result conditional on its regularity conditions. Present standardized finite protection as a benchmark. Defer the full bounded-support algorithm to a companion unless the application makes it essential.
+
+\textbf{2. Review the proofs.} Independently check the convex chart, block endpoints, localization, the transition $e=e_*$, and the scan probability calculation. Develop simultaneous bands for the regular part of the curve only after proving uniform separation and slope conditions. Audit floating-point rounding of all finite certificates before release. No novelty or optimality claim follows from the present search.
+
+\textbf{3. Freeze the code.} Port the fractional solver to R with an independent LP test, then C++ only if profiling warrants it. Test repeated observations, constant samples, translations, rescaling, reflection, near-zero widths, infeasible counts and empty menus. Provide a separate grouped-data policy or exclude ties from the theorem. Verify old results using the pinned package build procedure.
+
+\textbf{4. Validate and write.} Use restartable jobs, immutable seed keys, input hashes, failure logs and atomic per-cell outputs. Reconcile expected and returned rows before aggregation. Generate tables, figures and manuscript numbers from a single manifest. Rebuild the paper and supplement twice, reconcile the abstract with tables and archive the exact run. Keep the main branch unchanged until review.
+
+\sub{Selected sources and reproducibility}
+\begingroup\fontsize{9.1}{10.6}\selectfont\setlength{\parskip}{1.6pt}
+\src{1}{Brehmer and Gneiting. Scoring interval forecasts.}{https://arxiv.org/abs/2007.05709}
+\src{2}{Beiglb\"ock and Juillet. On a problem of optimal transport under marginal martingale constraints.}{https://arxiv.org/abs/1208.1509}
+\src{3}{Di Bucchianico, Einmahl and Mushkudiani. Smallest nonparametric tolerance regions.}{https://doi.org/10.1214/aos/1013203456}
+\src{4}{Young and Mathew. Improved nonparametric tolerance intervals.}{https://doi.org/10.1080/10485252.2014.906594}
+\src{5}{Waudby-Smith and Ramdas. Estimating means of bounded random variables by betting.}{https://arxiv.org/abs/2010.09686}
+\src{6}{Angelopoulos et al. Learn then Test.}{https://arxiv.org/abs/2110.01052}
+\src{7}{Snell et al. Quantile Risk Control.}{https://arxiv.org/abs/2212.13629}
+\src{8}{Current article and supplement. Historical version used in this review.}{https://github.com/AntonioAPDL/RQR-GIBBS/tree/150a7b7d8da2ebba61fed66674c8a044e550c33d}
+\src{9}{Research branch. Sources, parameters, checks, tables, earlier audit and joint proofs.}{https://github.com/AntonioAPDL/RQR-GIBBS/tree/research/mti-revision-design/docs/theory/constrained-mti/revision}
+\endgroup
+\end{document}
