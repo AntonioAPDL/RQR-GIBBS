@@ -121,4 +121,41 @@ stopifnot(any(grepl("mti.csv", manifest$relative_path, fixed = TRUE)))
 stopifnot(any(grepl("policy.csv", manifest$relative_path, fixed = TRUE)))
 stopifnot(any(grepl("young.csv", manifest$relative_path, fixed = TRUE)))
 
+horizontal_dir <- file.path(work_dir, "horizontal")
+horizontal_args <- c(script, paste0("--primary-results=", primary_path),
+  paste0("--mti-ecm-results=", mti_path),
+  paste0("--mti-ecm-policy-csv=", policy_path),
+  paste0("--young-mathew-results=", young_path),
+  paste0("--output-dir=", horizontal_dir),
+  "--interval-layout=horizontal", "--delivery-y-min=0.7")
+status <- system2("Rscript", horizontal_args, stdout = TRUE, stderr = TRUE)
+stopifnot(is.null(attr(status, "status")))
+horizontal_png <- file.path(horizontal_dir, basename(png_path))
+horizontal_manifest <- utils::read.csv(file.path(horizontal_dir,
+  basename(manifest_path)), stringsAsFactors = FALSE)
+stopifnot(file.info(horizontal_png)$size > 10000,
+          all(horizontal_manifest$interval_layout == "horizontal"),
+          identical(horizontal_manifest$method_ids, manifest$method_ids))
+first_hash <- digest::digest(file = horizontal_png, algo = "sha256")
+status <- system2("Rscript", horizontal_args, stdout = TRUE, stderr = TRUE)
+stopifnot(is.null(attr(status, "status")),
+          identical(first_hash, digest::digest(file = horizontal_png, algo = "sha256")))
+# The fixture has attainment 0.75: silently clipping it is disallowed.
+clipped_args <- sub("--delivery-y-min=0.7", "--delivery-y-min=0.85",
+                    horizontal_args, fixed = TRUE)
+status <- suppressWarnings(system2("Rscript", clipped_args,
+  stdout = TRUE, stderr = TRUE))
+stopifnot(!is.null(attr(status, "status")),
+          any(grepl("outside the displayed axis", status, fixed = TRUE)))
+duplicate_path <- file.path(work_dir, "duplicate_ranges.csv")
+utils::write.csv(data.frame(n = 100, content = .9,
+  method_id = rep("mti_ecm_adaptive_cell", 2), delivery_min = .95,
+  delivery_max = .99), duplicate_path, row.names = FALSE)
+status <- suppressWarnings(system2("Rscript", c(script, "--primary-results=",
+  "--mti-ecm-results=", paste0("--scenario-range-csv=", duplicate_path),
+  paste0("--output-dir=", horizontal_dir), "--interval-layout=horizontal"),
+  stdout = TRUE, stderr = TRUE))
+stopifnot(!is.null(attr(status, "status")),
+          any(grepl("one range per design/method", status, fixed = TRUE)))
+
 cat("Tolerance validation primary figure test passed.\n")

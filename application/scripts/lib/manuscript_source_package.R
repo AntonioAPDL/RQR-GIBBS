@@ -46,6 +46,11 @@ msp_inputs <- function(recorder, source, build, stem) {
   files
 }
 
+msp_needs_rerun <- function(log) {
+  grepl("undefined|Label\\(s\\) may have changed|Rerun to get", log,
+        ignore.case = TRUE)
+}
+
 msp_build <- function(source, build, stem) {
   msp_require(dir.create(build, recursive = TRUE), paste("Build directory already exists:", build))
   args <- c("-no-shell-escape", "-halt-on-error", "-interaction=nonstopmode", "-recorder",
@@ -53,8 +58,12 @@ msp_build <- function(source, build, stem) {
   msp_run("pdflatex", args, source, file.path(build, "pdflatex-1.txt"), env = "TEXINPUTS=.:")
   msp_run("bibtex", stem, build, file.path(build, "bibtex.txt"),
     env = paste0("BIBINPUTS=", shQuote(paste0(source, .Platform$path.sep))))
-  for (pass in 2:3) msp_run("pdflatex", args, source, file.path(build, paste0("pdflatex-", pass, ".txt")),
-    env = "TEXINPUTS=.:")
+  for (pass in 2:6) {
+    msp_run("pdflatex", args, source, file.path(build, paste0("pdflatex-", pass, ".txt")),
+      env = "TEXINPUTS=.:")
+    log <- paste(readLines(file.path(build, paste0(stem, ".log")), warn = FALSE), collapse = " ")
+    if (pass >= 3L && !msp_needs_rerun(log)) break
+  }
   log <- paste(readLines(file.path(build, paste0(stem, ".log")), warn = FALSE), collapse = " ")
   msp_require(!grepl("undefined|multiply defined|Label\\(s\\) may have changed|Rerun to get|Missing character|Overfull \\\\[hv]box|Float too large",
     log, ignore.case = TRUE), paste("Unresolved manuscript diagnostics; inspect", build))

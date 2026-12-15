@@ -70,6 +70,19 @@ testthat::test_that("current manuscript evidence is complete and independently s
   testthat::expect_equal(rsd$median_lower, -.9018160113, tolerance = 1e-9)
 })
 
+testthat::test_that("fixed-prior attainment rendering uses its declared summaries", {
+  path <- file.path(root, "figures/generated/mti_fixed_prior_20261115",
+                    "tolerance_validation_primary_figure_manifest.csv")
+  manifest <- utils::read.csv(path, stringsAsFactors = FALSE)
+  testthat::expect_true(any(manifest$relative_path ==
+    "figures/data/mti_fixed_prior_20261115/primary_ranges.csv"))
+  testthat::expect_false(any(startsWith(manifest$relative_path, "application/runs/")))
+  renderer <- paste(readLines(file.path(root,
+    "application/scripts/lib/mti_fixed_prior_reporting_figures.R")), collapse = "\n")
+  testthat::expect_true(grepl('"--primary-results=", "--mti-ecm-results="',
+                             renderer, fixed = TRUE))
+})
+
 testthat::test_that("endpoint agreement uses matched samples, designs, and both endpoints", {
   e <- data.table::data.table(job_id = 1:3, response_id = "normal", n = 50L, content = .9,
     method = "ecm", lower = c(-2, -2, 0), upper = c(2, 3, 2))

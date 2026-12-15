@@ -68,3 +68,40 @@ testthat::test_that("cited works have unique keys and the corrected verified ide
   testthat::expect_true(grepl("10.1080/01621459.2026.2663588", bib, fixed = TRUE))
   testthat::expect_false(grepl("Conformal prediction after efficiency-oriented model selection", bib, fixed = TRUE))
 })
+
+testthat::test_that("the reader revision defines the model before candidate selection", {
+  computation <- editorial_between(editorial_main,
+    "\\section{Generalized-Posterior Computation}",
+    "\\section{Calibrated MTI Tolerance Intervals}")
+  tolerance <- editorial_between(editorial_main, "\\label{sec:mti-tolerance}",
+    "\\section{Simulation Study}")
+  for (text in c("F_x(y)=\\Pr(Y\\le y\\mid X=x)",
+                 "an unpenalized empirical MPI estimator")) {
+    testthat::expect_true(grepl(text, editorial_main, fixed = TRUE), info = text)
+  }
+  for (label in c("eq:mti-generalized-posterior", "eq:mti-augmented-posterior",
+                  "eq:mti-root-conditionals", "eq:mti-scale-conditional")) {
+    testthat::expect_true(grepl(paste0("\\label{", label, "}"), computation,
+                               fixed = TRUE), info = label)
+  }
+  testthat::expect_true(grepl("c=q", computation, fixed = TRUE))
+  testthat::expect_true(grepl("marginal\nslice-within-Gibbs", computation, fixed = TRUE))
+  testthat::expect_lt(regexpr("eq:mti-dp-content", tolerance, fixed = TRUE)[1],
+                      regexpr("Candidate Construction and Selection", tolerance,
+                              fixed = TRUE)[1])
+  for (text in c("\\alpha_0=1", "H=\\Normal(0,4^2)",
+                 "N_n(I)", "atoms at observed values")) {
+    testthat::expect_true(grepl(text, tolerance, fixed = TRUE), info = text)
+  }
+  construction <- editorial_between(tolerance,
+    "\\begin{algorithmblock}{Calibrated MTI interval construction}",
+    "\\end{algorithmblock}")
+  testthat::expect_false(grepl("Gibbs", construction, fixed = TRUE))
+  testthat::expect_true(grepl("For the Gibbs comparison", tolerance, fixed = TRUE))
+  supplement <- paste(readLines(file.path(root, "rqr-gibbs-supplement.tex")),
+                      collapse = "\n")
+  testthat::expect_false(grepl("tab:supp-support-map", supplement, fixed = TRUE))
+  testthat::expect_false(grepl("finite-panel|assurance|approximation layer|external target specification",
+                              paste(editorial_main, supplement)))
+  testthat::expect_true(grepl("conditional on development", supplement, fixed = TRUE))
+})

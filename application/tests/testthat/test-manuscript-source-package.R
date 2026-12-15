@@ -1,6 +1,32 @@
 root <- normalizePath(if (file.exists("application/scripts/lib/manuscript_source_package.R")) "." else "../../..")
 source(file.path(root, "application/scripts/lib/manuscript_source_package.R"))
 
+testthat::test_that("clean builds repeat only bounded passes for unsettled references", {
+  testthat::expect_true(msp_needs_rerun("Label(s) may have changed. Rerun to get cross-references right."))
+  testthat::expect_true(msp_needs_rerun("There were undefined references."))
+  testthat::expect_false(msp_needs_rerun("Output written on main.pdf"))
+  fixture <- new.env(parent = globalenv())
+  sys.source(file.path(root, "application/scripts/lib/manuscript_source_package.R"), fixture)
+  passes <- 0L
+  persistent <- FALSE
+  fixture$msp_run <- function(command, args, directory, logfile, env = character()) {
+    if (command == "pdflatex") {
+      passes <<- passes + 1L
+      writeLines(if (persistent || passes < 4L) "Label(s) may have changed." else "Output written on main.pdf",
+                 file.path(dirname(logfile), "main.log"))
+    }
+  }
+  fixture$msp_inputs <- function(...) "checked dependencies"
+  directory <- tempfile("bounded-build-")
+  on.exit(unlink(directory, recursive = TRUE))
+  testthat::expect_identical(fixture$msp_build(root, directory, "main"), "checked dependencies")
+  testthat::expect_equal(passes, 4L)
+  unlink(directory, recursive = TRUE)
+  passes <- 0L; persistent <- TRUE
+  testthat::expect_error(fixture$msp_build(root, directory, "main"), "Unresolved manuscript diagnostics")
+  testthat::expect_equal(passes, 6L)
+})
+
 source_fixture <- function() {
   directory <- tempfile("manuscript source "); dir.create(directory)
   source <- file.path(directory, "source"); build <- file.path(directory, "build")

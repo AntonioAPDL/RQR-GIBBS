@@ -306,7 +306,8 @@ msu_render <- function(cfg) {
   dir.create(cfg$figure_dir, recursive = TRUE, showWarnings = FALSE)
   arguments <- c("figures/generate_tolerance_validation_primary_figure.R", "--primary-results=", "--mti-ecm-results=",
     paste0("--scenario-range-csv=", cfg$evidence_dir, "/primary_ranges.csv"),
-    paste0("--output-dir=", cfg$figure_dir), "--delivery-y-min=0.85", "--mti-label=MTI-ECM")
+    paste0("--output-dir=", cfg$figure_dir), "--delivery-y-min=0.85", "--mti-label=MTI-ECM",
+    "--interval-layout=horizontal")
   mwd_require(system2("Rscript", shQuote(arguments)) == 0L, "Expanded attainment figure failed.")
   msu_width_figures(cfg)
   programs <- c(msu_programs, cfg$configuration_path)

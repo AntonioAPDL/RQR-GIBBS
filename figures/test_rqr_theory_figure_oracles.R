@@ -268,7 +268,7 @@ fig02_block <- extract_figure_block(
   "main.tex", "figS01_cross_distribution_recovery.png"
 )
 fig03_block <- extract_figure_block(
-  "main.tex", "fig03_mean_tilt_cf_anchors.png"
+  "rqr-gibbs-supplement.tex", "fig03_mean_tilt_cf_anchors.png"
 )
 public_figure_blocks <- c(
   extract_figure_block("main.tex", "fig01_three_balance_principles.png"),
@@ -282,7 +282,7 @@ assert_true(
 assert_true(
   grepl("Cornish--Fisher", fig03_block, fixed = TRUE) &&
     grepl("fig:mean-tilt-cf-anchors", fig03_block, fixed = TRUE),
-  "Main Figure 3 is the labelled CF-anchor diagnostic"
+  "Supplement contains the labelled CF-anchor diagnostic"
 )
 main_text <- paste(
   readLines(file.path(repository_root(), "main.tex"), warn = FALSE),
@@ -296,20 +296,20 @@ supplement_text <- paste(
 )
 assert_true(
   lengths(regmatches(
-    main_text,
-    gregexpr("fig03_mean_tilt_cf_anchors.png", main_text, fixed = TRUE)
+    supplement_text,
+    gregexpr("fig03_mean_tilt_cf_anchors.png", supplement_text, fixed = TRUE)
   )) == 1L &&
-    !grepl("fig03_mean_tilt_cf_anchors.png", supplement_text, fixed = TRUE),
-  "CF figure is included exactly once in the main article"
+    !grepl("fig03_mean_tilt_cf_anchors.png", main_text, fixed = TRUE),
+  "CF figure is included exactly once in the supplement"
 )
 assert_true(
   lengths(regmatches(
-    main_text,
-    gregexpr("tables/mean_tilt_cf_mini_study.tex", main_text, fixed = TRUE)
+    supplement_text,
+    gregexpr("tables/mean_tilt_cf_mini_study.tex", supplement_text, fixed = TRUE)
   )) == 1L &&
-    !grepl("tables/mean_tilt_cf_mini_study.tex", supplement_text,
+    !grepl("tables/mean_tilt_cf_mini_study.tex", main_text,
            fixed = TRUE),
-  "CF population table is included exactly once in the main article"
+  "CF population table is included exactly once in the supplement"
 )
 arxiv_script <- paste(
   readLines(
@@ -492,6 +492,47 @@ for (id in c("normal", "asymmetric_laplace", "lognormal", "beta25")) {
     paste(id, "mean-tilt retained mean")
   )
 }
+
+# Check the selected example independently of the population solver.
+reflected <- dists$reflected_lognormal
+reflected_summary <- oracle_interval_summary(reflected, content)
+reflected_probabilities <- c(0.001, 0.01, 0.1, 0.5, 0.9, 0.99, 0.999)
+assert_close(reflected$p(reflected$q(reflected_probabilities)),
+             reflected_probabilities, 1e-13, "Reflected lognormal inversion")
+assert_close(reflected$p(c(0, 1, Inf)), rep(1, 3), 1e-15,
+             "Reflected lognormal upper support")
+assert_close(reflected$d(c(0, 1, Inf)), rep(0, 3), 1e-15,
+             "Reflected lognormal density outside support")
+for (i in seq_len(nrow(reflected_summary))) {
+  row <- reflected_summary[i, ]
+  integrated <- stats::integrate(function(y) y * reflected$d(y),
+    row$lower, row$upper, rel.tol = 1e-11)$value
+  assert_close(reflected$moment_between(row$lower, row$upper), integrated,
+    1e-10, paste("Reflected lognormal truncated moment", row$target))
+}
+assert_close(reflected$moment_between(-Inf, 0), reflected$mean, 1e-13,
+             "Reflected lognormal full first moment")
+assert_close(reflected_summary$content, rep(content, 3), 1e-12,
+             "Reflected lognormal target contents")
+assert_close(reflected_summary$standardized_width,
+             c(1.2351447, 1.7036417, 2.9324763), 2e-6,
+             "Independently reproduced reflected lognormal widths")
+assert_close(reflected_summary$standardized_delta,
+             c(0.3556109, 0.1857137, 0), 2e-6,
+             "Independently reproduced reflected lognormal tilts")
+reflected_shortest <- reflected_summary[reflected_summary$target == "shortest", ]
+assert_true(reflected_shortest$optimum_status == "interior",
+            "Reflected lognormal shortest window is interior")
+assert_close(reflected_shortest$lower_endpoint_density,
+             reflected_shortest$upper_endpoint_density, 1e-6,
+             "Reflected lognormal shortest endpoint densities")
+reflected_scaled <- affine_distribution(reflected, shift = 3, scale = 2)
+assert_close(oracle_interval_summary(reflected_scaled, content)$standardized_width,
+             reflected_summary$standardized_width, 1e-6,
+             "Reflected lognormal standardized widths are affine invariant")
+assert_true(grepl("log X", public_figure_blocks[1], fixed = TRUE) &&
+              grepl("0.9", public_figure_blocks[1], fixed = TRUE),
+            "Figure 1 caption identifies its actual law")
 
 # 5. Symmetric coincidence.
 normal_summary <- oracle_interval_summary(dists$normal, content)
@@ -814,6 +855,15 @@ assert_true(
 receipt <- utils::read.csv(
   run1$publication_receipt, stringsAsFactors = FALSE
 )
+for (spec in list(c("A_equal_tailed", "equal_tailed"),
+                  c("B_rqr", "ordinary_rqr"), c("C_shortest", "shortest"))) {
+  saved <- utils::read.csv(file.path(out1, paste0("fig01_panel", spec[1], ".csv")))
+  expected <- reflected_summary[reflected_summary$target == spec[2], ]
+  assert_true(nrow(saved) == 1L && saved$distribution == "reflected_lognormal",
+              paste("Figure 1 saved population", spec[1]))
+  assert_close(saved$standardized_width, expected$standardized_width, 1e-12,
+               paste("Figure 1 saved width", spec[1]))
+}
 assert_true(nrow(receipt) == 5L, "five-figure publication receipt")
 assert_true(
   all(file.exists(file.path(out1, receipt$publication_file))),
@@ -831,12 +881,18 @@ assert_true(
 )
 al_receipt <- receipt[
   receipt$figure_id %in% c(
-    "fig01_three_balance_principles",
     "fig02_mean_tilt_recovery_map",
     "fig03_mean_tilt_cf_anchors",
     "figS01_cross_distribution_recovery"
   ),
 ]
+ln_receipt <- receipt[receipt$figure_id == "fig01_three_balance_principles", ]
+assert_true(
+  nrow(ln_receipt) == 1L &&
+    grepl("reflected_lognormal", ln_receipt$distributions, fixed = TRUE) &&
+    is.na(ln_receipt$al_quantile_index),
+  "Figure 1 records the reflected lognormal without an AL parameter"
+)
 assert_true(
   all(grepl("tau_AL=0.65", al_receipt$distributions, fixed = TRUE)),
   "AL publication receipts retain the raw parameter metadata"

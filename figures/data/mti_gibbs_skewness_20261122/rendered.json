@@ -26,7 +26,7 @@
     "application/scripts/lib/mti_fixed_prior_reporting.R": "a5f3b2aa0080836139aea5363d940f14d07eb40adf71b62a2a0114c92aa18802",
     "application/scripts/lib/mti_skewness_distributions.R": "281f23e2e3d5cdbd84e209302003d2dbf406b77df2931cc6acd83f400bce2e46",
     "application/scripts/lib/mti_skewness_reporting.R": "e4e3056a8452845fda00223ab7cb8f3970c770af146dca3aff55a93d170d6ca3",
-    "application/scripts/lib/mti_skewness_publication.R": "1d933182420cf34e1c808fbfd8a68ba045b25315329f4a90235e60c7d6e873fd",
+    "application/scripts/lib/mti_skewness_publication.R": "f396eda9feef6ff80356d4221478e128bdcaf92b9a9462805289d23a836ac311",
     "application/scripts/lib/mti_gibbs_skewness.R": "2719a15bac7ca0a96978f029d6feb03cbcf557a5f282365cb2d2658883e93e2a",
     "application/scripts/lib/mti_gibbs_skewness_reporting.R": "6183be5ef2148459c3c2987dc6089f92fde03c901670762bd496218621d09f5b",
     "application/scripts/lib/mti_gibbs_skewness_publication.R": "36b7819ac73d4f16b5b59b083a58492492baeeb959ffefc6a636582651fb80f5",

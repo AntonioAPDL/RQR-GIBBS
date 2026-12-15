@@ -366,6 +366,14 @@ rqr_theory_distributions <- function(content = DEFAULT_CONTENT) {
     exp(sigma^2 / 2) *
       (stats::pnorm(zfun(upper)) - stats::pnorm(zfun(lower)))
   }
+  reflected_sigma <- 0.9
+  reflected_moment <- function(lower, upper) {
+    shifted_probability <- function(y) {
+      stats::pnorm((log(pmax(-y, 0)) - reflected_sigma^2) / reflected_sigma)
+    }
+    -exp(reflected_sigma^2 / 2) *
+      (shifted_probability(lower) - shifted_probability(upper))
+  }
   beta_moment <- function(lower, upper) {
     (2 / 7) * (
       stats::pbeta(upper, shape1 = 3, shape2 = 5) -
@@ -379,6 +387,19 @@ rqr_theory_distributions <- function(content = DEFAULT_CONTENT) {
     (exp(sigma^2) + 2) * sqrt(exp(sigma^2) - 1)
   }
   list(
+    reflected_lognormal = make_distribution(
+      "reflected_lognormal", "Reflected lognormal(meanlog=0, sdlog=0.9)",
+      "Reflected lognormal", bquote("Interval content" ~~ c == .(content)),
+      function(p) -stats::qlnorm(p, sdlog = reflected_sigma, lower.tail = FALSE),
+      function(y) stats::plnorm(pmax(-y, 0), sdlog = reflected_sigma,
+                                lower.tail = FALSE),
+      function(y) stats::dlnorm(pmax(-y, 0), sdlog = reflected_sigma),
+      reflected_moment, -exp(reflected_sigma^2 / 2),
+      sqrt((exp(reflected_sigma^2) - 1) * exp(reflected_sigma^2)),
+      c(-Inf, 0), plot_knots = -exp(-reflected_sigma^2),
+      skewness = -lognormal_skewness(reflected_sigma),
+      raw_parameters = "meanlog=0,sdlog=0.9,reflection=-1"
+    ),
     normal = make_distribution(
       "normal", "Normal(0, 1)", "Normal", "symmetric unimodal benchmark",
       stats::qnorm, stats::pnorm, stats::dnorm, normal_moment, 0, 1,
@@ -979,7 +1000,7 @@ figure_01_three_principles <- function(out_dir, dist, content) {
     old <- graphics::par(no.readonly = TRUE)
     on.exit(graphics::par(old))
     graphics::par(
-      mfrow = c(1, 3), mar = c(4.0, 3.5, 3.6, 0.7),
+      mfrow = c(1, 3), mar = c(4.5, 3.5, 3.6, 0.7),
       oma = c(0, 0, 1.15, 0), mgp = c(2.2, 0.65, 0), tcl = -0.3
     )
     targets <- TARGET_ORDER
@@ -1019,10 +1040,15 @@ figure_01_three_principles <- function(out_dir, dist, content) {
         c(lower_z, upper_z), c(bar_y, bar_y),
         pch = PCH[target], col = COL[target], cex = 0.84
       )
-      graphics::text(
-        geometry$label_anchors[target], bar_y,
-        labels = TARGET_LABEL[target], adj = c(0, 0.5),
-        cex = 0.68, col = COL[target]
+      graphics::segments(
+        c(lower_z, upper_z), bar_y,
+        c(lower_z, upper_z), dist$d(c(row$lower, row$upper)) * dist$sd,
+        col = grDevices::adjustcolor(COL[target], alpha.f = 0.65), lty = 2
+      )
+      graphics::mtext(
+        sprintf("[%.2f, %.2f]; width %.2f", lower_z, upper_z,
+                row$standardized_width),
+        side = 1, line = 3.25, cex = 0.72, col = COL[target]
       )
       graphics::legend(
         "topright", legend = annotations[[j]],
@@ -1035,7 +1061,7 @@ figure_01_three_principles <- function(out_dir, dist, content) {
   }
   outputs <- with_graphics_devices(
     file.path(out_dir, "fig01_three_balance_principles"),
-    7.2, 3.10, draw
+    7.2, 3.35, draw
   )
   list(
     id = "fig01_three_balance_principles",
@@ -1716,7 +1742,7 @@ main <- function(args = commandArgs(trailingOnly = TRUE)) {
   }))
   records <- list(
     figure_01_three_principles(
-      out_dir, dists$asymmetric_laplace, content
+      out_dir, dists$reflected_lognormal, content
     ),
     figure_02_mean_tilt_map(
       out_dir, dists$asymmetric_laplace, content

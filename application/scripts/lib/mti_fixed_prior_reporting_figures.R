@@ -124,7 +124,8 @@ mfr_render <- function(cfg) {
     flag <- sub("=.*", "=", entry[2]); name <- sub("^[^=]+=", "", entry[2])
     arguments <- c(entry[1], paste0(flag, file.path(cfg$evidence_dir, name)), paste0("--output-dir=", cfg$figure_dir),
       "--mti-method-id=mti_ecm_adaptive_cell", "--mti-label=MTI-ECM")
-    if (grepl("primary_figure", entry[1])) arguments <- c(arguments, "--delivery-y-min=0.85")
+    if (grepl("primary_figure", entry[1])) arguments <- c(arguments,
+      "--primary-results=", "--mti-ecm-results=", "--delivery-y-min=0.85")
     mwd_require(system2("Rscript", shQuote(arguments)) == 0, "A primary comparison figure failed.")
   }
   mfr_application_figure(cfg, "fct_tensile", file.path(cfg$figure_dir, "pharma_tensile.png"))

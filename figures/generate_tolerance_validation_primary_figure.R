@@ -65,6 +65,10 @@ scenario_range_csv <- arg_value(
 )
 legacy_stratified_csv <- arg_value("--stratified-csv=", "")
 delivery_y_min <- as.numeric(arg_value("--delivery-y-min=", "0.85"))
+interval_layout <- arg_value("--interval-layout=", "vertical")
+if (!interval_layout %in% c("vertical", "horizontal")) {
+  stopf("--interval-layout must be vertical or horizontal.")
+}
 if (!is.finite(delivery_y_min) || delivery_y_min >= 0.95 || delivery_y_min < 0) {
   stopf("--delivery-y-min must be a finite value in [0, 0.95).")
 }
@@ -365,6 +369,48 @@ on.exit({
   }
 }, add = TRUE)
 
+if (interval_layout == "horizontal") {
+  designs <- unique(data[c("n", "content")])
+  designs <- designs[order(designs$n, designs$content), ]
+  design_key <- function(x) paste(x$n, sprintf("%.12g", x$content), sep = ":")
+  row_index <- match(design_key(data), design_key(designs))
+  if (anyDuplicated(paste(row_index, data$method_id))) {
+    stopf("Horizontal attainment figure requires one range per design/method.")
+  }
+  if (any(!is.finite(data$delivery_min) | !is.finite(data$delivery_max) |
+          data$delivery_min < delivery_y_min | data$delivery_max > 1 |
+          data$delivery_min > data$delivery_max)) {
+    stopf("An attainment range is invalid or outside the displayed axis.")
+  }
+  par(oma = c(0, 0, 0, 0), mar = c(4.2, 7.2, 2.6, 0.8),
+      mgp = c(2.6, 0.7, 0), xaxs = "i", yaxs = "i")
+  group_y <- rev(seq_len(nrow(designs)))
+  plot(NA_real_, NA_real_, xlim = c(delivery_y_min, 1.002),
+       ylim = c(0.45, nrow(designs) + 0.55), xaxt = "n", yaxt = "n",
+       xlab = "Content-attainment rate", ylab = "", bty = "l")
+  ticks <- sort(unique(c(delivery_y_min, 0.9, 0.95, 1)))
+  axis(1, at = ticks, labels = sprintf("%.2f", ticks))
+  axis(2, at = group_y,
+       labels = sprintf("n = %s, c = %.2f", designs$n, designs$content),
+       las = 1, tick = FALSE, cex.axis = 0.88)
+  abline(v = ticks, col = "gray93", lwd = 0.8)
+  abline(v = 0.95, col = "gray45", lty = 3, lwd = 1.2)
+  abline(h = head(group_y, -1L) - 0.5, col = "gray93", lwd = 0.8)
+  for (method in method_order) {
+    block <- data[data$method_id == method, ]
+    y <- group_y[row_index[data$method_id == method]] - offsets[[method]]
+    col <- method_colors[[method]]
+    segments(block$delivery_min, y, block$delivery_max, y, col = col, lwd = 2.4)
+    segments(block$delivery_min, y - 0.045, block$delivery_min, y + 0.045,
+             col = col, lwd = 1.6)
+    segments(block$delivery_max, y - 0.045, block$delivery_max, y + 0.045,
+             col = col, lwd = 1.6)
+  }
+  legend("topleft", inset = c(0, -0.08), xpd = NA,
+         legend = unname(method_labels[method_order]),
+         col = unname(method_colors[method_order]), lty = 1, lwd = 2.4,
+         ncol = length(method_order), bty = "n", cex = 0.9)
+} else {
 layout(rbind(panel_matrix, legend_row),
        heights = c(rep(1, panel_rows), 0.28))
 par(oma = c(0, 0, 1.2, 0), mar = c(4.1, 4.6, 2.5, 0.9),
@@ -431,6 +477,7 @@ legend("center", legend = unname(method_labels[method_order]),
        ncol = length(method_order), bty = "n", xpd = NA, cex = 0.9)
 mtext("Independent-sample tolerance validation at 95% tolerance confidence",
       outer = TRUE, cex = 1.05, font = 2)
+}
 
 par(old_par)
 dev.off()
@@ -457,6 +504,7 @@ manifest <- data.frame(
   bytes = as.numeric(file.info(manifest_inputs)$size),
   generator = "figures/generate_tolerance_validation_primary_figure.R",
   method_ids = paste(method_order, collapse = ";"),
+  interval_layout = interval_layout,
   stringsAsFactors = FALSE
 )
 utils::write.csv(manifest, manifest_path, row.names = FALSE)

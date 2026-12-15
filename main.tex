@@ -74,7 +74,7 @@ Intervals with the same probability content can differ in placement and width.
 We develop mean-tilted intervals (MTIs), a fixed-content family indexed by
 retained-mean balance. The mean-preserving interval induced by the
 residual-product loss is its zero-tilt member; other admissible tilts include
-distribution-specific central and shortest intervals. A loss-based generalized
+distribution-specific equal-tailed and shortest intervals. A loss-based generalized
 posterior describes uncertainty in the interval roots. Normal--exponential
 augmentation gives conditionally conjugate Gaussian root and
 generalized-inverse-Gaussian latent-scale updates. Gibbs sampling and
@@ -91,8 +91,9 @@ depend on sample size, content, and asymmetry. Fixed-target Gibbs calculations
 quantify endpoint uncertainty conditional on the selected content and tilt.
 Posterior-mean intervals generally increase width and content
 attainment, with an underattainment warning in one heavy-tailed setting.
-Independent interval calibration provides finite-panel tolerance assurance
-for a separate Gibbs rule.
+For a separate Gibbs rule, independent interval calibration gives a
+simultaneous tolerance statement over its specified simulation settings,
+conditional on development and with stated calibration confidence.
 \end{abstract}
 
 
@@ -287,22 +288,18 @@ distribution.
 \centering
 \includegraphics[width=\textwidth]{figures/generated/fig01_three_balance_principles.png}
 \caption{\textbf{Three interval-selection principles under left skewness.}
-All panels use the same continuous left-skewed population illustration with
-content \(c=0.80\), displayed after standardization. Equal-tailed (ET)
+All panels use \(Y=-X\), where \(\log X\sim\Normal(0,0.9^2)\), with
+content \(c=0.80\), displayed as \(z=(Y-\E Y)/\operatorname{SD}(Y)\).
+Equal-tailed (ET)
 intervals balance omitted probabilities, MPI balances omitted first
 moments, and shortest-contiguous (SH) intervals minimize geometric width.
-These deterministic population calculations compare functionals; they are not
-finite-sample or comparative-performance evidence.}
+The endpoint pairs and widths are in standardized response units. These
+population targets illustrate different placements at the same content.}
 \label{fig:three-interval-principles}
 \end{figure}
 
 \section{The Mean-Preserving Interval Target}
 \label{sec:mpi-loss}
-
-The residual-product loss becomes a statistical procedure once its target is
-identified. This section first defines the pointwise loss, then shows that its
-regular unrestricted population solution is the mean-preserving member of the
-fixed-content interval class.
 
 Fix a desired interval content \(c\in(0,1)\) and ordered endpoints \(a<b\).
 The pointwise MPI loss is
@@ -321,7 +318,7 @@ endpoints, so the criterion weights membership and endpoint displacement
 together. Increasing \(c\) raises the relative cost of a miss; at a regular
 population optimum, this weighting
 produces the content equation established below. For data
-\(y_1,\ldots,y_n\), MPI minimizes
+\(y_1,\ldots,y_n\), an unpenalized empirical MPI estimator minimizes
 \(\sum_{i=1}^n\ell_c^{\mathrm{MPI}}(a,b;y_i)\), or the corresponding regression
 loss when the two endpoints depend on predictors.
 
@@ -369,8 +366,9 @@ design-weighted projections of these identities.
 
 The endpoint scores have two population consequences: they set the interval
 content and make the retained conditional distribution preserve the conditional
-mean. Here \(X\) denotes an optional covariate vector; without covariates,
-the following statement applies to the unconditional distribution of \(Y\).
+mean. For an optional covariate vector \(X\), write
+\(F_x(y)=\Pr(Y\le y\mid X=x)\), \(Q_x=F_x^{-1}\), and
+\(\mu_x=\E(Y\mid X=x)\). Omitting \(X\) gives the unconditional case.
 
 \begin{proposition}[Mean-preserving score characterization]
 \label{prop:population-characterization}
@@ -405,10 +403,10 @@ identity balances first-moment mass around the conditional mean:
 \qquad \mu_x=\E(Y\mid X=x).
 \]
 Tail probabilities may differ; MPI balances their first moments around
-\(\mu_x\). The retained core and its excluded complement consequently have the
-same conditional mean, although the endpoint midpoint may differ from that
-mean. The supplement further shows that the retained core is a mean-preserving
-contraction of the full distribution in convex order. A finite first moment is
+\(\mu_x\). Conditioning on either interval membership or its complement
+preserves this mean, although the endpoint midpoint may differ from it.
+The supplement further shows that conditioning on interval membership gives a
+mean-preserving contraction of the full distribution in convex order. A finite first moment is
 enough for the retained-mean identity once the endpoint scores are valid. The
 stronger second-moment assumption ensures that the expected MPI loss
 is finite and supports the profiled-risk analysis. This distinction matters
@@ -645,9 +643,8 @@ and have positive densities,
 \]
 Thus an interior width minimum along the tilt path satisfies the usual
 equal-endpoint-density condition.
-Figure~\ref{fig:mean-tilt-map} visualizes the same recovery map across
-symmetric and skewed population laws before adding any finite-sample
-approximation layer.
+Figure~\ref{fig:mean-tilt-map} compares these population recovery tilts
+across symmetric and skewed laws.
 
 \begin{figure}[!htbp]
 \centering
@@ -662,8 +659,8 @@ standardization. The top row shows standardized densities with equal-tailed
 Normal reference case the three targets coincide at
 \(\delta/\operatorname{SD}(Y)=0\). Under skewness, ET and SH generally require
   nonzero, distribution-specific recovery tilts, while MPI remains the
-zero-tilt retained-mean-balance target. The deterministic display is a
-population map for external target specification.}
+zero-tilt retained-mean-balance target. Each marked tilt identifies the
+corresponding population interval within the MTI family.}
 \label{fig:mean-tilt-map}
 \end{figure}
 
@@ -697,13 +694,14 @@ root priors. Heavier-tailed shrinkage priors and dependent root processes
 require separate propriety analyses before nonzero tilt is considered.
 
 
-\section{Empirical Balance and Fixed-Target Computation}
+\section{Generalized-Posterior Computation}
 \label{sec:static-theory-statements}
 
-The population theory above concerns unrestricted fixed-content intervals. A
-finite sample adds two separate questions: what the fitted interval balances on
-the training data, and how a fixed-target MTI calculation is used after a
-content and tilt have been chosen.
+For a specified content and tilt, the empirical loss estimates interval
+roots. A generalized posterior combines this loss with proper root priors;
+augmentation permits Gibbs sampling and ECM mode estimation.
+
+\subsection{Empirical Balance and the Generalized Posterior}
 
 \paragraph{Training-sample balance.}
 Fitted endpoints depend on the observations, and the empirical MPI/MTI loss is
@@ -722,6 +720,8 @@ at fitted roots, such that
 \]
 Thus the fitted training interval has exact fractional content and exact
 fractional retained-mean balance in its empirical estimating equations.
+The numerical fits below apply these generic identities at \(c=q\), the
+candidate content, which can exceed the requested tolerance content.
 These identities concern the unpenalized criterion. Gaussian root penalties
 contribute additional terms to the estimating equations used in computation;
 the supplement gives the corresponding penalized identities.
@@ -731,7 +731,6 @@ a conservative high-probability population-content bound
 \citep{Massart1990DKW}; the supplement records
 the explicit display.
 
-\paragraph{Fixed-target generalized-Bayes computation.}
 For a fixed fitted content \(q\in(0,1)\), tilt \(\delta\), and learning rate
 \(\omega_{\mathrm R}>0\), let \(D_n=(y_1,\ldots,y_n)\) and give the raw
 roots independent \(\Normal(0,\lambda^{-1})\) priors, with \(\lambda>0\).
@@ -769,7 +768,7 @@ specifications. The negative log
 posterior, up to a constant, is
 \(J(a,b)=\omega_{\mathrm R}L_{q,\delta,n}(a,b)+\lambda(a^2+b^2)/2\).
 
-\paragraph{Augmentation and Gibbs sampling.}
+\subsection{Augmentation and Gibbs Sampling}
 Let \(\sigma_{\mathrm R}=\omega_{\mathrm R}^{-1}\),
 \(\xi_q=(1-2q)/\{q(1-q)\}\), and
 \(\phi_q=2/\{q(1-q)\}\). The augmented posterior is
@@ -813,7 +812,7 @@ without changing \(Q_j\). Conditional conjugacy therefore holds for MPI
 at \(\delta=0\) and for fixed-tilt MTI. The joint posterior couples the two
 roots and is generally non-Gaussian.
 
-\paragraph{ECM mode estimation.}
+\subsection{Mode Estimation and Marginal Sampling}
 ECM uses the same augmented posterior and replaces random latent inverse
 scales by their conditional expectations
 \citep{DempsterLairdRubin1977EM,MengRubin1993ECM}. For nonzero product residuals,
@@ -865,17 +864,8 @@ Writing \(L=\min(a,b)\) and \(U=\max(a,b)\), the Gibbs comparison uses
 Its width is \(\E(U-L\mid D_n,q,\delta)\). Ordered endpoints are averaged
 after sorting every draw, avoiding raw-root label switching.
 
-\paragraph{Direct content-probability check.}
-MTI uses a response-distribution posterior probability to check the content
-of each fitted candidate. For a fixed interval \(I\), a direct
-Dirichlet-process posterior for
-\(F\) gives an exact Beta law for \(F(I)\) conditional on the observed sample
-\citep{Ferguson1973DP}. This check is used to select eligible MTI
-candidates during the fitted-content and tilt search. Its probability threshold
-is specified by the design before independent calibration assessment and
-validation. The DP model supplies this content calculation; root uncertainty
-follows the loss-based posterior in~\eqref{eq:mti-generalized-posterior}.
-The resulting tolerance performance is assessed on fresh samples.
+To construct a tolerance interval, the next section combines these
+fixed-target root estimates with a separate model for response content.
 
 \section{Calibrated MTI Tolerance Intervals}
 \label{sec:mti-tolerance}
@@ -899,7 +889,36 @@ the loss update, and the posterior threshold controls candidate eligibility.
 Tolerance confidence concerns the repeated-sampling behavior of the complete
 selection rule.
 
-\paragraph{Fitted-content and tilt search.}
+\subsection{Posterior Assessment of Interval Content}
+
+We assess candidate content under the direct Dirichlet-process model
+\citep{Ferguson1973DP}
+\begin{equation}
+F\sim\mathrm{DP}(\alpha_0,H),\qquad
+Y_i\mid F\stackrel{\mathrm{iid}}{\sim}F,\qquad
+\alpha_0=1,\quad H=\Normal(0,4^2).
+\label{eq:mti-dp-prior}
+\end{equation}
+The base distribution is fixed on the fitting scale: population-standardized
+responses in simulations and the reported numerical units in the application.
+It is specified independently of the analysis sample, as are the root priors.
+For a closed interval \(I\), put
+\(N_n(I)=\sum_{i=1}^n\ind(Y_i\in I)\). DP conjugacy gives
+\begin{equation}
+F(I)\mid D_n\sim\mathrm{Beta}\left\{
+\alpha_0 H(I)+N_n(I),\,
+\alpha_0[1-H(I)]+n-N_n(I)\right\}.
+\label{eq:mti-dp-content}
+\end{equation}
+The supplement proves this identity. Conditional on the data, it can be
+evaluated at each fitted candidate. The closed-interval count includes
+observations equal to either endpoint, accounting for the DP posterior's
+atoms at observed values. This response-distribution model supplies the
+content assessment; the loss-based generalized posterior describes root
+uncertainty for the specified \((q,\delta)\).
+
+\subsection{Candidate Construction and Selection}
+
 For a training sample, construct candidate pairs
 \(\{(q_j,\delta_j):j=1,\ldots,J\}\). For each pair, ECM
 computes endpoint estimates
@@ -909,11 +928,8 @@ then gives
 \[
 P_j=\Pr\{F(\widehat I_j)\ge c\mid D_n\}.
 \]
-Here \(F(I)\) denotes the probability assigned to the closed interval
-\(I\). The DP posterior can put positive mass at observed endpoints, so its
-content check uses closed-interval observation counts. For the continuous
-population laws in the simulation study, interval content remains
-\(F(U)-F(L)\).
+For the continuous population laws in the simulation study, the true
+content remains \(F(U)-F(L)\).
 The selected interval is
 \[
 \widehat T_n=\widehat I_{\widehat j},\qquad
@@ -953,30 +969,29 @@ Fractional contents between \((n-1)/n\) and one allow the loss to
 remain below the boundary \(q=1\), including when the reference uses the full
 sample range. All grid rules are fixed before calibration.
 
-\paragraph{Calibration and interpretation.}
+\subsection{Calibration and Repeated-Sampling Interpretation}
 For each \((n,c,1-\alpha)\) setting, the study fixes a previously developed
 candidate rule and posterior probability cutoff before generating new
 samples under the declared priors. The cutoffs are \(0.995\) in eight designs
 and \(0.996\) at \(n=1000,c=0.99\). A separate assessment uses 200 samples
-per distribution and design in the original eight-distribution panel.
+per distribution and design in the eight distributions used for calibration.
 Independent validation uses 1000 samples in each of the twelve distributions
 and nine designs.
 No prior, cutoff, or candidate grid is reselected using these validation
 outcomes. Exact binomial bounds quantify Monte Carlo uncertainty. The
-calibration assessment and validation concern this finite distributional
-panel; they do not establish a distribution-free tolerance theorem.
+calibration assessment and validation concern the specified distributions;
+a distribution-free tolerance theorem for this rule remains open.
 
 Theorems~\ref{thm:quantile-window}--\ref{thm:profiled-mean-tilt} identify
-the population MTI family and its admissible tilt coordinate. The exact DP
-Beta law describes posterior content under the specified response-distribution
-model. Neither result by itself supplies a distribution-free tolerance theorem
-for the fitted-content and tilt selection rule. Its observed content-attainment
-rates in Section~\ref{sec:evaluation} provide empirical repeated-sampling
-evidence for the prespecified design. The shortest-candidate property is
-restricted to the evaluated grid of numerical fits. Uncertainty accounting
-for fitted-content and tilt selection, and tolerance calibration for regression
-families, require additional results.
+the population MTI family and its admissible tilt coordinate. The DP law
+describes posterior content under the response-distribution model. Neither
+supplies a distribution-free tolerance theorem for the fitted-content and tilt selection rule;
+Section~\ref{sec:evaluation} assesses its repeated-sampling attainment.
+The shortest-candidate property applies to the evaluated grid. Accounting
+for content and tilt selection uncertainty, and calibrating regression-family
+tolerance intervals, require further results.
 
+\noindent\begin{minipage}{\textwidth}
 \begin{algorithmblock}{Calibrated MTI interval construction}
 \item Before validation, fix the priors, learning rate, scan calibration,
 candidate-grid rule, and cell-specific DP probability threshold \(\gamma\).
@@ -987,24 +1002,29 @@ tilt reference and its prespecified neighboring tilts, including zero.
 accuracy checks and any required refinements; use the checked endpoints to
 compute their closed-interval DP content probability.
 \item Among eligible, numerically resolved fits, select the shortest interval
-with the stated tie rule. Record a nonreturn if the search is unresolved or
+with the stated tie rule. Record that no interval is produced if the search is unresolved or
 no fit is eligible. Retain all such outcomes in validation.
-\item For the fixed-target Gibbs comparison, hold the selected \((q,\delta)\)
-and priors fixed, sample the root posterior, and average the ordered endpoints.
-This gives a separate interval whose content attainment is assessed separately.
 \end{algorithmblock}
+\end{minipage}
+
+For the Gibbs comparison, hold the selected \((q,\delta)\) and priors fixed,
+sample the root posterior as in Section~\ref{sec:static-theory-statements},
+and average the ordered endpoints. The resulting interval has its own
+content-attainment assessment.
 
 The supplement specifies the full grid and numerical checks. It also derives
 the population width cost of increasing content; those derivatives are not
 needed to evaluate the candidate grid.
 
-\section{Validation Design}
+\section{Simulation Study}
 \label{sec:evaluation}
 
 The validation study assesses population content attainment and interval width
 under repeated sampling. The population MTI identities identify the target
 family, while the simulation study evaluates the complete fitted-content and
 tilt selection rule.
+
+\subsection{Design and Comparisons}
 
 The tolerance study evaluates the selected MTI rule on samples independent
 of its calibration, following simulation-study reporting principles
@@ -1016,10 +1036,11 @@ asymmetric Laplace with \(\tau=0.10\), a two-piece Normal law with scale ratio
 \(1{:}12\), Beta\((1,8)\), Gamma\((0.5,1)\), and log-normal with log-scale
 standard deviations \(1.25\) and \(1.50\), Weibull with shape \(0.5\),
 Lomax with shape \(3.5\), and inverse Gaussian with mean one and shape
-\(0.25\). The latter four settings extend the original eight-distribution
-comparison with the fitting rule, priors, and probability cutoffs unchanged.
-They examine stronger log-normal skewness, a decreasing hazard, polynomial
-tails, and a long right tail with finite moments, respectively. All responses
+\(0.25\). Together these laws vary skewness, tail weight, and support:
+Beta supplies bounded support; the exponential, Gamma, and Weibull laws
+concentrate mass near a lower boundary; and the log-normal, Lomax, and
+inverse Gaussian laws examine long right tails with finite variances.
+All responses
 are centered and scaled using their specified population mean and standard
 deviation. Individual samples do not determine the priors. The asymmetric
 settings examine interval placement when equal-tail or full-range behavior
@@ -1078,7 +1099,10 @@ Figure~\ref{fig:tolerance-validation-width-ranges} also marks the population
 shortest content-\(c\) interval for each simulation law. This benchmark uses
 the known distribution. Its width bounds a realized interval from below
 when that interval attains content \(c\); it need not bound a failed interval.
-It is not a sample-based tolerance procedure or a bound on expected width.
+It is a population reference, rather than a sample-based tolerance procedure
+or an expected-width bound.
+
+\subsection{Content Attainment and Width}
 
 \begin{table}[!htbp]
 \centering
@@ -1096,9 +1120,11 @@ reported methods produced an interval in every replication in this run.}
 \includegraphics[width=\textwidth]{figures/generated/mti_skewness_extension_20261121/fig04_tolerance_validation_primary.png}
 \caption{\textbf{Content-attainment by sample size and target content.}
 Intervals not produced are counted as nonattainment.
-Vertical intervals in the content-attainment panels show the range across
-distributional scenarios, and the axis is zoomed to \(0.85\)--\(1.00\).
-Dashed reference lines mark nominal tolerance confidence \(0.95\).}
+Each group of three horizontal segments gives the minimum and maximum
+attainment rates across the twelve distributions for one design; these
+segments are empirical ranges across distributions. Each rate uses 1000
+independent samples. The dashed line marks tolerance confidence \(0.95\),
+and the axis shows \(0.85\)--\(1.00\).}
 \label{fig:tolerance-validation-primary}
 \end{figure}
 
@@ -1175,6 +1201,8 @@ Its simultaneous upper bound over 108 cases is
 \MTIExpandedYMWarningAdjustedUpper\%; the pointwise warning therefore does
 not establish underattainment simultaneously across the design.
 
+\subsection{Fixed-Target Gibbs Comparisons}
+
 The fixed-target Gibbs assessment uses the same twelve distributions and
 \MTIGibbsExpandedSamples{} validation samples,
 holding each sample's selected \(q,\delta\) fixed. Posterior-mean endpoint
@@ -1225,7 +1253,7 @@ Young--Mathew in \MTIDecisionShorterYM{}, and Wilks in
 \MTIDecisionShorterWilks{}. These comparisons use common samples within
 the new assessment, separately from the primary ECM results above.
 The supplement gives the calibration assumptions, case-specific results,
-and remaining conservatism. Its finite-panel calibration does not transfer
+and remaining conservatism. Calibration for those distributions does not transfer
 automatically to a new response distribution or the application.
 
 
@@ -1355,7 +1383,6 @@ generalizes MPI by making retained-mean balance a fixed coordinate:
 \(\delta=0\) returns MPI, and admissible nonzero tilts specify other contiguous
 content-\(c\) windows. Equal-tailed and shortest-contiguous intervals are
 therefore distribution-specific members of the same placement family.
-
 The generalized-Bayes construction extends empirical residual-product
 minimization to a distribution over interval roots. Proper Gaussian priors
 and normal--exponential augmentation give conditionally conjugate Gibbs
@@ -1365,16 +1392,14 @@ latent scales and targets the same root posterior. The resulting endpoint
 uncertainty is conditional on the selected fitted content and tilt.
 
 The tolerance procedure combines ECM endpoint estimates with a separate DP
-posterior content check. The selection rule and Gaussian root priors are fixed
-before calibration assessment and validation. ECM content attainment ranges
-from \MTIExpandedECMMin\% to \MTIExpandedECMMax\%, with smaller mean widths than Young--Mathew in
-\MTIExpandedECMShorter{} of \MTIExpandedCases{} distribution/design cases. Width gains are most
-consistent across the asymmetric laws and vary with distance from the
-sample-range boundary. The finite candidate grid, coordinatewise numerical
-checks, and empirical calibration limit broader optimality or distribution-free
-claims. The DP content law supplies a posterior probability under its response
-model; tolerance confidence concerns the complete selection rule over repeated
-samples.
+posterior content check, using a selection rule and priors fixed before
+independent assessment. Width gains over Young--Mathew are most consistent
+across asymmetric laws and depend on distance from the sample-range boundary;
+in three boundary designs ECM agrees with Wilks. The finite candidate grid,
+coordinatewise numerical checks, and empirical calibration limit claims of
+global optimality or distribution-free tolerance validity. The DP law gives
+a posterior probability under its response model, while tolerance confidence
+concerns the complete selection rule over repeated samples.
 
 Gibbs posterior-mean intervals are wider than ECM intervals in most settings.
 For Student \(t_3\) at \(n=500,c=0.99\), they are instead narrower and have
@@ -1382,9 +1407,8 @@ lower content attainment. The longer-chain checks support numerical stability
 in this case. Thus posterior-mean endpoints require their own calibration if
 they are to be used as a tolerance rule, while the posterior draws describe
 fixed-target uncertainty. The primary short-interval comparison uses the
-independently assessed ECM rule.
-
-The supplementary interval-calibration assessment gives high content attainment
+independently assessed ECM rule. The supplementary interval-calibration
+assessment gives high content attainment
 but remains wider than ECM in most cases. Its threshold selection, tilt
 projection, and radius adjustment each contribute to the reported procedure;
 the comparison with ECM therefore concerns more than posterior averaging.
@@ -1398,8 +1422,8 @@ For the nonnegative weight RSD response, unrestricted root priors also allow
 Gibbs endpoint summaries below zero. Support restrictions would need to be
 justified for the scientific response and assessed as part of a revised method.
 
-The tolerance evidence is confined to iid continuous univariate simulations;
-the historical pharmaceutical example has a descriptive role. Boundary tilts
+The tolerance evidence is confined to iid continuous univariate simulations.
+Boundary tilts
 can lead to one-sided limits or inactive roots, and tilts
 outside the admissible range do not define a finite unrestricted target.
 Regression-family and dynamic tolerance calibration, selected-interval
