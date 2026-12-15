@@ -164,12 +164,17 @@ question are recorded separately.
 The review command has no fitting mode and checks that existing manuscript,
 configuration, table and figure-data files remain unchanged.
 
-## Next Decision
+## Completion Decision
 
-One focused source inquiry may establish whether the syringe-diameter example
-is suitable. No message is sent by the assessment command. If its provenance
-or sampling remains unclear, retain the current qualified illustration and
-finish the article without an indefinite application search.
+The present assessment is complete. Retain the current qualified illustration
+and proceed with article completion. The existing methodological and numerical
+contributions do not depend on obtaining another dataset.
+
+One optional source inquiry may clarify whether the syringe-diameter example
+is suitable. Its modest measured asymmetry and unresolved provenance mean
+that it is not an established improvement over the present application.
+The assessment command sends no messages and does not initiate fitting.
+Further inquiries are not a prerequisite for completing the article.
 
 Before any replacement fitting, specify the population and response, inclusion
 rules, group/temporal structure, sampling unit, n/c/p, response scale, priors,
@@ -179,6 +184,12 @@ the declared fitting scale. New units or transformations do not automatically
 inherit the calibration. Do not estimate these priors from evaluation data.
 Retain the current results until actual replacement results are available and
 have passed numerical, scientific and reporting checks.
+
+Reopen the application decision when a confirmed source correction changes
+the tablet interpretation or a better-defined dataset becomes available.
+A correction requires a versioned impact assessment and only the affected
+calculations; a new dataset requires its own prespecified evaluation. The
+availability of unused cores alone does not justify another computation.
 
 Any later article revision follows `STYLE_PROFILE.md`: define the observed
 quantity and sampling unit before inference, distinguish loss-based root

@@ -8,7 +8,7 @@ The manuscript in `main.tex` is now focused on fixed-content interval geometry,
 the MPI and MTI targets, the calibrated MTI procedure, and iid tolerance
 validation against Young--Mathew and Wilks. It includes fixed-target Gibbs and
 ECM derivations and the completed posterior assessment of 108,000 simulation
-samples and 3004 application partitions.
+samples and 3004 application response/partition cases.
 Broader endpoint-regression, basis-expansion, and dynamic development is in the
 companion manuscript repository `AntonioAPDL/MTI-EXTENSIONS`.
 
@@ -336,29 +336,90 @@ outputs under ignored simulation-output directories.
 
 ## Pharmaceutical Application
 
-The current application uses
-`application/config/pharma_tolerance_application_mti_only_20261020.json`.
-MTI-ECM is the proposed calibrated tolerance procedure; Young--Mathew and
-Wilks are external benchmarks. The separate Gibbs assessment reports
-fixed-target posterior-mean intervals on the same partitions. The ECM
-procedure uses the adopted simulation policy without application tuning.
-Both responses share 1000
-random partitions, two chronological cases, 250 production-month partitions,
-and 250 API-batch partitions. All partitions use 100 training and 87 held-out
-batches. Grouped partitions keep whole groups together.
+### Reported Analysis
 
-The complete, portable reporting inputs are tracked under
-`figures/data/pharma_mti_application_20261020/`. Rebuild the report without
-fitting any models:
+The article uses 187 manufacturing batches of Product 23 from the public
+pharmaceutical dataset. Each observation is a batch summary. The main example
+is the reported film-coated-tablet tensile metric derived from hardness and
+dimensions; the supplement also examines tablet-core weight variability.
+
+The primary comparison is MTI-ECM, Young--Mathew and Wilks. ECM estimates
+interval endpoints for candidate fitted contents and tilts, and a separate DP
+posterior assesses candidate content. Gibbs posterior-mean intervals are
+reported separately at the selected targets. The current analysis uses the
+[fixed-prior specification](docs/implementation_notes/mti_fixed_prior_validation_20261114.md)
+without fitting-sample prior estimation or held-out tuning.
+
+The current reporting configuration is
+`application/config/mti_fixed_prior_reporting_20261115.json`. Its inputs and
+outputs are:
+
+- `figures/data/mti_fixed_prior_20261115/`: reported numerical evidence.
+- `tables/mti_fixed_prior_20261115/`: main and supplementary application tables.
+- `figures/generated/mti_fixed_prior_20261115/`: reported application figures.
+
+Each response uses the same 1502 partitions: 1000 random, two recorded-order,
+250 production-month and 250 API-batch partitions. Each partition has 100
+training and 87 held-out batches. The two responses therefore give 3004
+response/partition cases. These are repeated uses of one historical dataset.
+Held-out empirical content describes those batches; it does not estimate
+repeated-sampling tolerance confidence. Grouped partitions retain their named
+groups, while other production links can remain shared.
+
+The article discloses unresolved measurement definitions and physical units,
+including hardness averages above recorded maxima. The
+[source assessment](docs/implementation_notes/pharma_source_structure_20261026.md)
+documents those questions and the production campaigns. Source values and
+the reported calculations are retained unchanged. Source and campaign checks
+use `application/config/pharma_source_structure_ecm_20261111.json`; current
+fixed-prior campaign comparisons use the reported fixed-prior application
+values.
+
+Verify the current application evidence without fitting models:
+
+```bash
+make verify-mti-fixed-prior-report
+make verify-pharma-source
+make test-mti-fixed-prior-reporting
+make test-pharma-source
+```
+
+`make report-mti-fixed-prior` regenerates the fixed-prior figures, tables and
+prose numbers from its tracked reporting inputs. The expanded simulation
+reports have separate configurations described above.
+
+### Alternative Data Sources
+
+The [application-data assessment](docs/implementation_notes/mti_application_candidates_20261215.md)
+examines a limited set of possible replacements. None currently justifies
+replacing this qualified illustration. A further source inquiry is optional;
+the article does not need to wait for another dataset. Any new data would
+first require a scientific population, measurement, sampling and prior-scale
+assessment. No new tuning, fitting or manuscript replacement is automatic.
+
+```bash
+make test-application-candidates
+make verify-application-candidates
+```
+
+The verification command uses previously cached public source files. Explicit
+download and reproduction instructions are in the linked assessment.
+
+### Historical Reproduction
+
+The earlier application specification is preserved in
+`application/config/pharma_tolerance_application_mti_only_20261020.json`, with
+reporting inputs under `figures/data/pharma_mti_application_20261020/`.
+The following commands reproduce that historical report and its checks:
 
 ```bash
 make pharma-mti-application-report
 make test-pharma-mti-application
-make test-manuscript-language
-make all-pdf
 ```
 
-For a new analysis, use fresh output directories and run these stages in order:
+To reproduce the earlier fitting specification, use fresh output directories
+and run these stages in order. These commands do not refit the current
+fixed-prior application:
 
 ```bash
 make pharma-mti-application-runtime
@@ -376,13 +437,9 @@ BLAS/OpenMP thread. Never replace the tracked canonical directory silently.
 The explicit `pharma-mti-application-publish` target requires a verified,
 complete run and an absent destination.
 
-Held-out empirical content describes these finite, overlapping partitions; it
-does not estimate tolerance confidence from independent replications. ECM
-iterations, stopping flags, and stationarity are reported explicitly.
 The separate convex-profile application remains preserved under
 `figures/data/pharma_mti_profile_application_20261025/`; its results are not
-relabeled as ECM. The source and campaign sensitivity summaries for the current
-ECM article use `application/config/pharma_source_structure_ecm_20261111.json`.
+relabeled as ECM.
 Historical `pharma-application-*` targets retain the previous analysis.
 
 ## ECM Numerical Diagnostics

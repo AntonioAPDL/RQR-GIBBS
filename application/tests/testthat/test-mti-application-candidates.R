@@ -202,3 +202,29 @@ test_that("committed assessment has no suitable replacement or implied tolerance
     expect_false(any(x$independence_established))
   }
 })
+
+test_that("current application documentation matches the reported LaTeX inputs", {
+  root <- normalizePath(testthat::test_path("..", "..", ".."))
+  cfg_path <- "application/config/mti_fixed_prior_reporting_20261115.json"
+  cfg <- jsonlite::fromJSON(file.path(root, cfg_path))
+  readme <- readLines(file.path(root, "README.md"))
+  start <- match("## Pharmaceutical Application", readme)
+  historical <- match("### Historical Reproduction", readme)
+  expect_true(is.finite(start) && is.finite(historical) && historical > start)
+  current <- paste(readme[start:(historical - 1L)], collapse = "\n")
+  for (path in c(cfg_path, cfg$evidence_dir, cfg$table_dir, cfg$figure_dir)) {
+    expect_match(current, path, fixed = TRUE)
+    expect_true(file.exists(file.path(root, path)))
+  }
+  expect_match(current, "make verify-mti-fixed-prior-report", fixed = TRUE)
+  expect_match(current, "make verify-pharma-source", fixed = TRUE)
+  expect_false(grepl("pharma_tolerance_application_mti_only_20261020.json", current, fixed = TRUE))
+  expect_false(grepl("make pharma-mti-application-report", current, fixed = TRUE))
+  expect_false(grepl("chronological", current, fixed = TRUE))
+  main <- paste(readLines(file.path(root, "main.tex")), collapse = "\n")
+  supplement <- paste(readLines(file.path(root, "rqr-gibbs-supplement.tex")), collapse = "\n")
+  for (path in c(file.path(cfg$table_dir, "fct_tensile.tex"),
+    file.path(cfg$figure_dir, "pharma_tensile.png"))) expect_match(main, path, fixed = TRUE)
+  expect_match(supplement, file.path(cfg$table_dir, "tbl_rsd_weight.tex"), fixed = TRUE)
+  expect_match(supplement, file.path(cfg$table_dir, "application_comparison.tex"), fixed = TRUE)
+})
