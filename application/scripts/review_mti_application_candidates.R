@@ -4,7 +4,7 @@ script <- sub("--file=", "", arguments[startsWith(arguments, "--file=")][1], fix
 setwd(normalizePath(file.path(dirname(script), "..", ".."), mustWork = TRUE))
 source("application/scripts/lib/mti_application_candidates.R")
 args <- commandArgs(TRUE)
-if (any(!args %in% c("--prepare", "--verify", "--download")) ||
+if (anyDuplicated(args) || any(!args %in% c("--prepare", "--verify", "--download")) ||
   sum(c("--prepare", "--verify") %in% args) != 1L ||
   ("--verify" %in% args && "--download" %in% args))
   mac_stop("Use --prepare [--download] or --verify. No fitting mode exists.")

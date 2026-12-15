@@ -149,6 +149,18 @@ scientific criterion to be explicitly affirmative. Missing facts cannot
 become an affirmative decision. The suitability of unequal omitted tails is
 checked separately from having two specification limits. Comparative widths
 are not read or used.
+
+The decision summary separates `failed_criteria` (documented obstacles) from
+`unconfirmed_criteria` (unanswered questions); `unresolved` retains their
+combined list. A request for clarification is therefore distinguishable from
+an established limitation. Duplicate criterion names or source identifiers
+are rejected, including contradictory duplicate entries. Invalid command-line
+modes are tested to leave manuscript and assessment files unchanged.
+An incomplete prior/scale review or unresolved units are recorded as
+unconfirmed. `reuse_terms_adequate` concerns permission for the intended use,
+including reproducible reporting; it replaces the ambiguous earlier field
+`reuse_terms_checked`. A known restriction and an unanswered permission
+question are recorded separately.
 The review command has no fitting mode and checks that existing manuscript,
 configuration, table and figure-data files remain unchanged.
 

@@ -149,26 +149,39 @@ mac_minimum_n <- function(content, confidence) {
 
 mac_decisions <- function(candidates) {
   required <- c("raw_access", "units_confirmed", "population_defined", "sampling_suitable",
-    "two_sided_purpose", "unequal_tails_suitable", "reuse_terms_checked", "prior_scale_reviewed")
+    "two_sided_purpose", "unequal_tails_suitable", "reuse_terms_adequate", "prior_scale_reviewed")
+  if (!length(candidates)) mac_stop("No candidate records supplied.")
   ids <- vapply(candidates, `[[`, character(1), "id")
   mac_ids(ids, unique = TRUE)
   do.call(rbind, lapply(candidates, function(x) {
-    if (!setequal(names(x$criteria), required)) mac_stop("Missing scientific review criteria.")
+    if (length(x$criteria) != length(required) || anyDuplicated(names(x$criteria)) ||
+      !setequal(names(x$criteria), required)) mac_stop("Missing or duplicate scientific review criteria.")
     if (!all(vapply(x$criteria, function(y) is.null(y) ||
       (is.logical(y) && length(y) == 1 && !is.na(y)), logical(1))))
       mac_stop("Criteria must be true, false, or null.")
-    unresolved <- required[!vapply(x$criteria[required], isTRUE, logical(1))]
+    criteria <- x$criteria[required]
+    unresolved <- required[!vapply(criteria, isTRUE, logical(1))]
+    failed <- required[vapply(criteria, function(y) identical(y, FALSE), logical(1))]
+    unconfirmed <- required[vapply(criteria, is.null, logical(1))]
     data.frame(candidate = x$id, disposition = x$disposition,
       eligible_for_study_design = !length(unresolved), unresolved = paste(unresolved, collapse = ";"),
+      failed_criteria = paste(failed, collapse = ";"),
+      unconfirmed_criteria = paste(unconfirmed, collapse = ";"),
       reason = x$reason, source = x$source, stringsAsFactors = FALSE)
   }))
 }
 
 mac_review <- function(config, download = FALSE) {
+  if (!length(config$sources)) mac_stop("No source records supplied.")
+  source_ids <- vapply(config$sources, `[[`, character(1), "id")
+  source_files <- vapply(config$sources, `[[`, character(1), "file")
+  mac_ids(source_ids, unique = TRUE); mac_ids(source_files, unique = TRUE)
+  if (any(source_files != basename(source_files)) || any(source_files %in% c(".", "..")))
+    mac_stop("Source filenames must remain directly inside the cache directory.")
   # Downloaded R/Rmd files are documentation bytes only; never source them.
   paths <- setNames(vapply(config$sources, function(x)
     mac_source(file.path(config$cache_dir, x$file), x, download), character(1)),
-    vapply(config$sources, `[[`, character(1), "id"))
+    source_ids)
   csv <- function(id) utils::read.csv(paths[[id]], check.names = FALSE, stringsAsFactors = FALSE)
   counts <- rbind(mac_syringe(csv("syringe")), mac_thickness(csv("thickness")),
     mac_weight(csv("weight")), mac_gear(paths[["gear"]]))

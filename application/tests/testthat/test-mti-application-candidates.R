@@ -103,22 +103,60 @@ test_that("spreadsheet cells use structured strings and reject ambiguous indices
 test_that("unknown scientific criteria cannot become eligibility and model results are unused", {
   e <- mac_env()
   criteria <- as.list(setNames(rep(TRUE, 8), c("raw_access", "units_confirmed", "population_defined",
-    "sampling_suitable", "two_sided_purpose", "unequal_tails_suitable", "reuse_terms_checked", "prior_scale_reviewed")))
+    "sampling_suitable", "two_sided_purpose", "unequal_tails_suitable", "reuse_terms_adequate", "prior_scale_reviewed")))
   candidate <- list(id = "test", source = "public source", disposition = "reviewed",
     reason = "description", criteria = criteria)
   expect_true(e$mac_decisions(list(candidate))$eligible_for_study_design)
+  duplicate <- candidate
+  duplicate$criteria <- c(duplicate$criteria, list(raw_access = FALSE))
+  expect_error(e$mac_decisions(list(duplicate)), "duplicate scientific")
+  expect_error(e$mac_decisions(list(candidate, candidate)), "identifiers")
+  expect_error(e$mac_decisions(list()), "No candidate")
   candidate$criteria$unequal_tails_suitable <- FALSE
   expect_false(e$mac_decisions(list(candidate))$eligible_for_study_design)
+  expect_equal(e$mac_decisions(list(candidate))$failed_criteria, "unequal_tails_suitable")
+  expect_equal(e$mac_decisions(list(candidate))$unconfirmed_criteria, "")
   candidate$criteria$unequal_tails_suitable <- TRUE
   candidate$criteria["sampling_suitable"] <- list(NULL)
   expect_false(e$mac_decisions(list(candidate))$eligible_for_study_design)
+  expect_equal(e$mac_decisions(list(candidate))$failed_criteria, "")
+  expect_equal(e$mac_decisions(list(candidate))$unconfirmed_criteria, "sampling_suitable")
   candidate$model_width_gain <- 1000
   expect_false(e$mac_decisions(list(candidate))$eligible_for_study_design)
   candidate$criteria$units_confirmed <- "unknown"
   expect_error(e$mac_decisions(list(candidate)), "true, false, or null")
   candidate$criteria$units_confirmed <- TRUE
   candidate$criteria$raw_access <- NULL
-  expect_error(e$mac_decisions(list(candidate)), "Missing scientific")
+  expect_error(e$mac_decisions(list(candidate)), "Missing or duplicate scientific")
+})
+
+test_that("source identifiers and paths are checked before accessing files", {
+  e <- mac_env()
+  expect_error(e$mac_review(list(sources = list())), "No source")
+  record <- list(id = "one", file = "one.csv")
+  expect_error(e$mac_review(list(sources = list(record, record))), "identifiers")
+  second <- list(id = "two", file = "one.csv")
+  expect_error(e$mac_review(list(sources = list(record, second))), "identifiers")
+  record$file <- "../outside.csv"
+  expect_error(e$mac_review(list(sources = list(record))), "inside the cache")
+})
+
+test_that("command-line options cannot trigger fitting or ambiguous modes", {
+  root <- normalizePath(testthat::test_path("..", "..", ".."))
+  script <- file.path(root, "application/scripts/review_mti_application_candidates.R")
+  protected <- c("main.tex", "rqr-gibbs-supplement.tex",
+    "docs/data/application_candidates_20261215/candidate_decisions.csv")
+  paths <- file.path(root, protected)
+  before <- vapply(paths, function(x) digest::digest(file = x, algo = "sha256"), character(1))
+  invalid <- list(character(), "--fit", c("--prepare", "--verify"),
+    c("--verify", "--download"), c("--prepare", "--prepare"))
+  for (args in invalid) {
+    output <- suppressWarnings(system2(file.path(R.home("bin"), "Rscript"),
+      c(shQuote(script), args), stdout = TRUE, stderr = TRUE))
+    expect_equal(attr(output, "status"), 1)
+    expect_true(any(grepl("No fitting mode exists", output, fixed = TRUE)))
+  }
+  expect_identical(vapply(paths, function(x) digest::digest(file = x, algo = "sha256"), character(1)), before)
 })
 
 test_that("offline evidence verification detects changed summaries without rewriting them", {
@@ -145,6 +183,10 @@ test_that("committed assessment has no suitable replacement or implied tolerance
   decision <- e$mac_decisions(config$candidates)
   expect_false(any(decision$eligible_for_study_design))
   expect_equal(nrow(decision), 8)
+  expect_equal(decision$failed_criteria[decision$candidate == "syringe_diameter"], "")
+  expect_true(grepl("prior_scale_reviewed", decision$unconfirmed_criteria[
+    decision$candidate == "syringe_diameter"], fixed = TRUE))
+  expect_equal(decision$failed_criteria[decision$candidate == "needle_shield_force"], "raw_access")
   f <- file.path(root, config$evidence_dir, "observation_summary.csv")
   if (file.exists(f)) {
     x <- read.csv(f)
