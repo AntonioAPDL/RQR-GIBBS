@@ -21,6 +21,8 @@ extern "C" int solve9(int N,int n,int k,int q,const double* xx,const double* b,d
  for(int row=0;row<N;row++){
    R origin=xx[row*n+n/2];
    for(int i=0;i<n;i++){x[i]=R(xx[row*n+i])-origin;p[i+1]=p[i]+x[i];}
+   // Reject indistinguishable input ranks in the internal coordinates.
+   for(int i=1;i<n;i++) if(x[i]<=x[i-1])return 6;
    R total=p[n],bias=total+n*(origin-center);
    for(int i=0;i<=m;i++){
      int j=i+k-1;
@@ -84,8 +86,18 @@ extern "C" int solve9(int N,int n,int k,int q,const double* xx,const double* b,d
      auto y=output+(row*q+u)*22;
      for(auto w:{E,C0,C,P0,P,T,T1,unc}){
        if(!isfinite(w.width()))return 4;
-       double l=w.l+origin,v=w.u+origin;
        auto base=xx+row*n;
+       // Keep pinned roots at the original binary64 value. Reversing centering
+       // can otherwise move a tiny observed endpoint by one representable step.
+       auto restore=[&](R z)->double {
+         double y=z+origin;
+         {
+           auto pos=lower_bound(x.begin(),x.end(),z);
+           if(pos!=x.end()&&*pos==z)return base[pos-x.begin()];
+         }
+         return y;
+       };
+       double l=restore(w.l),v=restore(w.u);
        int count=upper_bound(base,base+n,v)-lower_bound(base,base+n,l);
        if(count<k||count>k+1)return 5;
        *y++=l;*y++=v;
