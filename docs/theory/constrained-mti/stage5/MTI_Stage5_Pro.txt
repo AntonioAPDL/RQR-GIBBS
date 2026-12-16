@@ -1,0 +1,111 @@
+STAGE 5   |   Selecting a constrained mean-tilted interval
+Implementation brief for Pro   •   15 December 2026   •   Plan only
+
+1   Decision and scope
+
+Determine whether a selector using one iid scalar sample can reduce expected width at matched joint reliability. The essential comparator is the best data-independent randomization over the same candidate rules. A gain over a single conservative rule can be obtained simply by accepting more failures. We want to isolate the value of deciding WHICH samples warrant a wider interval.
+
+Start from AntonioAPDL/RQR-GIBBS, research/mti-stage4-reliability, commit 17a34d6c3e836fb012ac520e392f48af23029662. Check the remote SHA and AGENTS.md. Branch from research/mti-stage5-plan at the commit containing this brief after verifying its parent is the Stage 4 SHA above. Work on research/mti-stage5-selection from the planning commit. Retain this brief and put implementation under docs/theory/constrained-mti/stage5-implementation. Keep earlier records immutable. No manuscript changes, applications, production runs, merge or automatic progression to confirmation. Exclude external data, variable counts, extrapolation, split samples, newly estimated scientific tolerances, dependence and new Bayesian machinery. Training across simulated experiments is allowed only in the explicitly labeled model-library arm below. A negative answer is a completed study.
+
+Read stage2/{empirical,scan,joint,local}.md and stage4-implementation/{README.md,study/README.md,study/run.py,theory/README.md,stress/barrier.md,audit/README.md}, relative to docs/theory/constrained-mti. Reproduce Stage 4 --check and verify the evidence hashes. Use the Stage 3 prepared sample, integer comparisons and R/GMP cross-checks.
+
+2   Statistical target
+
+Fix content c, absolute population tolerance e>0 in response units and confidence γ before sampling. For a closed interval I write p_F(I)=P_F(X in I), D_F(I)=E_F[X | X in I]−E_F X. Write J_F(I)=1{p_F(I)≥c and |D_F(I)|≤e}, set it to zero for an invalid return, and write W(I) for length. All probabilities average over training samples and algorithmic randomness. Keep the original scan count k(n,c,γ) unchanged. Let H_x(b) be the exact fractional minimum-width closed hull obtained with internal allowance b. Let A(x) contain every distinct H_x(b), 0≤b≤e. The same scientific e scores every choice. Choose a measurable member of A(x) using x,c,e,γ and recorded algorithmic randomness. No law label, true moments, latent uniforms, population success labels, or reconstruction of σ from e/.10 at prediction time.
+
+For each law report (R_F,C_F)=(E J_F,E W/σ_F), with σ_F used only for evaluation and offline study design. Fix c=.90, γ=.95, n=500 and e=.10σ_F as the primary design. Keep the severe lognormal (log SD 1.25) and its bounded skewness match separate as co-primary laws. For a single design-wide comparison minimize the larger of their expected standardized widths subject to BOTH reliability constraints. Also report both individual costs, since minimax can hide harm on the easier law. Width optimality only has meaning relative to a declared action set, loss, information set and model class.
+
+Why start here? In stream 412 the full paths admitted success on 99.90% and 99.75% of the samples. Zero fractional tilt alone attained 99.35% and 99.25%, at mean widths 9.29 and 13.55 SDs. Bootstrap attained 94.60% and 91.55% at 8.35 and 12.24. These figures from study/{profile,cells}.csv suggest that the main opportunity is to remove needless width while retaining enough successes. They give no evidence that a safe choice is identifiable for an individual sample. At .05 SD the bounded match admitted success on only 91% of 500 draws. Treat that as an empirical warning pending a new bound.
+
+3   Establish the benchmarks before fitting a selector
+
+3.1   Check the action set. Reconstruct the full path including the zero hull, all simultaneous absolute thresholds, exact endpoint membership at knots and b=e. Distinguish the k+1 hull used between adjacent blocks from k-blocks. Check the proof that the zero hull and record-breaking feasible k-blocks suffice for the fractional rule used here. For all new restrictions intersect the budget domain BEFORE deduplicating hulls. Keep a witness budget for each hull. Test exact small samples by independently enumerating fractional starts, ties, reflected samples, boundary allowances and their adjacent representable values. Document whether a discrepancy is caused by tied minima or by arithmetic. Never binary-search population success along b.
+
+3.2   Derive the lower bound at matched reliability. For each sample let W0 be the shortest available width, S indicate existence of any successful choice, W+ the shortest successful width when S=1. Put Δ=W+−W0 there and Δ=∞ otherwise. For a law-informed randomized rule prove, under integrable widths, that the minimum expected width at success probability at least r is
+
+    E W0 + integral from 0 to r of Q_Δ(u) du,     0≤r≤P(S=1).
+
+Use an extended quantile and the one-sided integral at the upper endpoint. If r>P(S=1), mark infeasible. Resolve ties by randomization, including zero costs. Proof route: on any success the extra width is at least Δ. Buying the lowest finite increments first minimizes the integral. When the shortest action already succeeds there is no need to undo that success. Verify with exhaustive finite LPs and randomization at atoms. Also derive the dual using sup over λ≥0 of λr−E[(λ−Δ)_+]. Add E W0. Check units and signs. The conditional average of W+ in Stage 4 is a different estimand. Recompute these bounds for each restricted menu below on paired draws. The sample version is optimistic as a target for data-only procedures. Quantify MC uncertainty, especially when estimated P(S=1) is near r. Avoid naive smooth bootstrap inference at a tie or feasibility boundary.
+
+3.3   Quantify information loss. For two possible laws with common supplied inputs and densities f and g, let B_F(x), B_G(x) be their successful subsets of the SAME action menu. Prove the sum of the two failure probabilities is at least
+
+    integral min{f^n(x),g^n(x)} 1{B_F(x) intersect B_G(x) is empty} dx,
+
+where f^n denotes the joint product density. Condition on x and shared randomization. Derive the extension using weighted conditional best actions with width penalties. Separate samples on which one law has no success from those where both have successes but the choices conflict. Restrict to common inputs, including e. Different labels, scales or scientific allowances must not trivially disclose the law. Use the Stage 4 reflected pair as a positive control. The known-sign rank constructions were not proved to belong to the fitted profile. Recompute their path attainability. Do not assume a conflict between feasible profile choices until this check is done. Evaluate overlap by equal-mixture importance sampling with stable log likelihoods and bounded weights, and include sampling error. If overlap is tiny, the bound is inconclusive.
+
+3.4   Stronger diagnostic for the actual observables. For a finite library indexed by l and a shared finite partition G of the observed samples, let actions a be fixed mappings from a sample to a profile member. Define
+
+    q_lga = E_l[1{G=g} J_l(a)],    w_lga = E_l[1{G=g} W(a)/σ_l].
+
+Use unconditional cell contributions. For a randomized policy π_ga≥0 with each row summing to one, minimize t subject to
+
+    sum_ga π_ga q_lga ≥ r,   sum_ga π_ga w_lga ≤ t     for every l.
+
+Prove the finite-dimensional reduction and LP dual. With width weights α_l≥0 summing to one and reliability prices λ_l≥0, the dual objective is
+
+    r sum_l λ_l + sum_g min_a sum_l (α_l w_lga − λ_l q_lga).
+
+Verify strong duality in the feasible finite case, complementary slackness and support at ties. The one-cell version is the optimal fixed mixture on this menu. Any refinement contains the coarser policies. Quantify the difference in optimal objectives. For a single law and two actions derive the equivalent allocation by conditional success gain per extra width, treating dominance and zero cost explicitly. This gives an interpretable reason to react to observable risk or width. Population LP optimality does not transfer automatically to its estimated solution.
+
+4   Preserve the existing theory under selection
+
+Prove or refute this sufficient condition before proposing a new correction. Work under the fixed-law assumptions of Stage 4, including unique finite optimum, finite second moment, positive continuous interior density and fixed positive absolute e. For the raw pilot influence SD vhat and common multiplier t0 define
+
+    bC = max(0, e−t0 vhat/sqrt(n)),
+    bL = max(0, e−t0 vhat/n^(1/4)).
+
+Consider ANY measurable selection b in [bL,bC]. The lower endpoint is a deliberately loose theoretical restriction chosen to vanish towards e. Its exponent is a design choice, not an estimated optimum. Verify how often it restricts the empirical menu. Do not tune it.
+
+Proof target: the joint pointwise liminf at an active optimum is at least Φ₂(z,t0;ρ), and at slack the limit is Φ(z), with notation as in Stage 4. Finite-sample count protection survives automatically. Use b→e and consistency for arbitrary random budgets, stochastic equicontinuity at consistent endpoints, and the negligible closed-versus-weighted discrepancy. In the oriented mean slack use sqrt(n)(e−b)≥min(t0 vhat,e sqrt(n)) and nonnegative fitted slack. A diverging upper margin rules out direct use of the tight-margin proposition. The one-sided inequality should suffice without any independence of the chosen action and the scores. Check the opposite side and zero boundary probability conditions. Do not assert equality, the contact refinement or a root-n width rate for this entire class. If needed, restrict to a fixed bounded range of root-n multipliers and prove the inequality there. Check against counterexamples with multiple optima, shrinking e and changing laws. Preserve all limitations of Stage 4.
+
+This restriction permits tightening relative to common. It cannot exploit samples on which moving outward beyond common could be safe. Quantify that potential with paired restricted and unrestricted law-informed bounds. If the restriction has a large cost, document it as the price of this sufficient condition. Defer attempts to learn outward relaxations without a new argument.
+
+5   Minimal policy experiment, only after the preceding checks
+
+Use a single common menu. Start with common, floored B=399 score bootstrap projected onto [bL,bC], bL itself and the midpoint in budget between common and projected bootstrap. Include the midpoint between projected bootstrap and bL. Evaluate each exact hull. Duplicated actions are equivalent on that draw. The same bootstrap randomness supplies all menus. Keep raw, unprojected bootstrap, common, fractional zero, and full scan curve as separate controls. The unrestricted fixed mixture of raw, common, bootstrap and zero is an additional demanding comparator with a different theoretical status.
+
+Measure the gap between the full-profile, restricted-profile and five-action law-informed frontiers. If the five-action restriction eliminates over half the oracle width savings relative to the one-cell baseline on either primary law, expand once to nine equally spaced budgets within [bL,bC] plus projected bootstrap and original actions. Freeze the decision on screen data. If even a perfect restricted selector has negligible room relative to the best fixed mixture, report the paired frontier and stop method development. With no agreed materiality threshold, stop for a proved domination or an unresolved feasibility problem. Otherwise report the magnitude and proceed without declaring it practically important.
+
+Test three nested policies on the same menu.
+
+A. One-cell randomized mixture. Always fit this first.
+B. Split by the observable relative price of tightening, (W(bL)−W(bC))/W(bC). Use the pooled training median only, with a fixed equality convention. Collapse if tied or W(bC)=0 under a degenerate design. Specify a valid fallback in advance.
+C. Refine B by whether bootstrap clipped before projection, then by whether the maximum absolute centered pilot score divided by its Euclidean norm exceeds the pooled training median. Limit to eight cells. This ratio is scale and reflection invariant, and measures how strongly a single observation drives studentization. Use no population moments in the features. If a cell has fewer than 100 training samples for either primary law, prune its last split back to its parent. Empty deployment cells must have a frozen mapping.
+
+Keep law labels exclusively in offline constraints. Use a common rule across both primary laws. The learned policy depends on the simulated library and declared design. It does not enjoy a finite-sample guarantee for unseen populations. Also evaluate the untrained common and bootstrap rules. Report whether gains come from heterogeneity in extra width, incremental reliability or both. In each cell compare paired gains and losses, including mean and mass failures separately. Keep policy randomization independent of the data given the row probabilities. For performance calculations integrate out that final draw exactly. Verify against explicit randomized deployment. Preserve label and RNG isolation, translation, positive scaling with e, reflection and reproducibility.
+
+If model-specific priors are unacceptable, stop after the diagnostic estimates and guarded-selector theorem. Do not relabel offline calibration as distribution-free inference. Defer classifiers, unconstrained searches, new scale estimators and tail extrapolation unless the simple policy shows robust value beyond the fixed mixture.
+
+6   Prevent optimistic comparisons
+
+Use master seed 31071963 with previously unused experiment numbers verified against the repository. Reserve 501 for reconstruction and screening, 502 for policy fitting, 503 for choosing among frozen variants, 504 for untouched developmental evaluation and 505 for stress. Keep the same observations across methods within each stream. Never split an individual MTI dataset. Separation is across independent Monte Carlo experiments. Use deterministic integer keys for law, sample size, replicate, bootstrap and policy randomization. Save protocol, input hashes and all failed keys. Run checkpoint, serial/parallel, replay and cross-language checks before scaling.
+
+Screen 1,000 samples per primary law. Use 10,000 per law for fitting, 5,000 for validation and 20,000 fresh per law for final developmental comparison, subject to a timed pilot and a written precision calculation BEFORE inspecting the final stream. At .95 the latter gives a Bernoulli marginal 95% half-width near .003. For paired binary comparisons base any larger fixed allocation on the screen discordance probability and anticipated width variance. Measure runtime and RAM. Do not stop on a favorable result.
+
+Fit the LP at prespecified training targets .95, .955, .96 and .97 for each policy class. Include an explicitly randomized baseline using the same menu, targets and search budget. Keep infeasibility as an outcome. In validation choose the smallest worst-law mean width among variants whose simultaneous lower reliability limits reach .95. Freeze one adaptive and one fixed policy before opening 504. If none qualifies for a class report that fact. Still evaluate the frozen maximum-minimum reliability policy for that class, clearly labeled exploratory. Do not redefine reliability to make a comparison possible.
+
+For iid simulated datasets, use exact one-sided binomial limits on explicit randomized outcomes or a proved bounded-mean limit for analytically averaged label probabilities. A binomial interval for fractional labels is invalid. A simple alternative is to invert the Bernoulli KL Chernoff bound for independent [0,1] variables using the secant bound on the exponential. Protect all candidate-law tests used for validation and all primary claims in the final evaluation with a prespecified familywise error budget. State the family sizes and error allocations before running. Explain that these limits address simulation uncertainty for specified laws alone.
+
+Report the whole achieved reliability–width frontier. For a decisive efficiency claim require reliable operation in both laws and a favorable paired cost comparison. Meeting a common minimum target still allows different excess reliability. Compare additionally to the fixed-mixture envelope at the adaptive policy's achieved reliability vector. Estimate this envelope on independent data or bound it as follows. Simultaneously enclose each fixed action's mean reliability and cost. Relax baseline constraints using upper reliability and lower costs and use lower adaptive reliability as the target vector. This gives an optimistic lower bound on the cost of matching the adaptive policy. If an upper bound on adaptive cost beats it, the advantage over the menu's fixed mixtures is supported. Otherwise give the gap and uncertainty without a superiority claim. Check infeasible comparisons separately.
+
+For rigorous expected-width bounds in the specified development laws, exploit W≤sample range and finite second moments. Use a prespecified truncation height H in standardized units, simultaneous bounded-mean limits for min(W/σ,H) and the integrated tail bound
+
+    E[(W/σ−H)_+] ≤ 2n E[(|X−μ|/σ−H/2)_+].
+
+Derive this from the maximum centered observation and a union bound. Evaluate using the known law only in the scoring code. A tighter one-sided range bound is available on nonnegative supports. Fix H with screening data or protect a finite grid. These bounds may be inconclusive. Separately give paired SEs and clearly labeled approximate intervals for the differences in each law, with sensitivity to extreme widths. Do not infer a significant difference of maxima from the SE in whichever law happens to look worst. Include median, p90, p99, clip counts, signed misses, closed empirical discrepancies and unconditional nonreturn rates.
+
+7   Falsification and stopping decisions
+
+Keep evaluation at .10 SD, n=500 primary. Check .05 and .20, n=5,000, lighter lognormal, exponential, symmetric slack, near-contact and rare-component cases from Stage 4. Include the no-contamination condition and the two-law obstruction. Use at least 2,000 draws per stress cell if timed costs permit. Reuse the frozen mapping and its original cutoffs, recomputing the design count and inputs, without retuning to the stress law. Include an unseen interpolation of lognormal log SDs and a tail perturbation preserving the bulk. Use both reflected distributions. Never count reflections as independent trials. Hold e fixed within comparisons and test transfer to an independently specified absolute e grid to expose any design leakage. Verify the empirical selector never beats path existence on a draw and never beats the finite-sample sorted-cost oracle at its own empirical reliability on the very same draws.
+
+Separate conclusions in this order.
+
+• If even full-profile existence falls below target, label that law and design infeasible for the profile only when analytically proved or supported by an appropriate upper confidence limit. Do not blame tuning.
+• If even the law-informed restricted frontier is poor, identify the cost of the action restriction. If it is strong but all observed-feature policies fail, leave open whether stronger features could work.
+• If fixed mixtures match adaptive performance, prefer the simpler policy for further study. A noisy difference does not establish equivalence.
+• If selection wins only on training laws, report a library-specific result. If it helps on held-out laws too, recommend a separately authorized confirmation study. A gain at n=500 alone is insufficient for a general default.
+• Preserve the finite-sample count guarantee, the guarded pointwise claim if proved, and the separate simulation confidence statements. Do not claim uniform finite-sample joint reliability.
+
+8   Expected implementation record
+
+Deliver a compact report, complete proofs or explicit proof gaps, tested R/Python/C++ code where needed, reproducible commands, a frozen design file, LP primal and dual residuals, a policy table readable without code, action-level paired ledgers, and a single plot per primary law showing matched-reliability frontiers. Include the no-information mixture, selected policy, untrained rules and law-informed bounds on the same axes. Label every curve by its information requirements. Use exact small finite problems, independent numerical checks, and sensitivity analyses for all conjectures. Review the nearest decision-theory, cost-sensitive policy learning and constrained empirical-risk literature before claiming novelty. Commit only compact artifacts, push to the new research branch, fetch and reproduce from a fresh checkout. Finish with a decision on whether sample-specific selection adds demonstrable value, remains unresolved, or is blocked in the specified regime.
