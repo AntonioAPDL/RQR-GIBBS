@@ -1,0 +1,117 @@
+MTI  |  STAGE 7                                            PLAN ONLY
+When is joint reliability attainable near mean preservation?
+Implementation brief for Pro · 15 December 2026
+
+1  Decision for the paper
+
+Determine the smallest scientific tolerance at which a single full-sample procedure can retain c population mass and keep the retained population mean within e of the overall mean with probability γ. Fix the simultaneous scan count. Concentrate on the transition from MPI to constrained MTI. The deliverable is a feasibility result with a quantitative diagnostic of its finite-sample limits. A negative answer is valuable. Do not select e from the observations or propose a minimum acceptable scientific tolerance on someone else's behalf.
+
+Begin with AntonioAPDL/RQR-GIBBS, research/mti-stage7-plan. Verify that the planning commit has parent d943d35e395026b43a8c9ad24840a116c0d41fa8. Read AGENTS.md. Create research/mti-stage7-feasibility from the plan, use only docs/theory/constrained-mti/stage7-implementation for tracked changes and preserve earlier records. Verify Stage 6 --check and the evidence hashes. Read stage1/limits.md, stage2/{empirical,scan,joint,local}.md, stage5-implementation/{theory/README,overlap/README}.md and stage6-implementation/{README,theory/guard,theory/minimax,stress/README}.md. Review the article's current target and distinguish it from a population tolerance claim. Push only the new research branch. No manuscript edit, merge, application, count tuning, new classifier or retraining of the frozen policies.
+
+Why this takes priority. Stage 6 obtained a protected width advantage at n=500 for two prespecified populations. Its relative policy succeeded on .7170 of bounded-match samples at .05 SD. Even the full profile admitted a success on only .9305, with simultaneous upper limit .9522 in that experiment. At absolute .50 on the stretched distribution the analogous numbers were .8683 and .9860. The first suggests scarcity of feasible intervals. In the second, knowing which interval will work may be decisive. Neither identifies what an analyst can actually achieve. Separately the standalone fitted root attained .89276 and .85898 at .10 SD in the primary study. The much better Plug row is a trained mixture. Do not attribute those fixed-e errors to the small-tolerance theory without evidence.
+
+The main article can lead with the exact constrained fit, the scan content result and the cost at strict activity. The missing connection is what happens as the scientific demand approaches mean preservation. Defer another search for width gains. If the local calculation proves peripheral to the simulation failures, retain the useful negative diagnostic and restrict the paper's claims accordingly.
+
+2  Keep three questions distinct
+
+Let H_x(b) be the left-tie shortest closed hull of a fractional empirical quantile slice of weight k with absolute fractional displacement from the full sample mean at most b. The profile is all winners for 0≤b≤e. For iid x, score the returned hull I by
+
+    J_F(I;e) = 1{p_F(I)≥c, |D_F(I)|≤e},
+    p_F(I)=P_F(Y in I),   D_F(I)=E_F[Y | Y in I]−E_F Y.
+
+Empty, zero-mass and invalid returns fail. The inputs c, γ, k and absolute e are common to the competing laws. Use the full sample. Distinguish
+
+    C_n(F,e) = P_F{some profile winner succeeds},
+    V_n(G,e) = sup over shared randomized selectors inf over F in G of E_F J,
+    R_n(F,e) = E_F J for a specified deployable procedure.
+
+The first is law-informed. For a singleton V=C if the rule may encode the law. For a class, V≤inf C. A low R does not establish a low V. A large C does not guarantee a good shared selector. Do not assign a single-law R to the worst case without taking the infimum. A finite set of named laws is easier than a rich neighborhood. No law label, population SD, population score scale or oracle event enters the practical procedure.
+
+3  First result to establish. A finite-sample diagnostic for the entire profile
+
+Enumerate all distinct winners once, from zero through the last effective threshold, with exact first budgets a_j. Include the initial fractional hull, possibly of count k+1. Group simultaneous knots before applying tie rules. Since every earlier winner can be requested at its witness budget, the attainable list is nested in e even though success along the winning path is not monotone. Prove the identity
+
+    B_F(x) = min over j with p_F(I_j)≥c of max{a_j, |D_F(I_j)|},
+    C_n(F,e) = P_F{B_F≤e}.
+
+Use infinity for the empty minimum. A late budget cannot revive an unavailable winner, but an earlier budget remains an allowed choice. The simultaneous scan event ensures at least one finite candidate with probability ≥γ when the count exists. This alone may not imply a finite γ quantile if the limit equals γ. Treat extended quantiles and finite-sample ties explicitly. This is a diagnostic for simulation under known F. A quantile of B_F cannot be reported as an observable calibration. Verify against direct profile reconstruction at arbitrary e, attained thresholds and both adjacent representable inputs.
+
+For one sample shared across finitely many possible laws, form the success matrix J_ij(e), indexed by law and action, with unavailable actions set to zero. If needed use the same threshold decomposition for each matrix entry. This permits sensitivity analysis without selecting a favorable e after inspecting performance.
+
+4  Main theorem to attempt. An information limit at the MPI
+
+These are proof targets. Stage 2 §3–4 already treats converging scaled budgets and gives the proposed two-sided rule. The goal here is the converse for arbitrary selectors, including ones correlated with the score errors. Stage 6's fixed-e theorem cannot just be evaluated at zero.
+
+Assume an atomless iid base P on an interval with positive continuous interior density, finite variance, smooth quantile with positive derivative near both MPI ranks and a unique interior mean-preserving interval I0 at mass c. Check the weakest assumptions actually used. Take 1/2≤c<1, 1/2<γ<1 and the same least qualifying count with √n(k/n−c)/s_p→z, s_p²=c(1−c). Write μ=PY,
+
+    E1=(1_I0−c)/s_p,   ψ=1_I0(Y−μ)/c−(Y−μ),   v²=Pψ²>0,   E2=ψ/v.
+
+The scores are orthonormal since D_P(I0)=0. Put r_n=√n e_n/v→r finite. This is a parameterization for analysis. The numerical e_n must be identical across each family of local alternatives. For bounded smooth centered h take dP_nh proportional to exp(h/√n)dP. Exhaust a countable L²-dense tangent family including zero by increasing finite D_m. Center content, conditional mean and overall mean at each actual alternative. Let X_n,Z_n be the base empirical process applied to E1,E2 and A_n=√n δ_n/v for signed fractional displacement δ_n. Target the uniform expansions
+
+    √n(p_nh−c)/s_p = z−X_n+P(E1 h)+o_p(1),
+    √n D_nh/v = A_n−Z_n+P(E2 h)+o_p(1),   |A_n|≤r_n.
+
+Localize all hulls using both ends of the feasible rank set. Justify empirical-process replacement, including fractional endpoint error and the population shift of the overall mean. Use contiguity for each finite set. No drift or curvature assumption should be needed for this step.
+
+Conjectured sharp reliability envelope with unknown law
+
+    lim_m limsup_n sup_π min_{h in D_m} E_nh J(π;e_n)
+       = Φ(z) [2Φ(r)−1] = M(r).
+
+Show the matching lower bound with liminf by H_x(0) and prove an upper bound even if π changes with m and n. Include r=0. If successful this upgrades the Stage 2 obstruction to a sharp local minimax theorem. Do not claim pointwise impossibility, finite-n uniform validity or that every individual fixed law has maximum reliability M.
+
+Preferred proof. Argue by diagonal contradiction. Extract a joint limit of the bounded A_n, scores and countably many likelihood ratios. Under each tilt use weighted weak convergence with a closed success event for an upper bound. Allow exact hits on moving boundaries. Approximate all shifts along E2 by the bounded tangent family in the limiting experiment. Gaussian likelihood ratios converge in L¹. Use upper semicontinuity in the threshold shifts to preserve the required lower bound on success. Never exponentiate an unbounded lognormal score in the original sample.
+
+In the resulting subexperiment observe X and Y=t+Z, with independent standard Gaussian X,Z and unknown real t. The common limiting kernel may depend on both observations. Integrate any other coordinates conditionally since the tilt likelihood depends only on Y. Success requires X≤z and |A−Z|≤r. Give t a N(0,a²) prior. Conditional on Y, Z has variance a²/(1+a²). Any interval of radius r has posterior probability at most 2Φ(r√(1+a²)/a)−1. Average with the X indicator and send a to infinity. This one-dimensional argument could avoid the full two-dimensional uniqueness machinery. Check explicitly that the tangent approximation and conditioning preserve the kernel. If this fails, use both score coordinates and Stage 6's diffuse-prior argument. No assertion of uniqueness is needed.
+
+Worth attempting within this same proof. Extend the upper bound to arbitrary reported intervals with empirical count ≤k+o_p(√n) at the base, including counts much smaller than k. On success alone, the uniform law of large numbers and the count cap force mass→c and displacement→0, hence localization at I0. Define a bounded observable surrogate by clipping the scaled closed empirical displacement to [−K,K]. On successful samples the unclipped action is tight by the uniform score error. Show a uniform bound on the lost event, or extract a limit in the extended real line and let K grow. Keep the order of K, finite alternatives and priors explicit. The mass condition becomes a necessary inequality. If proved, the obstruction applies even beyond MTI within the count cap. A full-support interval and methods adding order √n observations lie outside this claim. Defer this strengthening if it threatens the main proof.
+
+5  Quantify the difference from a law-informed choice
+
+At a nonstationary MPI let λ=W_c'(u0)≠0, W_c(u)=Q(u+c)−Q(u), and orient the signed displacement and Gaussian score by −sign λ. Prove that the attainable scaled fractional displacements after orientation approach [0,r] in Hausdorff distance. Use the exact tilt comparison against the endpoint of each feasible set, the uniform first-order width gradient and negligible closed-hull error. Alternatively prove uniform exclusion outside the segment and approximate the interior by finite rational budget grids before passing to the limit. A theorem for a single deterministic b does not justify a law-informed maximum.
+
+The conjectured oracle event is X≤z and Z in [−r,2r], after orientation. Hence
+
+    C_n(P,e_n) → O(r) = Φ(z)[Φ(r)+Φ(2r)−1].
+
+Prove this by sandwiching with deterministic boundary strips. Derive the weak limit of √n B_P/v including mass at infinity, then invert at γ by strict increase. For a stationary MPI do not impose a fixed sign. A safe candidate upper bound allows [−r,r] and gives Φ(z)[2Φ(2r)−1]. Lower-bound by M. Treat the stationary oracle distribution as optional future work. The single-budget arcsine distribution is insufficient for a maximum over the path.
+
+Numerical checks of these proposed formulas only. With c=.90, γ=.95 and z≈2.58754169, solving O(r)=γ gives 1.695010 and solving M(r)=γ gives 2.001058. At the first value M≈.90553. At the second O≈.97255. The squared threshold ratio is 1.394. This is a local asymptotic comparison, never a guaranteed 39% increase in sample size. Recompute independently and test the limiting cases r=0, both roots and large finite r. For r between the roots the conjecture predicts high oracle capacity together with an information obstruction. If that difference disappears after scrutiny, report the failure.
+
+Do not optimize width again. For practical interpretation compare only the zero fit and Stage 2's two-sided rule. For r≥r0 solve Φ(r+h)+Φ(r−h)−1=γ/Φ(z) with 0≤h≤r. Use the estimated displacement scale and inherited safeguards. Below r0 fit zero and flag uncertainty. Check continuity at r0 and distinguish the estimated ratio from an observable certificate. Keep the standalone fitted root as a diagnostic. A nonzero scientific tolerance is fixed before fitting.
+
+6  Numerical falsification and finite-sample relevance
+
+First verify whether the theory separates effects at the actual designs. Reuse the Stage 5 and 6 records for context only. Check their exact law definitions. Recompute the true MPI scale v by two independent integrations and tabulate √n e/v for LN, Matched and the stretched population. Never substitute the generating SD for v. Show the implied limiting probabilities next to the observed results as diagnostics. A single n does not identify a local sequence.
+
+Use one smooth nonstationary reference with tractable integrals, for example the exponential distribution, and one reflected version. Confirm the derivative sign analytically. Use a symmetric law as a negative control for the oracle formula. At n=500 and 5,000, evaluate the local ratios 1.5, the two roots, 1.85 and 2.5 for the reference via common samples. Include LN and Matched at n=500 with actual .05 and .10 SD and stretch at absolute .50. Add n=5,000 for one skewed law at matched r if affordable. Distinguish fixed-e sequences from fixed-r sequences on every graph. Do not construct a new policy. Report oracle capacity, zero fit, two-sided fit, signed failures, content, overlap of failures and clipping. Report width descriptively only. If zero or the two-sided rule falls short while the oracle succeeds, an information barrier remains unproved at that finite n.
+
+Primary finite-n test. On Matched at n=500, .05 SD, test whether the entire profile falls below .95. Include the LN counterpart and the stretch capacity as prespecified secondary tests. Estimate C from B and verify it against the original path at fixed e. Where C<.95 is established, report 1−C as unavoidable profile failure and C−R as residual failure relative to perfect information. No interpretation as fully recoverable gain.
+
+Optional but high-value test, conditional on the local result. Seek a smooth finite family around the nonstationary reference at r=1.85 with every C>.95 yet V<.95. Use one-dimensional bounded tangents approximating E2, a common e and a fixed prior on shifts. First review Stage 5's overlap theorem. For each mixture draw choose the law once, generate the whole sample, compute posterior weights w_i by exact joint likelihoods and score all winners under every candidate law. Then
+
+    V ≤ E_mix max_j Σ_i w_i J_ij.
+
+This follows by bounding the worst-case success by the prior average and optimizing conditionally. A finite prior supplies an upper bound, generally no equality. The mixed known-law average is not a substitute for showing each C>.95. Sample each law separately for the latter. A simple bounded piecewise tangent permits analytic truncated integrals. If used, disclose its density discontinuities and avoid claims about a smooth family unless the smoothing error is controlled. Prefer smooth bounded tilts with independently checked integral enclosures. For a fixed grid of shifts the local oracle limit is the same under every tilt. As a constructive route, approximate a wide normal prior by truncation and a fine lattice in the limit experiment. Account for threshold displacement by enlarging the allowed radius by the mesh, and bound changes in observation densities in L¹. Do not compare continuous and discrete priors in total variation. If the main diagonal proof already yields existence of a finite separating family by contradiction, state that separately from any explicit finite-n witness. Stop this test if the numerical integration, family size or separation margin cannot be controlled without expanding the project.
+
+7  Statistical and computational contract
+
+Before sampling, check the seed registry. Reserve fresh disjoint streams for development, evaluation, optional family search, independent family verification and software tests. Use deterministic per-law, n and replicate keys. Keep all randomized decisions separate from observation seeds. No splitting of observations within a dataset. A pilot of up to 1,000 independent samples per design may test computational cost, select the optional family and estimate variances. Exclude pilot samples from inference. Commit the final design, family, thresholds, prices if any, exact statement counts, planned precision, test code and sample sizes before evaluating.
+
+Suggested single .05 simulation family, to fix before opening the test streams
+
+    .020  simultaneous empirical CDF bands for B across primary law-size pairs
+    .015  prespecified pointwise capacities and rule reliabilities
+    .015  all optional family capacities and the posterior maximum upper bound.
+
+Divide each allocation over the actual statements and tails. Use DKW bands for the entire curve with half-width sqrt(log(2K/.020)/(2N)) for K curves. Invert for quantile intervals including infinite endpoints. Use exact binomial limits at fixed inputs and one-sided bounded-mean KL inversion for the posterior maximum. For K=6 curves, 50,000 draws each give DKW half-width about .0080. Select N from precision and pilot timing. Prefer 50,000 at the primary design and at least 10,000 per reference size if feasible. Avoid interpreting a band containing .95 as evidence of equality. Do not add draws after seeing test results. If the optional work is omitted leave its allocation unused. Any confirmatory paired tests need their own preallocated error. Keep all other comparisons descriptive. Label simulation confidence separately from the procedure's target γ.
+
+Reconstruct the winner list with the inherited exact arithmetic and an independent small-n rational enumeration. Include the fractional initial hull, simultaneous knots, tied widths, e=0, scaled and reflected inputs, invalid counts, extreme data and both neighboring floats. Check that all successes are represented by B, all evaluated selectors are bounded by the same-sample oracle, and the critical threshold scales with the observations and e. Ties under reflection can change the left minimizer. Verify quadrature, normalization and posterior weights against independent calculations. Use interval enclosures near all population cutoffs or report unresolved labels with upper and lower assignments favorable to the null. Never drop failed samples. For an impossibility claim, count ambiguous oracle outcomes as possible successes. For an attainment claim count them as failures. Archive seeds, failures, hashes, locks, independent R/GMP and Python tests and a clean-checkout reproduction.
+
+8  Decision, literature and deliverables
+
+Audit local asymptotic minimax theory, Gaussian concentration for intervals, equivalence margins, tolerance intervals controlling auxiliary moments, quantile slices and shortest interval selection. Start with the links and qualifications in stage6-implementation/prior/README.md and stage2/local.md. Verify primary sources and exact theorem hypotheses. Compare each with the same empirical count cap, both population constraints, unknown law, local tolerance and simultaneous choice. Credit earlier project results. Do not claim the two-sided root, Gaussian posterior argument or path reconstruction as new. Assess priority only for a proved extension. Separate literature gaps from proof gaps.
+
+Return a short report with one figure of attainability against r, finite-sample overlays and a table separating scarcity, lack of information and observed selection failures. Include the full proof appendix, negative results, source, reproducible evidence and commit IDs. State clearly which inferences survive if the oracle conjecture or optional family fails.
+
+If the minimax result holds, present the threshold as a boundary of what one can ask from a fixed-count MTI near the MPI. If the oracle formula also holds, explain why an ideal interval frequently existing is insufficient. If the numerical transition is poor at practical n, say so and keep it out of sample-size guidance. If the only finding reproduces the Stage 2 convergent-budget result, close the stage without promoting a new theorem. If fixed-e deployment remains the leading practical issue, record it for a separate decision. Do not expand this stage into another method search.
