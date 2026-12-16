@@ -1,0 +1,122 @@
+STAGE 8   |   Do priors change the constrained MTI decision?
+Implementation brief for Pro   •   15 December 2026
+
+Purpose
+
+Resolve one question before revising the paper. For the same data, scientific allowance and content protection, which decisions from the exact empirical MTI path can the manuscript's generalized Bayesian fit reproduce, and when does regularization change the answer?
+
+The proposed argument below is a proof outline for independent audit. No Stage 8 simulation has been run. Do not treat the proposed results as established by earlier stages.
+
+Start from AntonioAPDL/RQR-GIBBS, research/mti-stage8-plan, with Stage 7 ancestor c2f639bce93635e15939b7e2c601bc295eca9a20. Read AGENTS.md, main.tex, the supplement, and docs/theory/constrained-mti/{stage1,stage3,stage6-implementation,stage7-implementation}. Reuse Theorem 11, the historical replay, the exact scalar engine, guard and minimax proofs, and the Stage 7 design generators. Work on research/mti-stage8-bridge in a sibling stage8-implementation directory. Preserve main, the manuscript, earlier evidence and applications. Commit and push the new research record. Stop before production simulations or an article rewrite.
+
+1   Fix the comparison
+
+For iid continuous X with finite mean μ, define p(I)=P(X∈I) and D(I)=E[X|X∈I]−μ. Seek the shortest interval with p≥c and |D|≤e. Fix the admissible scan count k in advance. The empirical rule minimizes closed width across fractional windows of weight k whose weighted mean differs from x̄ by at most b. A policy chooses b, possibly using the data. Use the same policy inputs in paired fits. Keep e in response units. Count, fractional mass, weighted mean and actual population displacement are four distinct quantities.
+
+Stage 6 addresses width at strict activity. Stage 7 bounds attainable joint reliability under shrinking e. For Matched and LN at n=500 and e=.05 generating SD, even the population-informed choice on the tested profile fell short of .95. A method returning identical intervals inherits that limitation. A changed profile deserves a fresh assessment. Stage 7's broader local lower bound still applies wherever its count and local-law hypotheses hold.
+
+Audit the paper's exact prior, parameter units, learning rate, grid, optimizer, screening and tie policy. Compare mathematical global modes first. An ECM output on a discrete grid followed by a Dirichlet process screen is a separate algorithm. Record where q, tilt or a prior depends on the data. Keep the posterior probability from that screen separate from repeated-sampling reliability.
+
+2   The central theorem to verify first
+
+Write L<U, s=L+U, v=LU, r_i=x_i²−s x_i+v, ρ_q(r)=qr+(−r)_+. With l=nq, write the loss up to constants as
+
+  F(l,d) = Σ(−r_i)_+ + l v − l(x̄+d)s.
+
+The Gibbs density in ordered endpoint Lebesgue measure is proportional to exp{−ωF(l,d)}π(L,U), ω>0. Optimize its original density throughout. In (s,v) the transformed density would include 1/(U−L). Denote −log π/ω by P. For independent Gaussian roots with common location a and precision λ, t=λ/ω,
+
+  P = h(s)−t v + constant,     h(s)=t s²/2−ta s.
+
+Allow any differentiable convex h with this form of P, verifying integrability separately. For instance P=A(s−2a)²/2+B(U−L)²/2, A,B>0 gives t=2B and h=A(s−2a)²/2+B s²/2. This proper family separates midpoint and width precision. The iid case has A=B=t/2. Do not silently extend the result to arbitrary endpoint priors.
+
+For a distinct-root mode, with w_i one inside, zero outside and in [0,1] at an endpoint, verify
+
+  Σw_i=l−t,     Σw_i x_i=l(x̄+d)−h′(s).
+
+Use convexity in the unrestricted chart for sufficiency and the local inverse for necessity. Check existence, repeated observations, degeneracy and the boundary L=U as in Stage 1. Begin with distinct observations and integer 2≤k<n, 0<t<n−k.
+
+Let I* be any empirical minimizer at (k,δ), with sum s*. Set
+
+  l=k+t,     d*={kδ+h′(s*)−t x̄}/(k+t).
+
+Then at every candidate pair, up to an additive constant,
+
+  F(l,d*)+P = F(k,δ)+ h(s)−h(s*)−h′(s*)(s−s*).
+
+The remainder is nonnegative and vanishes at I*. For iid Gaussians it is t(s−s*)²/2. Thus I* is a mode. Conversely, at any such mode define δ_eff={l(x̄+d)−h′(s)}/k−x̄. The same weights certify an empirical minimum at δ_eff. Prove both inclusions of the union of all modes filtered by |δ_eff|≤b and the union of all empirical minimizers with |δ|≤b. Allow all required d values. Specify any restrictions from the paper that break surjectivity.
+
+Pass from sets to the actual narrowest interval. At knots keep the entire admissible sum range. For strictly convex h, all modes at d* share s*, and maximizing v at fixed s minimizes width. Check how Stage 1 chooses the tight hull and how later code breaks width ties, including reflection. Prove path equality for every b with matched deterministic tie rules. Distinguish equality of all minimizers, of minimum widths and of returned endpoints. For a direct mode implementation, enumerate the slice segments and knot sum intervals and map them to input d. Verify against a second implementation which starts with the empirical solution. The inverse formula by itself requires the desired answer.
+
+Consequence if verified. Any shared b rule using identical pilots yields identical outputs, hence the very same finite-sample content guarantee, failures, expected widths when defined and Stage 6–7 results within their hypotheses. The tilt d* is data-dependent. This is an exact representation of a decision by a family of generalized posteriors. It supplies neither posterior learning of δ nor a new uncertainty guarantee. A Gaussian prior changes posterior shape even here.
+
+3   Can a default prior achieve equality without changing the target?
+
+Prove or refute a sharper converse. Fix n,k and a positive differentiable, data-independent density on the entire ordered plane. Require the same (k,δ) to preserve every tight empirical solution for every distinct sample and every feasible tilt. Take arbitrary endpoints L,U with k−1 distinct interior observations, all remaining observations strictly outside. Let endpoint weights be α,1−α for 0<α<1 and choose δ accordingly. The fractional hull is forced. At this same pair the penalized endpoint weights must differ by fixed increments Δ_L,Δ_U solving
+
+  Δ_L+Δ_U=P_v,     LΔ_L+UΔ_U=−P_s.
+
+Since both shifted weights must stay in [0,1] for every α, both increments vanish. Invert the chart to conclude the density is constant. If sound, this excludes proper smooth universal priors on the unbounded domain under this strong same-input requirement. It says nothing about a single fixed tilt, a restricted family of samples, a posterior mean or asymptotic matching.
+
+Compare three defaults.
+
+• Flat in ordered roots. Exact mode sets wherever the posterior exists. For strict interior targets prove propriety using the interior of the feasible (Σw,Σwx) polygon. Its support function yields linear growth in ||(s,v)|| up to a constant. Translate this into integrable tails in raw roots. At extreme feasible means exhibit a recession ray and a strip of positive integrated mass. For integer k check the gap between ranks k and k+1 with one endpoint tending to infinity. Do not infer propriety from a finite mode.
+• Proper fixed plateau. A uniform prior on a prespecified bounded support contains every tight hull on that support. Alternatively use a constant plateau over a fixed box with Gaussian decay outside. Prove preservation when the selected minimizer lies on the plateau. Report failures outside it. A box based on observed extremes uses the data.
+• Diffuse proper normals. For fixed n characterize the penalty-minimizing member of a tied solution set as t↓0. Compare it with the narrowest member. Separate changing λ, changing ω and increasing n. They can produce similar modes and very different distributions.
+
+Check the scope of the Godambe prior in Giummolè et al. against this problem. Derive H, the expected loss Hessian, and J, the score variance, for fixed inputs, using the observation-level tilt term. Test whether G=HᵀJ⁻¹H is determined by the endpoints. Perturb a smooth density inside the interval while holding mass and first moment fixed and changing its second moment. Check the determinant as well as the matrix. A working family or nuisance estimate needs disclosure. A raw-root flat prior is a computational baseline. Reserve “reference prior” for a specified optimality criterion and proof. Check the affine group measure separately if relevant. Do not fit a new generative model to force a label.
+
+4   Where genuine differences can enter
+
+Hold the nominal tilt fixed. With l=k the iid prior has effective mass k−t. For distinct roots the closed count lies between ceil(l−t) and floor(l−t+2), clipped at n. Thus 0<t<1 can preserve the k floor without mass compensation. Verify the .25 case and all fallbacks. With l=k+t allow up to k+2. Assess the precise count assumption of each Stage 7 result separately. Never import a finite k+1 bound for a k+2 procedure.
+
+Use x=(10,11,12,13), k=2, δ=0, a=0, t=.25 as a hand check. The empirical minimum [11,12] is feasible. At s=23 and l=2 the required weighted sum is 17.25, below 11×1.75. At l=2.25 and d=0 the required sum is 20.125, below 23 for the two unit endpoint weights. Both fail. The corrected d is 11.5/9. Check that shifting a with the data restores translation equivariance. A deliberately wrong prior center tests sensitivity.
+
+At compensated mass the nominal restriction |d|≤b corresponds to
+
+  |kδ_eff+h′(s)−t x̄| ≤ (k+t)b.
+
+This is a state-dependent change of the allowed displacement. For every nominal prior rule build the empirical comparator with precisely this restriction over all minimizers. A gain replicated by that comparator is a gain from changing the feasible choices. Evaluate against the original scientific e throughout. A prior informed by external data must be paired with a comparator given the same information. Width gains bought by lost reliability do not count.
+
+5   Asymptotics only for unchanged nominal inputs
+
+Start with compact interior targets, finite second moment, unique separated solutions, endpoints inside a positive smooth density region, widths bounded away from zero, and fixed location and scale. State localization requirements explicitly. Write T_n for a bound on |t| and |h′| on the localized region in fixed units. At matched nominal inputs the mass and moment equations perturb totals by O_p(T_n). Derive the rank shift using the derivative of the moving slice sum, equal between knots to its entering minus leaving observation. Bound displacement of both ranks by O_p(1+T_n) if this derivative stays positive. Include knot extensions. Prove localization before using that derivative.
+
+Target an endpoint discrepancy O_p((1+T_n+log n)/n) uniformly via maximal spacings of consecutive rank blocks. For T_n=o(√n) deduce first-order equivalence if justified. For T_n/√n→τ>0 derive the drift explicitly using the mass and moment Jacobian with rows (−f(L), f(U)) and (−Lf(L), Uf(U)). For l=k the right-hand perturbation is (−t,−h′), and for l=k+t it is (0,t(x̄+d)−h′). Scale by 1/√n. Check count validity before any comparison. At a fixed regular target compare the Gibbs covariance H⁻¹/ω with the sampling sandwich H⁻¹JH⁻¹ on the √n scale. Equal modes do not imply equality of these matrices.
+
+For profiled width, uniform error controls the difference of minima over the same nominal domain. For selected endpoints require an argmin argument. Prioritize strict activity, then local MPI and zero width slope only if needed. Check competing minima, unbounded knot extensions, estimated b, fallbacks and boundary entrants. At an n^(−3/4) objective scale require a smaller perturbation than for root-n inference. Prove uniform integrability separately for expected cost. If any step fails, give the narrowest valid claim and a counterexample or open condition. Exact reindexing does not need asymptotic rescue.
+
+6   Validation protocol for the implementation stage
+
+A. Before random sampling, verify symbolic signs and all inequalities independently. Enumerate distinct subsets of {−4,…,4} of sizes 4 through 8, all admissible k, every knot, and 1/4, 1/2 and 3/4 points of each intervening segment. Include b=0, exact boundaries and simultaneous records. Use rational arithmetic for small certificates. Independently solve the convex chart problem by active faces or a verified convex solver with domain checks. Test t=.25, t close to 1 on either side when admissible, unequal midpoint and width penalties, translations, reflections and scaling with transformed precision and ω. Include duplicates, nearly coincident values and extreme roots as separate scope tests. Check objective gaps, KKT residuals, counts and selected hulls. Any unexplained exact mismatch blocks the theorem claim. Archive minimal failures.
+
+B. Freeze the following paired comparisons after a timing pilot. Reuse Stage 7 evaluation definitions on fresh streams. No within-fit holdout. Share data and b, first zero and then the frozen Stage 6 fitted-correlation rule with identical pilot and fallback. Compare
+
+  E    exact empirical profile
+  R    fully reindexed Gaussian mode, a parity check
+  G    original Gaussian at l=k, same nominal band
+  M    same Gaussian at l=k+t, same nominal band
+  C    midpoint precision four times M, width precision unchanged
+  W    empirical restriction induced by C, a second parity check.
+
+Use G with the archived ratio in original units as a mathematical comparator. Report actual historical ECM, grid and screen effects separately on a small replay. For M and C use the same declared location and scale as G. Add predeclared prior shifts of ±1 external scale and a weak prior on a diagnostic subset. Specify how external values are obtained before simulation. No law-specific oracle input in the primary fits. If E=R and C=W are proved, verify on a subset and avoid redundant simulation.
+
+C. Primary designs are Stage 7 Matched and LN with n=500, k=467, e=.05 and .10 generating SD. Add n=5000, k=4555 for convergence. Use EXP and Normal as secondary slope controls. Include local e=2.00106 v/√n as a diagnostic with population v used only to define e. Add a fixed-input rate check at increasing n for t constant, decreasing and proportional to √n. Use the compensated arm for growing precision. Distinguish a certificate from an observed count. Label off-profile outputs when comparing with Stage 7 capacity.
+
+Use independent pilot stream 801 and locked evaluation 802 after checking collisions. Freeze methods, operation limits, seeds, software, tolerances, error budget, estimands and sample sizes in a commit before opening 802. Target simultaneous half-width .003 for primary joint rates. For J rates a conservative fixed size per cell is ceil(log(2J/.025)/(2×.003²)) by Hoeffding. If expensive, narrow secondary claims before locking. Allocate .025 to simultaneous exact binomial intervals for rates and .025 to paired success contrasts using separate exact bounds for the two discordant cells with Bonferroni across both cells and contrasts. For matched reliability use independent pilot tuning and locked validation, or report the frontier without declaring a winner.
+
+Report joint success, both marginal failures and their overlap, true displacement, actual count, fraction outside the original band, mean and upper width quantiles, paired endpoint changes, exact match rates, fallback frequency and runtime. Report Monte Carlo errors for paired widths and tail diagnostics. Avoid finite-sample confidence claims for unbounded means without justification. If a confirmatory width comparison is warranted, reserve an independent stream and preregister it. For convergence plot scaled endpoint differences, not just coverage. Compute population integrals analytically and cross-check by quadrature. No silent deletion of failures.
+
+7   Decision and deliverables
+
+If the exact identity survives, lead with the empirical decision and give the generalized Bayesian representation as a theorem. Explain which priors preserve the answer, what the inputs mean and where the old algorithm differs. If only a first-order nominal result survives, state the regime and give the finite counterexample. Include a changed prior rule in the main paper only with a defensible source of prior information and replicated width improvement at matched joint reliability against an equally informed comparator. When results are inconclusive retain E. If Stage 7 failure persists, state the limitation. Additional information, relaxed count caps and changed estimands are separate projects.
+
+Return a compact reader report, proof appendix, table mapping each prior and algorithm to its exact and asymptotic claims, independent tests, locked protocol, paired summaries, source links with proposition-level attribution and a clean-checkout reproduction log. A short proof plus parity evidence can be sufficient if no decision differs. Defer posterior inference after selection, another application, a new prior on tilt and wholesale reruns.
+
+Literature checks to anchor the audit
+
+Bissiri, Holmes and Walker (2016), https://arxiv.org/abs/1306.6430 — loss-based updating at a specified target.
+Giummolè, Mameli, Ruli and Ventura (2019), https://arxiv.org/abs/1711.10819 — objective priors for scoring-rule inference under their model and calibration assumptions.
+Pouplin et al., https://arxiv.org/abs/2406.03258 — residual-product formulation. Compare the exact finite-sample assumptions with Stage 1.
+Takeuchi et al. (2006), https://jmlr.org/papers/v7/takeuchi06a.html — penalized quantile duality.
+
+Search also for inverse penalized quantile regression, regularization paths, Bregman remainders, reference measures for MAP and sandwich calibration. Record negative searches cautiously. The likely contribution to examine is the MTI decision-set correspondence including knot choices and its implications for the earlier guarantees. Attribute the Gaussian equations to the supplement and the solver to Stage 1. The convex remainder identity alone is standard.
