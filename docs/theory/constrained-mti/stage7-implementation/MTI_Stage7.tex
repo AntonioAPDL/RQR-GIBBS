@@ -1,0 +1,256 @@
+\documentclass[11pt]{article}
+\usepackage[paperwidth=7.55in,paperheight=10.2in,left=.69in,right=.69in,top=.79in,bottom=.75in,headheight=15pt,headsep=16pt,footskip=26pt]{geometry}
+\usepackage{lmodern,amsmath,amssymb,microtype,booktabs,fancyhdr,tikz}
+\definecolor{ink}{HTML}{182E42}\definecolor{sea}{HTML}{006E69}\definecolor{copper}{HTML}{AE4A22}\definecolor{slate}{HTML}{496174}
+\usepackage[colorlinks=true,urlcolor=sea,linkcolor=sea,pdftitle={Constrained MTI: feasibility near the MPI}]{hyperref}
+\pagestyle{fancy}\fancyhf{}\fancyhead[L]{\sffamily\small\bfseries\color{sea}RESEARCH REPORT}\fancyhead[R]{\sffamily\small\color{slate}Feasibility near the MPI \quad / \quad MTI}
+\fancyfoot[L]{\color{slate}\sffamily\footnotesize Stage 7 \quad \textbullet\quad December 2026}
+\fancyfoot[R]{\color{sea}\sffamily\small\bfseries\thepage\enspace / \enspace 8}
+\renewcommand{\headrulewidth}{.35pt}
+\setlength{\parindent}{0pt}\setlength{\parskip}{4.1pt}
+\newcommand{\E}{\mathbb E}\newcommand{\R}{\mathbb R}\newcommand{\I}{\mathbf1}
+\newcommand{\hd}[2]{{\sffamily\bfseries\small\color{copper}#1\par}\vspace{1pt}{\sffamily\bfseries\fontsize{22}{24}\selectfont #2\par}\vspace{3pt}}
+\newcommand{\sub}[1]{\par\vspace{4pt}{\sffamily\bfseries\color{sea}\large #1\par}\nopagebreak}
+\newcommand{\boxx}[1]{\par\begingroup\setlength{\fboxsep}{9pt}\colorbox{sea!7}{\parbox{\dimexpr\linewidth-18pt}{#1}}\par\endgroup}
+\newcommand{\refn}[1]{{\color{slate}\sffamily\footnotesize[#1]}}
+\newcommand{\src}[3]{\par\noindent\hangindent=19pt\makebox[19pt][l]{\color{sea}\bfseries #1}#2 \href{#3}{\textsf{Source}}}
+\usepackage{amsthm}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\Gn}{\mathbb G_n}
+\newcommand{\sd}{\sigma_D}
+\newcommand{\spm}{\sigma_p}
+\newcommand{\op}{o_{\mathsf P}}
+\newcommand{\Op}{O_{\mathsf P}}
+\newcommand{\proofs}{\textit{Proof.}\ }
+\linespread{1.065}\begin{document}\color{ink}\raggedbottom
+\setlength{\abovedisplayskip}{6pt}\setlength{\belowdisplayskip}{6pt}
+\newcommand{\record}[2]{\href{https://github.com/AntonioAPDL/RQR-GIBBS/blob/research/mti-stage7-feasibility/docs/theory/constrained-mti/stage7-implementation/#1}{\textsf{#2}}}
+\newcommand{\footnoteinfo}[1]{\vfill{\footnotesize\color{slate}#1\par}}
+\hd{01 \quad CONSTRAINED MEAN-TILTED INTERVALS}{When is mean protection attainable?}
+
+A mean-tilted interval (MTI) may cover 90\% of a population and still exclude enough of one tail to shift the retained mean substantially. How close can we require the two means to be while keeping a 95\% chance of meeting both requirements?
+
+\boxx{\textbf{At a tolerance of 0.05 population standard deviations, even a selector that knows the population fell short of 95\% on the fitted path.} This conclusion applies to both skewed populations below, with 500 observations and the count held at 467. The upper confidence limits were 92.22\% for the bounded match and 94.45\% for the lognormal.}
+
+\sub{Three comparisons on the same samples}
+A selector with knowledge of the law can pick any successful fitted interval whenever one exists. We call this probability the \emph{capacity} of the path. The zero fit matches the full sample mean exactly using fractional weights. The two-sided rule uses an estimated allowance to seek a shorter interval.
+
+\begin{center}\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+Population & Tolerance & Capacity & Zero fit & Two-sided\\\midrule
+Bounded match&$0.05\sigma$&91.74\%&91.45\%&85.61\%\\
+Lognormal&$0.05\sigma$&94.03\%&93.69\%&89.62\%\\
+Stretched tail&0.50 units&98.18\%&97.93\%&80.83\%\\\bottomrule
+\end{tabular*}
+\end{center}
+
+With $Z$ standard normal, the lognormal is $\exp(1.25Z)$. The bounded match is $\exp(hZ)$ given $Z<3.5$, with $h$ chosen to match lognormal skewness. The stretched law triples the lognormal excess above its 99th percentile. Each row uses 50,000 fresh datasets. Here $\sigma$ is the population SD. The procedure receives the tolerance in response units. The two upper limits above account for simultaneous Monte Carlo uncertainty.
+
+\sub{What a failure tells us}
+For the stretched tail the zero fit alone exceeded 95\%. The two-sided adjustment spent too much of the allowance on some samples. For the bounded match at the smaller tolerance, replacing the zero fit by the ideal selector could gain only 0.29 percentage points.
+
+A third possibility arises when several populations are plausible. Each can offer successful intervals, yet the observations may leave too much uncertainty about which one to choose. We prove a sharp local bound for this case and give a finite example.
+
+\footnoteinfo{\record{study/protocol.md}{Design} \quad \record{study/capacity.csv}{Capacity estimates} \quad \record{study/rules.csv}{Rule comparisons} \quad \record{README.md}{Research record}}
+\newpage
+
+\hd{02 \quad THE FITTED PATH}{One threshold per sample}
+
+For an interval $I$ let $p_F(I)=P_F(Y\in I)$ and
+$D_F(I)=E_F(Y\mid Y\in I)-E_FY$. Fix a content $c$, tolerance $e$ and required confidence $\gamma$ before observing the sample. Success means
+\[
+ J_F(I;e)=\I\{p_F(I)\ge c,\ |D_F(I)|\le e\}=1.
+\]
+Reliability averages this indicator over fresh samples and any randomization in the rule. We use iid continuous responses, $c=.90$ and $\gamma=.95$.
+
+\sub{How the interval is fitted}
+The simultaneous scan selects a count $k$ so that, with probability at least $\gamma$, every interval containing at least $k$ observations has content at least $c$. Slide a window of weight $k$ over the ordered sample. Partial weights at the two ends allow its mean to vary continuously.
+
+At internal allowance $b$, keep windows whose weighted mean lies within $b$ of the sample mean. Return the shortest closed hull $H_x(b)$, breaking ties to the left. It contains $k$ or $k+1$ observations. The scan protects content for every choice of $b$ simultaneously. The retained population mean uses the full closed hull.
+
+\sub{How to decide whether success is possible}
+Raise $b$ from zero. Record each new winner $I_j$ and the first allowance $a_j$ at which it wins. For a known law, define
+\[
+ \boxed{B_F(x)=\min_{j:\,p_F(I_j)\ge c}\max\{a_j,|D_F(I_j)|\}.}
+\]
+Use infinity if no winner has enough content. The scientific tolerance must be large enough both to make the winner available and to accept its population displacement. Whenever $e\ge B_F(x)$ one can request the corresponding winner at $b=a_j$.
+
+It follows that the entire capacity curve is $C_n(F,e)=P_F\{B_F\le e\}$. This identity allows one reconstruction per sample. It remains valid when individual winners alternate between success and failure. Inverting the curve measures feasibility under the specified law. It cannot establish a scientific tolerance from the observed data alone.
+
+\sub{The two-sided adjustment}
+In the score on page 3 replace the population mean, the MPI and its content by their sample counterparts from $H_x(e)$. Center the retained observations at the retained sample mean and the full sample at its own mean. Let $\widehat v$ be the resulting empirical score SD. Write $\widehat r=\sqrt n\,e/\widehat v$ and $p_0=\gamma/\Phi(z)$, where $\Phi$ denotes the standard normal CDF and $z$ is the scan limit. Fit $b=0$ when $2\Phi(\widehat r)-1\le p_0$. Otherwise set $b=\widehat v h/\sqrt n$, solving
+\[
+ \Phi(\widehat r+h)+\Phi(\widehat r-h)-1=p_0,\qquad 0<h<\widehat r.
+\]
+The two terms account for errors in opposite directions.
+
+\footnoteinfo{\record{theory/oracle.md}{Appendix B, proposition O1} \quad \record{study/core.py}{Path algorithm} \quad \record{parity/README.md}{Exact checks}}
+\newpage
+
+\hd{03 \quad THE INFORMATION IN ONE SAMPLE}{The sharp limit near mean balance}
+
+Let $I_0$ be the mean-preserving population interval (MPI) with mass $c$ and conditional mean $\mu=E_PY$. At this interval define
+\[
+ \psi=(Y-\mu)(\I_{I_0}/c-1),\quad v^2=E_P\psi^2,\qquad
+ r_n=\frac{\sqrt n\,e_n}{v}\longrightarrow r .
+\]
+Thus $r$ measures tolerance in standard errors of estimated displacement. The population scale $v$ is used for analysis. The fitted rule receives the same absolute $e_n$ under all competing populations.
+
+\sub{What is optimized}
+Take an atomless base law $P$ with finite variance. Suppose
+$\sqrt n(k/n-c)/\sqrt{c(1-c)}\to z$. Perturb $P$ by densities proportional to $\exp(h/\sqrt n)$ relative to $P$, with bounded smooth centered $h$. For each finite list of perturbations let $V_{n,m}$ be the best worst-case joint reliability of any shared randomized selector on the path. Enlarge the lists to exhaust a countable dense set of directions in $L^2_0(P)$.
+
+\boxx{\textbf{Theorem.} Taking sample size to infinity before enlarging the lists,
+\[
+ \lim_m\limsup_n V_{n,m}=\lim_m\liminf_n V_{n,m}
+ =\Phi(z)\{2\Phi(r)-1\}=:M(r).
+\]
+The zero fit attains this limit. The upper bound extends to arbitrary intervals with empirical count capped at $k+o(\sqrt n)$.}
+
+\sub{Why a more elaborate selector cannot improve the limit}
+At the MPI the centered membership score and $\psi$ are uncorrelated. Their Gaussian limits are independent. The zero fit needs the membership error below $z$ and the standardized displacement error between $-r$ and $r$.
+
+For the converse choose nearby populations that shift displacement by just over $2r$ standard errors in succession. A successful interval must distinguish them. The best Gaussian classification probability on a long grid tends to $2\Phi(r)-1$ as the spacing decreases to $2r$. The count cap imposes the additional independent content condition. Appendix A justifies this argument even when the choice responds to both errors.
+
+More precisely, for $K$ equally likely shifts along the standardized displacement score, spaced $d>2r$ apart, the limiting upper bound is
+\[
+ \Phi(z)\big\{1-2(1-1/K)\Phi(-d/2)\big\}.
+\]
+Only the two end points of the grid have a single neighbor. Sending $K$ to infinity and $d$ down to $2r$ gives the result.
+
+\footnoteinfo{\record{theory/minimax.md}{Appendix A, proof and order of limits} \quad \record{theory/scales.md}{Scale calculations}}
+\newpage
+
+\hd{04 \quad KNOWING THE LAW}{When success is possible but elusive}
+
+Let $Q$ denote the population quantile function. Write $W_c(u)=Q(u+c)-Q(u)$ for the width of a population quantile window. Suppose $Q$ is continuously differentiable with positive derivative near the MPI endpoints and $W'_c(u_0)\ne0$ at the starting rank of the MPI.
+
+Orient the displacement toward the side that shortens the window. The scaled displacements on the winning path approach the segment $[0,r]$. A selector knowing the population can choose after seeing the error. Taking the union of $[a-r,a+r]$ over $0\le a\le r$ covers $[-r,2r]$. Thus its limiting capacity is
+\[
+ O(r)=\Phi(z)\{\Phi(r)+\Phi(2r)-1\}.
+\]
+
+\begin{center}
+\input{study/limits.tex}
+\end{center}
+{\small\color{slate}The lines are limiting joint probabilities. Circles show the exponential experiment at $n=5{,}000$ with simultaneous pointwise Monte Carlo limits. Teal shows empirical capacity and navy the zero fit. The shaded band separates the two 95\% thresholds.\par}
+
+\sub{Two thresholds}
+The scan gives $z=2.58754$. The known-law curve reaches .95 at $r=1.69501$. The local minimax curve reaches it at $r=2.00106$. At $r=1.85$, the respective limits are 96.31\% and 93.12\%. In this gap one can construct a finite collection of close populations for which individual feasibility coexists with failure of every shared rule on at least one population, for sufficiently large $n$.
+
+\footnoteinfo{\record{theory/oracle.md}{Appendix B, theorem O2} \quad \record{study/figure.py}{Figure data and code} \quad \record{theory/scales.csv}{Thresholds}}
+\newpage
+
+\hd{05 \quad FINITE SAMPLES}{Where the missing probability goes}
+
+Does the sample even extend far enough into the tails? To isolate this question, give a second oracle freedom to place \emph{any} interval inside the sample range. Let $C_{\rm range}$ be its exact chance of success. This oracle knows the law and has no count constraint. Appendix E derives its probability from the uniform extremes.
+
+For any fitted rule with reliability $R$, its failure probability splits into
+\[
+ 1-R=\underbrace{1-C_{\rm range}}_{\text{outside the range}}
+    +\underbrace{C_{\rm range}-C_n}_{\text{outside the path}}
+    +\underbrace{C_n-R}_{\text{available but missed}} .
+\]
+
+\begin{center}\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+Two-sided adjustment & Range & Path & Missed & Total failure\\\midrule
+Bounded match, $.05\sigma$&1.38&6.88&6.13&14.39\\
+Lognormal, $.05\sigma$&0.04&5.93&4.41&10.38\\
+Stretch, $e=.50$&0.01&1.81&17.35&19.17\\\bottomrule
+\end{tabular*}
+\end{center}
+{\small\color{slate}Percentage points at $n=500$. The first column is calculated from the population. The other entries use the primary simulations. The path restriction includes both the fixed count and the requirement to win at some allowance.\par}
+
+\sub{What happened in the upper tail}
+The bounded match and the stretched law put very little probability above the upper endpoint of the MPI. On about 46\% of samples, no observation reached that far. In this group, at $.05\sigma$ under the bounded match, capacity fell to 82.47\%. With at least one observation beyond the endpoint it exceeded 99\% in both remaining groups.
+
+Under the stretched law at $e=.50$, even samples missing that endpoint had 96.32\% capacity. The two-sided adjustment succeeded on only 59.06\% of them. Its retained population mean fell below the permitted band on 40.55\%.
+
+These are descriptive groups defined using the true MPI. A practitioner cannot identify them directly. The last source of failure combines the cost of not knowing the law with any inefficiency of the selection rule.
+
+\sub{The critical tolerance}
+The estimated smallest tolerance giving 95\% capacity, in population SDs, was .0571 for the bounded match and .0525 for the lognormal. Simultaneous confidence intervals from inversion of the full capacity curves were $[.0549,.0593]$ and $[.0503,.0551]$ respectively, rounded outwards. These benchmarks assume knowledge of the law.
+
+\footnoteinfo{\record{theory/range.md}{Range calculation} \quad \record{study/range.csv}{Range probabilities} \quad \record{study/tails.csv}{Tail groups} \quad \record{study/rules.csv}{Failure accounting}}
+\newpage
+
+\hd{06 \quad A FINITE COUNTEREXAMPLE}{When the observations cannot decide}
+
+Could each population admit a reliable choice while no single procedure works for all of them? We constructed seven smooth distributions to check this at an explicit sample size.
+
+\sub{The experiment}
+Each distribution places most probability in two narrow groups around $-.073$ and $.073$. A total of 2.3\% lies near $-1$ and $1$. Moving a little probability between the two tails changes the overall mean. A very small continuous component keeps the density positive throughout $(-2,2)$.
+
+Use $n=200{,}000$, $k=180{,}347$, and the same absolute tolerance $e\simeq .000633737$ for every population. It corresponds to $r=1.85$ at the central law. Any shared rule can know all seven distributions and their constants. It receives no label identifying which generated the data.
+
+\boxx{\textbf{Law known.} The simultaneous Monte Carlo lower limits for profile capacity exceed 96.17\% under all seven laws.\\[4pt]
+\textbf{Law unknown.} The analytical upper bound on worst-case reliability is below 94.84\% for every interval rule retaining at most $k+1$ observations.}
+
+\sub{Why the upper bound holds}
+Except on a low-probability event, the count cap limits population mass to .91574. A successful interval must miss both tail components. Entering one of them while keeping this mass would shift the retained mean by too much. Its conditional mean is then the same under all seven laws. The seven overall means differ by more than twice the tolerance between neighbors. Thus a successful output identifies the law. Even a classifier told which of the four groups generated each observation has too much uncertainty about the relative frequencies of the two tails.
+
+\sub{How we checked individual feasibility}
+We generated 200,000 independent compressed samples per law using component counts and conditional order statistics. Two candidate blocks suffice for a lower bound. The proof checks that they win at their own allowances except on a bounded spacing event. The seven lower limits together use error probability .015.
+
+The example deliberately uses extreme component widths. It establishes the distinction at this design. Its numerical gap cannot be transferred to the lognormal experiment.
+
+\footnoteinfo{\record{family/README.md}{Appendix F, proof} \quad \record{family/protocol.md}{Frozen design} \quad \record{family/verification.csv}{Seven estimates} \quad \record{family/classification.py}{Analytical bound}}
+\newpage
+
+\hd{07 \quad SCOPE OF THE THEORY}{How quickly do the limits apply?}
+
+We held $r=1.85$ fixed as $n$ increased, so the absolute tolerance decreased. These are local experiments. The change in performance does not describe an experiment with a fixed scientific tolerance.
+
+\begin{center}\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+&\multicolumn{2}{c}{Zero fit (\%)}&\multicolumn{2}{c}{Capacity (\%)}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Population &$500$ &$5{,}000$ &$500$ &$5{,}000$\\\midrule
+Exponential&96.31&93.99&97.38&96.77\\
+Bounded match&95.78&95.03&95.98&96.01\\
+Normal&95.88&93.89&98.67&97.83\\\bottomrule
+\end{tabular*}
+\end{center}
+
+The zero fit has the same limit, 93.12\%, in all three cases. Its finite-sample reliability can exceed that value by several percentage points. A different error arises when estimating the score scale and using it to relax the fit. At $n=500$ on the bounded match, the two-sided rule chose positive allowances in 36.73\% of samples even though the population ratio was below the critical value of 2.001. Its success rate was 85.21\%.
+
+\sub{A different oracle for symmetric populations}
+For a normal population the width derivative at the MPI vanishes. Small changes in either direction can win at random points along the fitted path. The limiting path uses two independent Brownian motions, one per direction.
+
+Let $K$ be the last time on $[0,1]$ that the positive branch equals the running maximum of both branches. Under the smoothness conditions in Appendix C, the stationary oracle limit is
+\[
+ O_{\rm stat}(r)=\Phi(z)\,E[2\Phi\{r(1+K)\}-1].
+\]
+A separate numerical check using 32,000 pairs of paths and continuous bridge maxima places $O_{\rm stat}(1.85)$ between 96.59\% and 96.75\% with simultaneous 99\% numerical confidence. For the exponential and bounded match the corresponding limit is 96.31\%. Stationarity changes the oracle comparison while leaving the local minimax limit intact.
+
+\sub{At the original tolerance}
+At $n=500$ and $.10\sigma$, the standalone fitted-correlation correction from Stage 6 attained 88.98\% on the lognormal and 85.71\% on the bounded match. The two-sided rule reached 89.21\% and 85.92\%. The zero fit exceeded 99\% on both, at mean widths of 9.37 and 13.50 SD. This comparison is at different reliabilities.
+
+\footnoteinfo{\record{theory/stationary.md}{Appendix C, stationary limit} \quad \record{theory/brownian.md}{Appendix D, numerical check} \quad \record{study/critical.csv}{Critical tolerances}}
+\newpage
+
+\hd{08 \quad IMPLICATIONS FOR THE ARTICLE}{What the article can claim}
+
+\sub{Lead with the cost of protecting the mean}
+The MPI and tilted intervals describe population targets. The constrained fit asks for the shortest interval consistent with a specified tolerance. Its empirical version then raises two questions. Can the interval achieve the intended reliability? If so, how much extra width is needed?
+
+The present results address feasibility near mean preservation. Stage 6 prices the first-order width cost at a fixed positive tolerance with a strictly active constraint. The two regimes complement each other. Near zero, either side of the mean band can fail.
+
+\sub{Separate three forms of evidence}
+\textbf{Finite-sample theorem.} The simultaneous count protects population content after selection for continuous iid data when a qualifying count exists. It gives no corresponding finite-sample guarantee on displacement.
+
+\textbf{Local theorem.} For the stated shrinking tolerances and count restriction, the MPI fit attains a sharp reliability limit against rich local perturbations. The value 2.001 is a limiting boundary in units of $v/\sqrt n$. A sample estimate of this ratio cannot certify a new dataset.
+
+\textbf{Simulation evidence.} The primary design used 265,000 samples over eight population--size combinations. We reserved .020 error for the eight capacity curves, .015 for 180 pointwise probabilities and .015 for the seven-population study. These give simultaneous 95\% Monte Carlo protection for the designated statements. The separate Brownian experiment concerns only numerical evaluation of a limit.
+
+\sub{Where to draw the line}
+The manuscript in the repository uses ECM fits and posterior content screening. The results here concern an exact fractional fit and a fixed scan count. Carrying the new theory into that article requires an explicit change of estimator or an equivalence proof. The Stage 6 learned selectors remain illustrations of width savings in particular settings.
+
+\boxx{The strongest candidate contribution is the sharp local bound for arbitrary selection under a count cap and its comparison with the full path under known law. The two-sided normal threshold has earlier precedents. Priority of the combined result remains open.}
+
+\footnoteinfo{\record{prior/README.md}{Literature and manuscript audit} \quad \record{reproduce.sh}{Replication} \quad \record{evidence.sha256}{Evidence hashes} \quad \record{README.md}{Repository guide}}
+\end{document}
