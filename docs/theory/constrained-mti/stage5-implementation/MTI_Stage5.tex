@@ -1,0 +1,294 @@
+\documentclass[11pt]{article}
+\usepackage[paperwidth=7.55in,paperheight=10.2in,left=.69in,right=.69in,top=.79in,bottom=.75in,headheight=15pt,headsep=16pt,footskip=26pt]{geometry}
+\usepackage{lmodern,amsmath,amssymb,microtype,booktabs,fancyhdr,tikz}
+\definecolor{ink}{HTML}{182E42}\definecolor{sea}{HTML}{006E69}\definecolor{copper}{HTML}{AE4A22}\definecolor{slate}{HTML}{496174}
+\usepackage[colorlinks=true,urlcolor=sea,linkcolor=sea,pdftitle={Constrained MTI: selection along the fitted profile}]{hyperref}
+\pagestyle{fancy}\fancyhf{}\fancyhead[L]{\sffamily\small\bfseries\color{sea}RESEARCH REPORT}\fancyhead[R]{\sffamily\small\color{slate}Interval selection \quad / \quad MTI}
+\fancyfoot[L]{\color{slate}\sffamily\footnotesize Stage 5 \quad \textbullet\quad December 2026}
+\fancyfoot[R]{\color{sea}\sffamily\small\bfseries\thepage\enspace / \enspace 8}
+\renewcommand{\headrulewidth}{.35pt}
+\setlength{\parindent}{0pt}\setlength{\parskip}{4.1pt}
+\newcommand{\E}{\mathbb E}\newcommand{\R}{\mathbb R}\newcommand{\I}{\mathbf1}
+\newcommand{\hd}[2]{{\sffamily\bfseries\small\color{copper}#1\par}\vspace{1pt}{\sffamily\bfseries\fontsize{22}{24}\selectfont #2\par}\vspace{3pt}}
+\newcommand{\sub}[1]{\par\vspace{4pt}{\sffamily\bfseries\color{sea}\large #1\par}\nopagebreak}
+\newcommand{\boxx}[1]{\par\begingroup\setlength{\fboxsep}{9pt}\colorbox{sea!7}{\parbox{\dimexpr\linewidth-18pt}{#1}}\par\endgroup}
+\newcommand{\refn}[1]{{\color{slate}\sffamily\footnotesize[#1]}}
+\newcommand{\src}[3]{\par\noindent\hangindent=19pt\makebox[19pt][l]{\color{sea}\bfseries #1}#2 \href{#3}{\textsf{Source}}}
+\usepackage{amsthm}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\Gn}{\mathbb G_n}
+\newcommand{\sd}{\sigma_D}
+\newcommand{\spm}{\sigma_p}
+\newcommand{\op}{o_{\mathsf P}}
+\newcommand{\Op}{O_{\mathsf P}}
+\newcommand{\proofs}{\textit{Proof.}\ }
+\linespread{1.065}\begin{document}\color{ink}\raggedbottom
+\setlength{\abovedisplayskip}{6pt}\setlength{\belowdisplayskip}{6pt}
+\newcommand{\record}[2]{\href{https://github.com/AntonioAPDL/RQR-GIBBS/blob/research/mti-stage5-selection/docs/theory/constrained-mti/stage5-implementation/#1}{\textsf{#2}}}
+\newcommand{\footnoteinfo}[1]{\vfill{\footnotesize\color{slate}#1\par}}
+\newcommand{\prob}{\mathbb P}
+
+\newcommand{\lin}[1]{\tikz[baseline=-.5ex]\draw[#1,line width=1.1pt](0,0)--(.55,0);}
+\newcommand{\rate}{\mathcal R}
+\newcommand{\cost}{\mathcal C}
+\hd{01 \quad CONSTRAINED MEAN-TILTED INTERVALS}{When should the interval be wider?}
+
+A tighter constraint on the retained mean usually makes a fitted interval wider. For some samples the extra width prevents a large error in the population mean. For others it buys very little. Can we distinguish these samples well enough to reduce mean width at the same probability of success?
+
+\boxx{\textbf{Yes, in the two populations used for development.} A rule using three sample summaries reduced the larger of the two mean widths from 12.58 to 10.64 population standard deviations (SDs), an estimated saving of 15.4\% against the best fixed mixture of the same five actions. Allowing the fixed mixture twelve actions reduced the saving to 7.2\%.}
+
+\sub{What counted as success}
+Each interval had to contain at least 90\% of its population and retain a conditional mean within 0.10 population SD of the overall mean. We required both events on the same sample with probability at least 95\% under each law. The analyst received the tolerance in response units. Only the evaluator used the generating law.
+
+We drew 20,000 new samples of size 500 per law. With $Z$ standard normal, LN denotes $\exp(1.25Z)$. The bounded match uses $\exp(hZ)$ given $Z<3.5$, with $h$ chosen to reproduce the skewness of LN. The distributions differ in tail behavior.
+
+\begin{center}\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+&\multicolumn{2}{c}{LN}&\multicolumn{2}{c}{Bounded match}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Rule & Success (\%)& Width & Success (\%)& Width\\\midrule
+Common correction &89.39&6.60&86.15&9.54\\
+Bootstrap correction &94.24&8.45&92.54&12.21\\
+Zero fractional tilt &99.38&9.36&99.48&13.55\\
+Fixed mixture A &97.22&8.53&96.03&12.27\\
+\textbf{Adaptive C} &\textbf{96.81}&\textbf{7.51}&\textbf{97.16}&\textbf{10.64}\\
+Adaptive E, twelve actions &96.80&7.08&97.10&10.24\\
+\bottomrule
+\end{tabular*}
+\end{center}
+
+A and C were chosen before evaluation. Simultaneous 95\% lower limits for C were 96.32\% and 96.69\%. The fixed mixture A achieved lower reliability than C on the bounded match. The 12.58 comparison above therefore reoptimizes the fixed weights to reach C's reliability \emph{in each law}.
+
+\sub{Where the conclusion stops}
+At $n=5{,}000$ the same rule was much wider than A. Ten of 33 iid stress designs gave evidence that C missed the joint target. The result supports selection for a specified design. It gives no general prescription for a new population.
+
+\footnoteinfo{Stage 5 development study \quad / \quad \record{study/results.csv}{Estimates and uncertainty} \quad
+\record{study/envelope.csv}{Matched comparisons} \quad \record{stress/README.md}{Transfer tests}}
+\newpage
+\hd{02 \quad THE FITTED RULE}{How a sample determines the allowance}
+
+Let $I$ be a closed interval, $p_F(I)=P_F(X\in I)$ and $D_F(I)=\E_F(X\mid X\in I)-\E_F X$. The scientific allowance $e$ stays fixed. For a valid return define
+\[
+ J_F(I)=\I\{p_F(I)\ge c,\ |D_F(I)|\le e\},\quad
+ \rate_F=\E J_F(I),\quad \cost_F=\E |I|/\sigma_F .
+\]
+The outer averages include sampling and randomization. Invalid returns fail. All primary fits returned an interval.
+
+\sub{One sample, several possible intervals}
+Sort the observations. Slide a window of weight $k$ along the empirical quantile function, allowing fractions of the two outer observations. Here the simultaneous content calculation gives $k=467$. Among windows whose weighted mean differs from the sample mean by at most $b$, take the shortest closed hull $H(b)$, breaking equal widths to the left. Smaller $b$ can only increase the minimum width.
+
+Let $\hat v$ be the sample SD with divisor $n$ of the following scores, using the empirical mass $\hat p$ and mean $\hat m$ inside the pilot $I=H(e)$,
+\[
+ \hat\psi_i=\I\{X_i\in I\}(X_i-\hat m)/\hat p-(X_i-\bar X).
+\]
+With $t_0=1.69134$ (rounded), put $L=(e-t_0\hat v/n^{1/4})_+$ and $U=(e-t_0\hat v/\sqrt n)_+$. The common action uses $U$. The bootstrap replaces $t_0$ in $U$ by the larger of $t_0$ and the 382nd of 399 studentized bootstrap means of the centered scores (reverse signs if $\hat m>\bar X$). Call its allowance $B$. Set $P=\max(L,B)$ and $M_L=(L+P)/2$, $M_U=(P+U)/2$.
+
+\sub{The five-action policy C}
+Write $W_b=|H(b)|$. High price means $(W_L-W_U)/W_U>0.62283$. High leverage means $\max_i|a_i|/\|a\|_2>0.59939$ for $a_i=\hat\psi_i-\bar{\hat\psi}$. Cutoffs and probabilities below are rounded. Apply the first matching row.
+
+\begin{center}\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}ll@{}}
+\toprule
+Sample condition & Allowance to use\\ \midrule
+$B=0$ & $U$\\
+Low price & $U$ with probability .62159, else $M_L$\\
+High price, low leverage & $L$ with probability .89460, else $M_L$\\
+High price, high leverage & $M_U$\\
+\bottomrule
+\end{tabular*}
+\end{center}
+
+A chooses $U$ with probability .13581 and $M_L$ otherwise on every sample. E uses the same features as C with seven additional allowances $L+j(U-L)/8$, $1\le j\le7$. The learner observes neither population success nor the law label.
+
+\footnoteinfo{\record{study/locked.json}{Exact probabilities} \quad \record{study/menu.py}{Action definitions} \quad
+\record{parity/README.md}{R interface and numerical checks} \quad \record{theory/README.md}{Exact profile}}
+\newpage
+\hd{03 \quad THE VALUE OF SELECTION}{Which samples benefit from tightening?}
+
+A fixed mixture draws an action label independently of the sample. Each action still fits an interval to that sample. To isolate the value of choosing the label, we let fixed mixtures use the same fitting routines as the selector.
+
+\sub{A diagnostic that preserves the choice frequencies}
+Within each law, assign to sample $i$ the action probabilities learned for another sample $j$, keeping the fitted intervals of $i$. Average over all ordered pairs $i\ne j$. This preserves the marginal action frequencies and breaks the association between a sample and its assigned probabilities.
+
+\begin{center}\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+&\multicolumn{2}{c}{Joint success (\%)}&\multicolumn{2}{c}{Mean width (SD)}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Population & Reassigned & C & Reassigned & C\\\midrule
+LN &93.27&96.81&7.63&7.51\\
+Bounded match &90.46&97.16&10.84&10.64\\
+\bottomrule
+\end{tabular*}
+\end{center}
+On the bounded match the association added 6.69 percentage points of success and saved 0.20 SD in width. This retrospective calculation helps explain the gain. The comparison with all fixed mixtures requires the separate argument on page 6.
+
+\sub{When the extra width pays off}
+Among 5,227 matched samples with high price, positive $B$ and low leverage, the common action succeeded only 62.90\% of the time. C chose $L$ on nearly nine draws in ten. Its conditional success rose to 98.64\% at an extra 3.52 SD.
+
+In 3,270 high-price samples with $B=0$ and high leverage, the common action already succeeded 98.41\% of the time. Using $L$ throughout would have raised success to 99.57\% at an extra 9.01 SD. Here C kept the common action.
+
+\sub{What the fitted constraint means}
+A window with fractional endpoints can include $k+1$ observations in its closed hull. Counting both endpoints fully can shift the empirical displacement by up to the width divided by $k$. For C, the absolute closed empirical displacement exceeded the selected $b$ on 30.59\% of LN and 45.43\% of matched draws, averaging over randomization. It never exceeded the original $e$ in these draws. Population displacement still failed on some samples.
+
+\boxx{\textbf{Sensitivity to large widths.} C saved 1.02 and 1.63 SD over A at their achieved rates. Capping each width at 10 SD reduced the savings to 0.45 and 0.56. Deleting any one replication changed either original contrast by less than 0.001 SD.}
+
+\footnoteinfo{\record{study/mechanism.csv}{Reassignment estimates} \quad \record{study/diagnose.py}{Calculation} \quad
+\record{study/cells.csv}{Sample groups} \quad \record{study/sensitivity.csv}{Paired intervals}}
+
+\newpage
+\hd{04 \quad MEAN WIDTH AT A GIVEN RELIABILITY}{How much room remains?}
+Each panel gives the least mean width in population SDs for a required probability of joint success. The vertical line marks 95\%. Fixed mixtures may optimize their weights separately in each panel. The two oracles know which fitted intervals succeed for each sample.
+
+\begin{center}\small\sffamily
+\begin{tabular*}{.99\linewidth}{@{\extracolsep{\fill}}ll@{}}
+\lin{ink} Fixed mixture, five actions & \lin{sea} Oracle within $[L,U]$\\
+\lin{copper,dashed} Fixed mixture, twelve actions & \lin{sea,densely dotted} Oracle within $[0,e]$\\
+\end{tabular*}\\[3pt]
+{\color{ink}$\bullet$} Fixed A \quad {\color{sea}$\bullet$} Adaptive C \quad {\color{sea}$\square$} Adaptive E
+\quad {\color{slate}$\bullet$} Individual rules
+\end{center}
+\vspace{-5pt}
+{\sffamily\bfseries\color{sea}Lognormal \hfill \small Mean width (SD)\par}
+\centerline{\input{study/LN.tex}}
+\vspace{3pt}
+{\sffamily\bfseries\color{sea}Bounded skewness match \hfill \small Mean width (SD)\par}
+\centerline{\input{study/Matched.tex}}
+\centerline{\sffamily\small\color{slate}Required joint success}
+\vspace{4pt}
+
+At C's achieved reliability the best twelve-action fixed mixture for LN alone costs 7.42, slightly less than C's 7.51. For the bounded match it costs 11.47 against C's 10.64. The advantage concerns the larger of the two expected widths.
+
+At 95\% success, the bounded-match oracle costs 9.60 with five actions, 9.58 with every allowance in $[L,U]$ and 3.18 with the full profile. Almost all the gap comes from excluding outward moves beyond $U$. How much of it a data-only selector can recover remains open.
+
+\footnoteinfo{Empirical frontiers, 20,000 draws per law. Vertical scales differ. \quad
+\record{study/frontier.csv}{Curves} \quad \record{study/profile.csv}{Oracle uncertainty}}
+\newpage
+\hd{05 \quad WHAT SELECTION PRESERVES}{Two different probability statements}
+
+\sub{Finite-sample content}
+For iid observations from a continuous law, the scan count $k$ is chosen so that with probability at least $\gamma$ every closed interval containing at least $k$ observations has population mass at least $c$. Whenever $k$ exists, the fitted hull contains $k$ or $k+1$ observations almost surely. This protects content simultaneously along the profile, even after seeing the sample. The count alone cannot control $D_F$.
+
+\sub{Pointwise joint reliability}
+Fix a law with an interval support, continuous positive interior density, finite second moment and a unique finite shortest feasible population interval $I_*$. Take $1/2\le c<1$, $1/2<\gamma<1$ and fixed $e>0$. Put $d_*=D_F(I_*)$, $s_p=\sqrt{c(1-c)}$ and let $v$ be the population SD of the page 2 score at $I_*$. Write $z$ for the limit of $\sqrt n(k/n-c)/s_p$ and $t_0=\Phi^{-1}\{\gamma/\Phi(z)\}$. Here $z\simeq2.58754$.
+
+\boxx{If $|d_*|<e$, the probability that \emph{all} hulls with $L\le b\le U$ succeed tends to $\Phi(z)$. If $|d_*|=e$, its lower limit is at least
+\[
+ \Phi_2(z,t_0;\rho)>\gamma,\qquad \rho=ce/(s_p v).
+\]
+$\Phi_2$ denotes the bivariate standard normal CDF. Every measurable choice within the band inherits the lower bound.}
+
+Both ends of the band converge to $e$. Uniform localization and stochastic equicontinuity replace the moving endpoints by $I_*$ in the empirical process. For the binding side put $s=-\mathrm{sign}(d_*)$ and write $\delta_n(b)$ for the weighted displacement. The deterministic part of the scaled mean slack satisfies
+\[
+ \sqrt n(e+s\delta_n(b))\ge\sqrt n(e-b)\ge\min(e\sqrt n,t_0\hat v).
+\]
+The two oriented limiting score errors have correlation $\rho>0$. The opposite mean constraint is asymptotically slack. The bound requires no independence between selection and estimation.
+
+\sub{A limit on the value of selection}
+For each such law the common action eventually attains $\gamma$ and is shortest on every sample in the band. It therefore minimizes expected width there for all sufficiently large $n$. This result supplies no sample-size threshold. At a strictly active interior optimum, tightening by order $n^{-1/4}$ can cost width of that same order.
+
+\footnoteinfo{\record{theory/guard.md}{Proofs, strict-activity equality, local width law and moment conditions} \quad
+\record{theory/local.csv}{Numerical checks}}
+\newpage
+\hd{06 \quad COMPARING AT EQUAL RELIABILITY}{What can a fixed mixture achieve?}
+
+\sub{If the population were known}
+Let $W_0$ denote the shortest available width on a sample and $W_+$ the shortest successful width. Put $\Delta=W_+-W_0$, taking $\Delta=\infty$ if no action succeeds. With integrable widths and $r\le\prob(\Delta<\infty)$ the exact minimum expected width is
+\[
+ V_F(r)=\E W_0+\int_0^r Q_\Delta(u)\,du
+ =\E W_0+\sup_{\lambda\ge0}\{\lambda r-\E(\lambda-\Delta)_+\}.
+\]
+Every success costs at least $\Delta$ beyond the shortest fit. Buying the smallest increments first and randomizing at the cutoff attains the bound. Successes at zero cost can all be retained. Above the existence probability the target is infeasible.
+
+\sub{If a single set of weights must work for both laws}
+Let $V(r)$ be the least worst-law mean width of any fixed mixture meeting the two requirements $r_\ell$. Write $w$ for widths in the corresponding SD units and $P$ for a frozen adaptive policy. For nonnegative prices $\lambda_\ell$ and simplex weights $\alpha_\ell$, a lower bound on $V(r)-\max_j\E w_{jP}$ is
+\[
+ \min_{j,a}\E\left[\sum_{\ell}\{\alpha_\ell w_{\ell a}
+ +\lambda_\ell(T_\ell-J_{\ell a})\}-w_{jP}\right].
+\]
+Use $T_\ell=J_{\ell P}$ to match achieved reliability or $T_\ell=.95$ for the common target. Feasibility makes the expected penalty nonpositive. A mixture's average priced cost cannot beat the cheapest action. Validation fixed the prices before evaluation.
+
+\begin{center}\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+Fixed competitors against C & Matched estimate & Matched lower & .95 lower\\\midrule
+Five actions &1.940&1.773&1.130\\
+Twelve actions &0.830&0.584&0.046\\
+Continuous allowance and twelve actions & --- &0.638&0.086\\
+\bottomrule
+\end{tabular*}
+\end{center}
+
+The last row uses 40,000 further samples per law. A fixed distribution may choose any $t\in[0,1]$ for $b=L+t(U-L)$. In each of 256 closed bins we gave the comparator the best priced fit on \emph{each sample}, including exact knots. This can only lower its cost. The resulting positive lower limit survives even this advantage.
+
+\boxx{Entries are width savings in SDs. Lower limits round down. The first two rows share a 95\% simulation family. The last has its own 95\% family. These are bounds on population costs for the specified experiments.}
+
+\footnoteinfo{\record{dual/README.md}{Paired test and tail correction} \quad \record{continuum/README.md}{Continuous comparison} \quad
+\record{study/feasible.csv}{Feasible witnesses} \quad \record{theory/README.md}{Derivations}}
+
+\newpage
+\hd{07 \quad STRESS TESTS}{Four reasons a selector can fail}
+
+We kept the learned probabilities and cutoffs fixed. Each design used 2,000 independent samples. The table reports how often \emph{some} successful hull existed before comparing that frequency with the success of the actual choice. All three examples use $n=500$ and $c=.90$.
+
+\begin{center}\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+Population and allowance & Full & $[L,U]$ & Five & C\\\midrule
+Bounded match, .05 SD &92.60&92.60&92.55&86.32\\
+Rare shift, .05 SD &97.35&90.25&90.25&88.54\\
+Stretched upper tail, $e=.50$ &98.60&98.60&98.55&90.55\\
+\bottomrule
+\end{tabular*}
+\end{center}
+{\footnotesize\color{slate}Percentages. The rare shift adds 12 to a standard normal draw with probability .002. The stretch triples the excess above the LN 99th percentile. Its allowance is in response units.\par}
+
+\textbf{1. The profile.} For the bounded match at .05 SD, the simultaneous Monte Carlo upper limit on full-profile existence was .9489 rounded up. The evidence points to a shortfall even with perfect knowledge of the law.
+
+\textbf{2. The restriction.} With the rare shift the lower limit on full existence was .9547, whereas the upper limit inside the guard was .9289. Here the restriction itself appears to rule out .95.
+
+\textbf{3. The choice.} With the stretched tail the five-action lower limit was .9706. The selector's upper limit was .9314. A successful interval was frequently available, but the frozen rule chose poorly.
+
+\textbf{4. Missing information.} Even an ideal rule may be unable to tell which action will succeed. Consider the reflected mixture
+\[
+ F_{\pm}=.989\,N(0,1)+.011\,N(\pm29,1),
+ \qquad n=200,\quad e=.10\sigma .
+\]
+The full profile's estimated maximum reliability was .96695 with known sign. Without it the best worst-sign reliability fell to .94281. In 40,000 samples the respective simultaneous intervals were [.96352,.96888] and [.93864,.94557].
+
+Write $B_\pm(x)$ for the sets of successful choices. Under equal prior odds, if both sets are nonempty and disjoint, the best rule must lose the smaller posterior sign probability relative to knowing the sign. Else there is no additional loss. Reflection makes this average optimum minimax. A separate construction proves separation for a sequence of changing laws.
+
+\footnoteinfo{\record{stress/README.md}{Stress family and conditional results} \quad \record{overlap/README.md}{Sign experiment}
+\quad \record{overlap/separation.md}{Analytic separation}}
+\newpage
+\hd{08 \quad RESEARCH DECISION}{Keep the result specific to the design}
+
+At $n=5{,}000$, C used the most restrictive allowance far more often. On the bounded match, the high-price, positive-bootstrap, low-leverage group rose from 26.7\% of the stress samples at 500 to all 2,000 samples at 5,000. Inside this group C uses $L$ with probability .895. A never explicitly selects $L$.
+
+\begin{center}\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+At .10 SD & $n$ & A width & C width & C minus A (SE) & C success\\
+\midrule
+LN &500&8.55&7.57&$-0.98$ (.066)&96.75\%\\
+&5,000&3.94&5.90&$+1.96$ (.022)&99.26\%\\
+Bounded match &500&12.36&10.72&$-1.64$ (.078)&97.56\%\\
+&5,000&5.44&12.07&$+6.64$ (.050)&99.44\%\\
+\bottomrule
+\end{tabular*}
+\end{center}
+
+In the last row C gained about 1.1 percentage points over A, which already achieved 98.34\%. These are paired differences at achieved rates. They describe a transfer problem. The large-$n$ theorem predicts that the relative price eventually falls toward zero at a fixed regular law, without saying when.
+
+\sub{What belongs in the paper}
+Lead with the distinction between availability and identification, the simultaneous guarantee, and the cost of restricting the allowance. Present the fitted policy as a two-law example. Threshold allocation and constrained linear programs have close precedents, including \href{https://doi.org/10.1080/10618600.2024.2418820}{Sverdrup et al.\ (2025)}. Priority for the full MTI combination remains open.
+
+\sub{How the result was checked}
+A 1,000-sample screen per law preceded 10,000 training and 5,000 validation samples. Constrained linear programs fit one distribution over actions per feature group. Candidates had to clear simultaneous validation lower limits in both laws. Fresh evaluation used the frozen rules. Bounded-mean tests integrated out the action draw. R and Python agreed on the checked paths, using a shared C++ bootstrap. The full experiment reproduced from a clean checkout.
+
+\boxx{\textbf{Decision.} Retain the two-law efficiency finding. Before widening the scope, study the price of moving outside the guard and derive conditions that protect the joint event there. A finer grid inside the guard leaves most of the observed oracle gap untouched.}
+
+\footnoteinfo{\record{README.md}{Repository guide} \quad \record{study/protocol.md}{Design and error budgets}
+\quad \record{prior/README.md}{Related work} \quad \record{stress/branches.csv}{Branch analysis} \quad \record{reproduce.sh}{Replication}}
+\end{document}
