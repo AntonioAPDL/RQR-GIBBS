@@ -1,0 +1,179 @@
+\documentclass[11pt]{article}
+\usepackage[paperwidth=7.55in,paperheight=10.2in,left=.69in,right=.69in,top=.79in,bottom=.75in,headheight=15pt,headsep=16pt,footskip=26pt]{geometry}
+\usepackage{lmodern,amsmath,amssymb,microtype,booktabs,fancyhdr,tikz}
+\definecolor{ink}{HTML}{182E42}\definecolor{sea}{HTML}{006E69}\definecolor{copper}{HTML}{AE4A22}\definecolor{slate}{HTML}{496174}
+\usepackage[colorlinks=true,urlcolor=sea,linkcolor=sea,pdftitle={Constrained mean-tilted intervals}]{hyperref}
+\pagestyle{fancy}\fancyhf{}\fancyhead[L]{\sffamily\small\bfseries\color{sea}STATISTICAL INFERENCE}\fancyhead[R]{\sffamily\small\color{slate}Selection and calibration \quad / \quad MTI}
+\fancyfoot[L]{\color{slate}\sffamily\footnotesize Stage 2 \quad \textbullet\quad December 2026}
+\fancyfoot[R]{\color{sea}\sffamily\small\bfseries\thepage\enspace / \enspace 6}
+\renewcommand{\headrulewidth}{.35pt}
+\setlength{\parindent}{0pt}\setlength{\parskip}{4.1pt}
+\newcommand{\E}{\mathbb E}\newcommand{\R}{\mathbb R}\newcommand{\I}{\mathbf1}
+\newcommand{\hd}[2]{{\sffamily\bfseries\small\color{copper}#1\par}\vspace{1pt}{\sffamily\bfseries\fontsize{22}{24}\selectfont #2\par}\vspace{3pt}}
+\newcommand{\sub}[1]{\par\vspace{4pt}{\sffamily\bfseries\color{sea}\large #1\par}\nopagebreak}
+\newcommand{\boxx}[1]{\par\begingroup\setlength{\fboxsep}{9pt}\colorbox{sea!7}{\parbox{\dimexpr\linewidth-18pt}{#1}}\par\endgroup}
+\newcommand{\refn}[1]{{\color{slate}\sffamily\footnotesize[#1]}}
+\newcommand{\src}[3]{\par\noindent\hangindent=19pt\makebox[19pt][l]{\color{sea}\bfseries #1}#2 \href{#3}{\textsf{Source}}}
+\usepackage{amsthm}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\Gn}{\mathbb G_n}
+\newcommand{\sd}{\sigma_D}
+\newcommand{\spm}{\sigma_p}
+\newcommand{\op}{o_{\mathsf P}}
+\newcommand{\Op}{O_{\mathsf P}}
+\newcommand{\proofs}{\textit{Proof.}\ }
+\linespread{1.065}\begin{document}\color{ink}\raggedbottom
+\setlength{\abovedisplayskip}{6pt}\setlength{\belowdisplayskip}{6pt}
+\newcommand{\D}{D_F}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\note}[2]{\href{https://github.com/AntonioAPDL/RQR-GIBBS/blob/research/mti-revision-design/docs/theory/constrained-mti/stage2/#1}{\textsf{#2}}}
+\newcommand{\recordlinks}[1]{\par\vfill{\small\color{slate}#1}}
+\hd{01\quad FINDINGS \quad / \quad 15 DECEMBER 2026}{Constrained mean-tilted intervals}
+How narrow can a mean-tilted interval (MTI) be if it must retain a prescribed fraction of a population and leave its mean approximately unchanged? Write $\mu=\E Y$, $p(I)=P(Y\in I)$ and $D(I)=\E[Y\mid Y\in I]-\mu$. Zero displacement gives a mean-preserving interval (MPI). The population frontier is
+\[
+ V_c(e)=\min_I\big\{|I|:p(I)\ge c,\ |D(I)|\le e\big\}.
+\]
+For an atomless distribution with positive density on an interval, sliding a mass-$c$ window inside a larger interval preserves its mean at some position. Thus the optimum can be sought at exactly $c$. Estimating it raises two separate questions.
+
+\sub{When does fractional fitting change the answer?}
+For distinct observations at integer mass $k$, the fractional MTI and the shortest ordinary interval with at least $k$ observations have equal optimal width precisely when a feasible whole block of size $k$ or $k+1$ exists. For fixed positive allowances they eventually agree under mild conditions. Near exact balance the distinction becomes consequential.
+
+\sub{How often does the selected interval meet both requirements?}
+At $90\%$ content and $95\%$ confidence the exact count controls content in finite samples. The joint correction is valid pointwise in the limit under the assumptions on page 3. A difficult lognormal example shows how far the two assurances can differ.
+\begin{center}
+\begin{tikzpicture}[x=.28cm,y=.72cm,font=\sffamily\small]
+\foreach \x in {85,90,95,100}{
+\draw[slate!20] (\x-85,.6)--(\x-85,3.45);
+\node[below,slate] at (\x-85,.5){\x\%};}
+\draw[slate,dashed] (10,.55)--(10,3.5);
+\foreach \y/\lab/\v/\col in {3/Content/99.16/sea,2/Mean/89.94/copper,1/Both/89.45/ink}{
+\node[anchor=east] at (-.6,\y){\lab};
+\draw[line width=2pt,\col!60] (0,\y)--(\v-85,\y);
+\fill[\col] (\v-85,\y) circle (2.3pt);
+\node[anchor=west,\col] at (16,\y){\bfseries\v\%};}
+\end{tikzpicture}
+
+{\footnotesize $n=500$, 10,000 fits, log SD 1.25, fixed $e=0.1\sigma_Y$. Dashed line at 95\%.}
+\end{center}
+\boxx{\textbf{Recommendation.} Retain the constrained frontier, exact empirical fit and finite content guarantee. Explain the joint law and its limits. A nominal 95\% joint procedure for highly skewed small samples still requires stronger evidence or additional assumptions.}
+\recordlinks{The linked research record contains derivations, reproducible diagnostics and an R reference. These are development results awaiting review. \note{README.md}{Open the research record.}}
+\newpage
+\hd{02\quad EMPIRICAL OPTIMIZATION}{When whole observations suffice}
+Let $x_1<\cdots<x_n$. A slice $[t,t+k]$ assigns row $i$ weight $|[t,t+k]\cap[i-1,i]|$. Its fitted tilt is the weighted mean minus $\bar x$. The reported interval is the closed hull of the positive weights. At fixed attainable tilt this is the narrowest solution of the unpenalized residual-product loss. The criterion across tilts is width.
+
+\sub{An exact equivalence}
+Write $A$ for the optimal fractional hull and $B$ for the shortest interval with at least $k$ rows whose ordinary mean lies within $e$ of $\bar x$. Any $B$ contains an admissible fractional slice by sliding a length-$k$ window. Hence $W_A\le W_B$.
+
+The successive displacements of whole blocks obey
+\[
+ d_j=k^{-1}\sum_{i=j}^{j+k-1}x_i-\bar x,\qquad
+ d_{j+1}-d_j=(x_{j+k}-x_j)/k>0 .
+\]
+If any whole $k$-block qualifies, every admissible fractional hull contains one. Otherwise its adjacent block means would straddle the entire band, ruling out every qualifying block. Thus the same shortest $k$-blocks solve both problems.
+
+If none qualifies, a unique pair of neighbors straddles the band. Every feasible fractional slice has their common $(k+1)$-point union as its hull. Every $B$ must contain that hull. Equality now requires a feasible $(k+1)$-block.
+
+\sub{A case where the distinction is visible}
+For $(0,1,2,10)$, $k=2$ and $e=.1$, the full mean is $3.25$. Weights $(0,11/18,1,7/18)$ preserve it exactly. Their hull $[1,10]$ has ordinary mean $13/3$. Only $[0,10]$ satisfies the ordinary rule. With ties or noninteger mass the equivalence needs separate treatment.
+
+\sub{Two different scales}
+If $2ke\ge x_n-x_1$, a whole block qualifies by the gap formula. With a finite first moment and $k/n\to c>0$, this holds eventually almost surely for fixed $e>0$. Under a positive continuous interior density and deterministic $k/n\to c\in(0,1)$, let $w$ denote the population MPI width. For $ne_n\to h\ge0$ the probability of a feasible whole $k$-block tends to $\min(1,2ch/w)$. The proof conditions on an upper-tail component to recover a uniform interpolation fraction.
+\boxx{Discreteness affects observed balance at order $1/n$. Under finite variance, population displacement typically fluctuates at the larger order $1/\sqrt n$.}
+\recordlinks{\note{empirical.md}{Proofs, atoms and phase limits}\quad $\bullet$\quad \note{comparisons.md}{Ordinary mean refit}\quad $\bullet$\quad \note{mti.R}{R reference}}
+\newpage
+\hd{03\quad CONFIDENCE AFTER SELECTION}{The role of the inward adjustment}
+Assume iid observations with finite variance, a continuous law with positive continuous density inside an interval support, and a unique finite optimal window $I_*$. Fix an absolute $e>0$, $1/2\le c<1$ and $\gamma=1-\alpha>1/2$ before sampling.
+
+\sub{1\quad Choose the count}
+Take the smallest $k$ such that all $k$-point spans of $n$ iid uniforms have length at least $c$ with probability $\ge\gamma$. Every closed interval retaining $k$ or more observations then enjoys simultaneous content protection. If infeasible, return the full line explicitly. For $c=.90$, $\gamma=.95$, $n=500$, the count is 467 and the simultaneous probability is .95525. Under localization the selected interval's content success tends to $\Phi(z)=.99517$, with $z=\lim (k-nc)/\sqrt{nc(1-c)}$.
+
+\sub{2\quad Estimate the cost of learning the mean}
+Let $J=1_{\{Y\in I_*\}}$, $m=\E[Y\mid Y\in I_*]$, $s_D^2=\E\psi_D^2$ and
+\[
+ \psi_p=J-c,\qquad \psi_D=J(Y-m)/c-(Y-\mu).
+\]
+Fit the pilot at count $k$ and allowance $e$. Use its membership, retained mean, observed fraction and sample mean to estimate the SD of $\psi_D$. Refit at the same count with
+\[
+ b_n=\max\{0,e-t_0\widehat s_D/\sqrt n\},\qquad
+ t_0=\Phi^{-1}\{\gamma/\Phi(z)\}=1.69134
+\]
+for the stated design. All observations are reused.
+
+\sub{3\quad Interpret the confidence statement}
+At an interior binding optimum with nonzero width slope in starting rank, the fitted tilt reaches the active boundary to first order. The oriented displacement and content errors have correlation $\rho=ce/(\sqrt{c(1-c)}s_D)>0$. Consequently
+\[
+ P\{p(\widehat I)\ge c,\ |D(\widehat I)|\le e\}\longrightarrow
+ \Phi_2(z,t_0;\rho)\ge\gamma .
+\]
+The lower bound on the limit inferior survives contact or a support edge under the stated assumptions. A slack optimum has limit $\Phi(z)$. The common multiplier is sharp among constants with this count and consistent scale. Rescaling exponential laws drives $\rho$ arbitrarily close to zero. This establishes no universal width optimality.
+\sub{What the limit measures}
+The joint probability refers to repeated samples from a fixed law. At strict activity without adjustment, the displacement passes only half the time in the limit. The marginal content probability can still be close to one. A correction aimed solely at content cannot remove that failure.
+\recordlinks{\note{joint.md}{Proof of selection and calibration}\quad $\bullet$\quad \note{scan.md}{Exact count and posterior threshold}}
+\newpage
+\hd{04\quad PAIRED DIAGNOSTICS}{Why the lognormal example fails}
+For $Y=\exp(1.25Z)$, $Z\sim N(0,1)$, set $e=.1\sigma_Y$ once using the population SD. Fit each method on the same draws. Evaluate the actual interval with the population CDF and partial first moment. The table gives joint success in percent, with 10,000 draws per size. The intervals quantify Monte Carlo uncertainty only.
+
+\begin{center}\small
+\begin{tabular}{@{}rrrrr@{}}
+\toprule
+$n$ & Common & 95\% interval & Independent scale & True scale\\\midrule
+500 & 89.45 & 88.83--90.05 & 94.17 & 97.76\\
+2,000 & 92.15 & 91.61--92.67 & 95.17 & 96.49\\
+5,000 & 93.13 & 92.62--93.62 & 95.35 & 96.06\\\bottomrule
+\end{tabular}
+\end{center}
+The independent scale uses an extra sample of size $n$ solely to break dependence between the estimated scale and the displacement error. The oracle uses the unknown population influence SD. Neither is a proposed equally resourced competitor.
+
+\sub{A missing upper tail causes two errors at once}
+If a sample misses the upper tail, its reference mean can be too low. Its estimate of the uncertainty can also be too small. For a frozen, oriented, standardized score $X$, write $V_n=n^{-1}\sum_i(X_i-\bar X)^2$. Direct multiplication gives
+\[
+ \operatorname{Cov}(\sqrt n\bar X,V_n)=(1-1/n)\E[X^3]/\sqrt n.
+\]
+The lognormal displacement score has skewness $-17.32$. The actual pilot scale was strongly negatively correlated with the frozen score sum ($-.709$ at $n=500$). The median ratio of fitted to true scale was .844 overall and .615 among the 1,006 mean misses. All misses were on the lower side.
+
+\sub{What did the alternative fits change?}
+At $n=500$, choosing the first feasible block gave 89.44\% success. Enforcing ordinary empirical balance gave 89.46\%. Estimating the correlation gave 89.20\%. These changes leave most of the failure unexplained. A bounded law matched on skewness yielded 86.01\% under the common rule, so boundedness alone is a poor diagnostic of the approximation.
+
+\boxx{A fresh 8,000-pair lognormal experiment at $n=500$ raised success from 89.49\% to 92.89\% by inflating the margin for score skewness. Mean width rose from 6.53 to 7.86 population SDs. The gain of 3.40 percentage points (paired SE .21) still leaves a shortfall.}
+\recordlinks{\note{diagnostic.md}{Full experiment and moment check}\quad $\bullet$\quad \note{comparisons.md}{Ordinary and skewness comparisons}}
+\newpage
+\hd{05\quad SCOPE OF THE THEORY}{Which allowance is being estimated?}
+\sub{An allowance based on the sample SD}
+If the target is $e=\eta\sigma_Y$ with fixed $\eta>0$ and unknown $\sigma_Y$, estimating $\sigma_Y$ changes the sampling error. Take $s=1$ for a negative active tilt, $s=-1$ for a positive one. Under a finite fourth moment use the SD of
+\[
+ \phi=\eta\frac{(Y-\mu)^2-\sigma_Y^2}{2\sigma_Y}+s\psi_D
+\]
+in the adjustment to $\eta\widehat\sigma_Y$. The two errors still have positive covariance at activity,
+\[
+ \E[\psi_p\phi]=\frac{c\eta}{2\sigma_Y}
+ \{\sigma_Y^2+\operatorname{Var}(Y\mid I_*)+e^2\}.
+\]
+Thus the common multiplier remains valid in the limit. Ignoring the scale term can be deceptive. At $\eta=.1$ the naive lognormal rule passed 98.27\% of 4,096 trials at $n=5{,}000$, yet its calculated limit is only 88.98\%. Even a reassuring simulation can be far from the limiting regime.
+
+Under finite variance alone, a proposed extension caps observations \emph{only in the scale estimate} at the median plus or minus $A n^{1/4}$ interquartile ranges, $A>0$ fixed. Clipping contracts population SD. The proof exploits that sign. At $n=500$ and $A=1$ the mean lognormal width rose to 8.93 SDs versus 3.83 under the raw corrected rule. Treat this as a sensitivity analysis.
+
+\sub{Near zero}
+An exact empirical MPI balances fractional weights. With continuous data, exact population balance of a positive-width sample-endpoint interval has probability zero. At $e_n$ of order $n^{-1/2}$, both sides of the band matter. Put $r=\sqrt n e_n/s_D$ using the MPI influence SD. For the regular local fits studied here the best limiting joint probability at fixed $r$ is $\Phi(z)\{2\Phi(r)-1\}$, attained at zero fitted tilt. The 95\% target at $c=.90$ requires $r\ge2.00106$. This restriction does not cover every possible procedure.
+
+\sub{Near the shortest unrestricted interval}
+At a smooth positive contact, the selected window moves into the feasible segment and mean success tends to one. With positive curvature, a gap of order $n^{-1/4}$ from contact yields an intermediate probability. In a bounded example with unadjusted count $n/2$, even at $n=262{,}144$ mean success at contact was only 88.6\% in 3,000 trials.
+\recordlinks{\note{standardized.md}{Scale estimation proofs}\quad $\bullet$\quad \note{local.md}{Local laws, assumptions and two-sided correction}}
+\newpage
+\hd{06\quad ARTICLE DECISIONS}{What belongs in the paper?}
+\sub{Keep the problem, simplify the comparison}
+The loss identifies each attainable fixed-tilt solution. Profiling their widths over a prescribed band yields a constrained decision. For distinct integer samples, the ordinary mean filter will often reproduce it exactly. Include that equivalence as a theorem and a benchmark. A comparison with central intervals alone cannot identify the added value of control over the retained mean.
+
+The empirical computation also works with atoms when capacities are aggregated. The finite content argument extends to iid atoms through latent uniforms. Continuous-law mean inference does not follow from that extension.
+
+\sub{Separate the confidence statements}
+The exact count protects content across all allowances at a fixed design. Pointwise joint inference concerns a prespecified allowance. An analyst choosing the most attractive point on a fitted frontier needs a separate simultaneous argument. A prior with Dirichlet process concentration one and admissible base mass gives the same gate at posterior threshold $P\{\mathrm{Bin}(n,c)\le k-1\}$. The historical fixed threshold need not agree. No posterior interpretation of the selected width is required.
+
+\sub{A separate finite-sample result for bounded data}
+With known support, an earlier joint procedure budgets error for both a scan failure and rank failures. Only rank failures on successful scans add risk. Conditioning on the first failed rank leaves an iid uniform remainder. A second scan of that remainder gives a smaller upper bound on the extra risk.
+
+In 36,000 paired bounded-support comparisons, this modification never increased width. For Beta$(1,5)$, $n=100$, $c=.90$ and $e=.05$ on $[0,1]$, the average fell from .994 to .630. Failures rose from 5 to 17 in 2,000 trials. The largest mean saving in the other 17 designs was only .016. The large gain occurs near a decision threshold. Keep this extension separate pending wider testing.
+
+\sub{Next decision}
+\boxx{Proceed with a methods paper on the frontier, exact fit, content guarantee and selection law. Before launching confirmatory comparisons, specify the scientific allowance, plausible tail information and a tolerable reliability shortfall. Keep the heavy-skew failures visible. A new application should have a genuine retained-mean decision.}
+\recordlinks{The proofs and code are in the \note{README.md}{research branch}. The literature already contains barycenter slices, scans, shortest regions and Gaussian active-constraint theory. These derivations do not establish publication priority.}
+\end{document}
