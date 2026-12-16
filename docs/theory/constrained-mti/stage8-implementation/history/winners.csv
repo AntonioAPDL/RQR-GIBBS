@@ -1,0 +1,3 @@
+response,n,old_below_k,exact_below_k,m_eq_k,m_lt_k,same_input_unbounded,same_input_equal,tight_changed,tight_lost_dp,tight_lost_k,tight_lost_count,tight_changed_at_k,excess_gt_1e_6,max_tight_excess,max_gap,max_error,effective_shift,exact_E,G_E,M_E,R_E,star_zero
+fct_tensile,1502,0,0,0,1502,71,841,0,0,0,0,0,0,0,0,0,0.0035801216445,0,56,59,1502,0
+tbl_rsd_weight,1502,0,0,1127,375,1155,227,1153,0,0,0,1127,1153,0.679429499072,8.49707342029e-12,0.000263940095494,0.00491190495419,10,1501,1502,1502,0

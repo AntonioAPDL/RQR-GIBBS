@@ -1,0 +1,19 @@
+counterexample mass 2  [17/2,11]
+counterexample mass 7/4  [8,11]
+affine set checks	936
+certified intervals	317568
+closed excess two	3006
+distinct samples	381
+empirical bands	11380
+empirical targets	12932
+extended knot modes	23418
+fractional mass checks	77919
+nominal endpoint changes	27540
+reindexed band checks	64218
+reindexed point checks	73174
+sample-mass pairs	1200
+separate scope bands	96
+simultaneous knot thresholds	504
+slice vs chart	270992
+tied optimizer sets	17960
+all exact comparisons passed
