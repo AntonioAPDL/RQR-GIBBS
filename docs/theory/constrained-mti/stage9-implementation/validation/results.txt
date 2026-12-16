@@ -1,0 +1,33 @@
+First T1 width tie effect. Sample -4 -3 -2 1 2, k=3, b=23/15, e=9/5
+Baseline [-3,1] b1=157/90 returns [-3,1]
+Baseline [-2,2] b1=9/5 returns [-4,-2]
+T matches V	95475
+T1 changes T	20100
+T1 tie changes final leftmost pair	1108
+T1 tie changes width	296
+T1 tied-baseline radii differ	18401
+additional samples	4
+affine trials	2860
+allowance trials	155781
+bands	58920
+both costs positive	8
+certified intervals	173628
+clipped trials	22529
+distinct samples	381
+edge bracket collapse	20387
+effective band excludes zero	6135
+exact outer width	39760
+fixed zero changed	2860
+high mass positive increments	10450
+independent signed edges	117840
+negative interior increment	21968
+onset comparisons	250618
+outer ray edges	15492
+sample-mass pairs	1204
+signed range cost	2888
+simultaneous empirical thresholds	507
+slice vs chart	122342
+sum restriction cost	16280
+tied optimizer sets	34930
+zero nominal positive error	1127
+All exact comparisons passed.
