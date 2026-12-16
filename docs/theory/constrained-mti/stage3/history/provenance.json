@@ -1,0 +1,40 @@
+{
+  "inputs": {
+    ".codex_work/mti_fixed_prior_9b53485fc9e4d6ab43a92d80a1b0931bf58c910e/application/outputs/mti_fixed_prior_20261114/calibration/cell_summary.csv": "no archived file in checkout, identical calibration_cells.csv located",
+    ".codex_work/mti_fixed_prior_9b53485fc9e4d6ab43a92d80a1b0931bf58c910e/application/outputs/mti_fixed_prior_20261114/validation/fits/fit_041001.rds": "no archived file in checkout",
+    ".codex_work/mti_fixed_prior_9b53485fc9e4d6ab43a92d80a1b0931bf58c910e/application/outputs/mti_fixed_prior_20261114/validation/fits/fit_048001.rds": "no archived file in checkout",
+    ".codex_work/mti_fixed_prior_9b53485fc9e4d6ab43a92d80a1b0931bf58c910e/application/outputs/mti_fixed_prior_20261114/validation/fits/fit_050001.rds": "no archived file in checkout",
+    ".codex_work/mti_fixed_prior_closure_abd14dbb8c4aa06f5622f256edb609646acd273b/application/outputs/mti_fixed_prior_closure_20261115/application/fits/fit_001414.rds": "no archived file in checkout",
+    ".codex_work/mti_fixed_prior_closure_abd14dbb8c4aa06f5622f256edb609646acd273b/application/outputs/mti_fixed_prior_closure_20261115/repair_provenance.csv": "no archived file in checkout",
+    ".codex_work/mti_fixed_prior_closure_abd14dbb8c4aa06f5622f256edb609646acd273b/application/outputs/mti_fixed_prior_closure_20261115/validation/comparator_results.csv": "no archived file in checkout",
+    ".codex_work/mti_fixed_prior_closure_abd14dbb8c4aa06f5622f256edb609646acd273b/application/outputs/mti_fixed_prior_closure_20261115/validation/interval_results.csv": "no archived file in checkout",
+    "application/outputs/mti_fixed_prior_finalization_20261115/application/comparator_results.csv": "no archived file in checkout",
+    "application/outputs/mti_fixed_prior_finalization_20261115/application/interval_results.csv": "no archived file in checkout",
+    "application/outputs/mti_fixed_prior_finalization_20261115/application_fit_provenance.csv": "no archived file in checkout",
+    "figures/data/pharma_mti_application_20261020/observed_batches.csv": "matched",
+    "figures/data/pharma_source_structure_ecm_20261111/partition_sharing.csv": "matched"
+  },
+  "tables": {
+    "application_cells.csv": "matched",
+    "application_support.csv": "matched",
+    "application_values.csv": "matched",
+    "calibration_cells.csv": "matched",
+    "campaign_cells.csv": "matched",
+    "cdf.csv": "matched",
+    "diagnostic_case_summary.csv": "matched",
+    "diagnostic_mean_comparison.csv": "matched",
+    "diagnostic_tasks.csv": "matched",
+    "examples.csv": "matched",
+    "interval_dp_probabilities.csv": "matched",
+    "numerical_assessment.csv": "matched",
+    "observed_batches.csv": "matched",
+    "primary_ranges.csv": "matched",
+    "primary_widths.csv": "matched",
+    "ranks.csv": "matched",
+    "representative_splits.csv": "matched",
+    "simulation_cells.csv": "matched",
+    "trace.csv": "matched",
+    "width_patterns.csv": "matched",
+    "wilks_interval_agreement.csv": "matched"
+  }
+}

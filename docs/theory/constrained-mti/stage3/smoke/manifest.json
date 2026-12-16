@@ -1,0 +1,27 @@
+{
+  "seed": [
+    31071963,
+    301
+  ],
+  "versions": [
+    "3.12.16",
+    "2.3.5",
+    "2.2.3",
+    "1.17.0",
+    "R version 4.5.0 (2025-04-11)",
+    "0.7.5"
+  ],
+  "inputs": {
+    "application/config/rqr_bayes_uq_validation_mti_ecm_independent_guarded_20260827.json": "c630d04dad2e45b2ea9cca4d01ce00f9e7132f74fd23f27108d2e341ae961aa7",
+    "application/config/mti_skewness_publication_20261122.json": "6f62d88725bab322cb51f3f3d84418c70902071d095ebfe45a790e17b6198c18",
+    "application/config/mti_skewness_extension_20261121.json": "a9bf80ee7ca1526c3527587e98ce13922bbaec7244228af8443a86c7c0964305",
+    "figures/data/mti_fixed_prior_20261115/simulation_cells.csv": "057b779343f040943a43e77087f224a48cb4b487c11dae7439ffecc8c6b71c86",
+    "figures/data/mti_skewness_extension_20261121/added_cells.csv": "afb670caa7c551962ee589f7f227954fa46b81a72d809246fdda5fe768b83160",
+    "figures/data/mti_skewness_extension_20261121/primary_cells.csv": "e50edc192c59942502917016db33bd6314e3d612712d9cc82731ebb2594735ec",
+    "figures/data/mti_gibbs_skewness_20261122/combined_cells.csv": "d5186d9f2b32058433ef708f98e128731d2449ec0b5122129202afebd8778621",
+    "figures/data/mti_skewness_extension_20261121/population_content_references.csv": "20c51351b4aef2f777129c8c736cc7b6abd39216261716a27783f5d44eb0d101",
+    "application/scripts/69_validate_rqr_bayes_uq.R": "c34a7c52649b37ac9996d46f4779209c2df7b92110d7b254bd07aba933d46599",
+    "application/scripts/lib/mti_skewness_distributions.R": "281f23e2e3d5cdbd84e209302003d2dbf406b77df2931cc6acd83f400bce2e46"
+  },
+  "records_sha256": "3ab6b7fc2355ca08fe4bd331f4ea3c51525abd247e0949be940c43daabee1706"
+}

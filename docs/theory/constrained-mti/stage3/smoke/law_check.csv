@@ -1,0 +1,13 @@
+seed_id,law_id,family,raw_mean,raw_sd,max_quadrature_error,max_reference_error
+1,normal,normal,0,1,1.110223025e-16,1.674468765e-09
+2,student_t3,standardized_student_t,0,1.732050808,1.717376241e-16,2.350395496e-09
+3,asym_laplace_tau010,standardized_asymmetric_laplace,8.888888889,10.06153904,3.60822483e-16,1.110223025e-15
+4,two_piece_normal_1_12,standardized_two_piece_normal,8.776730169,7.481243716,1.25767452e-15,1.026956298e-15
+5,beta18,standardized_beta,0.1111111111,0.099380799,1.734723476e-16,3.295974604e-15
+6,exponential,centered_exponential,1,1,1.179611964e-16,1.276756478e-15
+7,gamma05,standardized_gamma,0.5,0.7071067812,2.902018903e-14,2.045523828e-08
+8,weibull_shape050,weibull,2,4.472135955,2.846681224e-15,3.885780586e-16
+9,lognormal_hard,standardized_lognormal,2.184200811,4.241363214,2.393918397e-16,6.661338148e-16
+10,lognormal_sd150,lognormal,3.080216849,8.973817218,2.428612866e-16,7.446704364e-11
+11,invgauss_shape025,invgauss,1,2,3.191891196e-16,3.953601335e-12
+12,lomax_shape350,lomax,0.4,0.6110100927,2.203098814e-16,4.579669977e-16

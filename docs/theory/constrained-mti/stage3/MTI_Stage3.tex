@@ -1,0 +1,222 @@
+\documentclass[11pt]{article}
+\usepackage[paperwidth=7.55in,paperheight=10.2in,left=.69in,right=.69in,top=.79in,bottom=.75in,headheight=15pt,headsep=16pt,footskip=26pt]{geometry}
+\usepackage{lmodern,amsmath,amssymb,microtype,booktabs,fancyhdr,tikz}
+\definecolor{ink}{HTML}{182E42}\definecolor{sea}{HTML}{006E69}\definecolor{copper}{HTML}{AE4A22}\definecolor{slate}{HTML}{496174}
+\usepackage[colorlinks=true,urlcolor=sea,linkcolor=sea,pdftitle={Constrained MTI: estimation and joint reliability}]{hyperref}
+\pagestyle{fancy}\fancyhf{}\fancyhead[L]{\sffamily\small\bfseries\color{sea}RESEARCH REPORT}\fancyhead[R]{\sffamily\small\color{slate}Estimation and joint reliability \quad / \quad MTI}
+\fancyfoot[L]{\color{slate}\sffamily\footnotesize Stage 3 \quad \textbullet\quad December 2026}
+\fancyfoot[R]{\color{sea}\sffamily\small\bfseries\thepage\enspace / \enspace 6}
+\renewcommand{\headrulewidth}{.35pt}
+\setlength{\parindent}{0pt}\setlength{\parskip}{4.1pt}
+\newcommand{\E}{\mathbb E}\newcommand{\R}{\mathbb R}\newcommand{\I}{\mathbf1}
+\newcommand{\hd}[2]{{\sffamily\bfseries\small\color{copper}#1\par}\vspace{1pt}{\sffamily\bfseries\fontsize{22}{24}\selectfont #2\par}\vspace{3pt}}
+\newcommand{\sub}[1]{\par\vspace{4pt}{\sffamily\bfseries\color{sea}\large #1\par}\nopagebreak}
+\newcommand{\boxx}[1]{\par\begingroup\setlength{\fboxsep}{9pt}\colorbox{sea!7}{\parbox{\dimexpr\linewidth-18pt}{#1}}\par\endgroup}
+\newcommand{\refn}[1]{{\color{slate}\sffamily\footnotesize[#1]}}
+\newcommand{\src}[3]{\par\noindent\hangindent=19pt\makebox[19pt][l]{\color{sea}\bfseries #1}#2 \href{#3}{\textsf{Source}}}
+\usepackage{amsthm}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\Gn}{\mathbb G_n}
+\newcommand{\sd}{\sigma_D}
+\newcommand{\spm}{\sigma_p}
+\newcommand{\op}{o_{\mathsf P}}
+\newcommand{\Op}{O_{\mathsf P}}
+\newcommand{\proofs}{\textit{Proof.}\ }
+\linespread{1.065}\begin{document}\color{ink}\raggedbottom
+\setlength{\abovedisplayskip}{6pt}\setlength{\belowdisplayskip}{6pt}
+\newcommand{\record}[2]{\href{https://github.com/AntonioAPDL/RQR-GIBBS/blob/research/mti-stage3-engine/docs/theory/constrained-mti/stage3/#1}{\textsf{#2}}}
+\newcommand{\footnoteinfo}[1]{\vfill{\footnotesize\color{slate}#1\par}}
+\newcommand{\prob}{\mathbb P}
+\hd{01 \quad FINDINGS}{Constrained mean-tilted intervals}
+An estimated mean-tilted interval (MTI) may retain enough observations and preserve their mean, yet exclude a tail that makes a large contribution to the population mean. How often does the same interval meet both requirements in the population?
+
+For a law $F$ with mean $\mu$, write $p(I)=P_F(X\in I)$ and $D(I)=\E_F[X\mid X\in I]-\mu$. Given content $c$ and allowance $e$, the decision is
+\[
+   \min_{L\le U}\ U-L \qquad
+   \text{subject to}\quad p([L,U])\ge c,\quad |D([L,U])|\le e .
+\]
+For a fitted interval, \emph{joint success} means that both inequalities hold. Its probability is taken over repeated training samples. In the experiments $e=.10\sigma$ was supplied in response units using the population SD $\sigma$. The nominal probability was 95\%.
+
+\boxx{\textbf{Recommendation.} Use the exact empirical solver for further research. Retain the finite-sample content guarantee. The current mean adjustment falls short of 95\% joint success in important skewed cases. Defer the confirmatory study.}
+
+\sub{Two different sources of failure}
+\textbf{The data may span too little of the population.} For a lognormal law with log SD 1.25, $c=.90$ and $n=50$, the count forces the sample range. Its content succeeds 96.62\% of the time. Both requirements hold only 67.51\% of the time. Even a rule knowing $F$ and free to trim the range can reach at most 79.02\% within it. Across the 108 article designs, at least 23 cannot reach 95\% under the combined range and count restrictions.
+
+\textbf{The mean adjustment may be inaccurate.} At $n=500$ the same population presents almost no such geometric obstacle. The empirical adjustment succeeded jointly in 88.70\% of 2,000 samples. Supplying the population influence SD in its place gave 96.95\%. This diagnostic uses information unavailable in practice.
+
+\sub{What the implementation establishes}
+\begin{tabular}{@{}p{1.30in}p{4.59in}@{}}
+\toprule
+\textbf{Computation} & All 112,000 paired R and Python fits agreed in the focused experiment. The scale regression is repaired.\\[3pt]
+\textbf{Historical fit} & The same target won in 17 reconstructed menus. Representation of the input changed 12 eligibility decisions.\\[3pt]
+\textbf{Simulation} & The compiled estimator is fast enough. Full campaigns need bounded storage and a prespecified precision criterion.\\
+\bottomrule
+\end{tabular}
+\footnoteinfo{Development study \quad / \quad 15 December 2026 \quad / \quad \record{RESULTS.md}{Research record and replication guide}.\\
+The manuscript, production results and application remain unchanged.}
+
+\newpage
+\hd{02 \quad FINITE SAMPLES}{When the sample range is too short}
+Suppose $X_1,\ldots,X_n$ are iid from a continuous law with interval support, finite mean and continuous strictly increasing quantile $Q$ on $(0,1)$. For mass $p$, write
+\[
+ d_p(u)=\frac{1}{p}\int_u^{u+p}\{Q(v)-\mu\}\,dv,\qquad
+ [a,b]=\{u\in[0,1-c]:|d_c(u)|\le e\}.
+\]
+Moving a window right increases its mean continuously. The extreme means bracket $\mu$, so the admissible starts form a nonempty interval, even at $e=0$.
+
+\boxx{\textbf{Sharp bound.} For $n\ge2$, the largest possible joint success probability over all intervals confined to the sample range, even with knowledge of $F$, is
+\[
+ H_n=1-(1-b)^n-(a+c)^n+c^n-n(b-a)c^{n-1}.
+\]
+The maximizing rule can place endpoints between observations and has no empirical count constraint. These freedoms make $H_n$ an upper bound for the fitted MTI.}
+
+\sub{Proof}
+Any successful interval contains one of mass $c$ with the same retained mean. Slide a mass-$c$ window between its two extremes inside the interval. The two averages bracket the original average, so continuity gives the claim.
+
+Let $U,V$ be the smallest and largest uniform probability ranks. A feasible interval fits inside the observed range precisely when $[U,V-c]$ intersects $[a,b]$. Equivalently $U\le b$ and $V\ge c+\max(a,U)$. On this event use the start $\max(a,U)$. Otherwise every rule within the range fails. Integrating the joint density $n(n-1)(v-u)^{n-2}$ over this event gives
+\[
+ \int_0^b n\{(1-u)^{n-1}-(c+\max(a-u,0))^{n-1}\}\,du=H_n .
+\]
+For $a=0,b=1-c$ this reduces to the range content probability. For $a=b$ the range must bracket the unique mean-preserving mass-$c$ interval.
+
+\sub{Exact mean preservation}
+With both endpoints restricted to sample values, exact population mean preservation at positive content has probability zero. For each pair of order statistics, the two ranks have a density. At a fixed left rank, the retained mean increases strictly with the right rank. Equality holds on a set of area zero. A finite union covers any choice of the pair. Exact fractional balance in the sample remains possible.
+\footnoteinfo{\record{results/envelope.md}{Proof and numerical checks} \quad / \quad \record{results/envelope.csv}{All 108 designs}. The bound concerns a fixed law. It allows neither extrapolation nor a full-line fallback. No priority claim is made.}
+
+\newpage
+\hd{03 \quad DESIGN AUDIT}{How much freedom does the count leave?}
+The November 15 archive contains eight laws. The November 22 publication design includes four additional laws. We checked the overlapping tables and used all twelve. For each $(n,c)$ the scan count $k$ protects every interval containing at least $k$ observations with probability at least .95 under iid sampling.
+
+\begin{center}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+&\multicolumn{3}{c}{Count $k$ at content $c$}\\
+\cmidrule(l){2-4}
+Sample size & \quad .90 & \quad .95 & \quad .99\\
+\midrule
+50 & \textbf{50} & -- & --\\
+100 & 98 & \textbf{100} & --\\
+500 & 467 & 487 & \textbf{500}\\
+1,000 & 924 & 968 & 998\\
+\bottomrule
+\end{tabular}
+\end{center}
+In 36 cells the count forces the full sample range. Another 24 permit at most two omissions. The other 48 offer the most scope for width comparisons. Each cell remains relevant for assessing reliability.
+
+\sub{When every method must return the same interval}
+Let $p=V-U$ denote the uniform span. The range has displacement $d_p(U)$. Writing $\ell(p)$ for the length of the starts with $|d_p(u)|\le e$, the exact joint probability is $n(n-1)\int_c^1 p^{n-2}\ell(p)\,dp$. Numerical integration gives the following percentages.
+
+\begin{center}\small
+\begin{tabular}{@{}rrr|rrrr@{}}
+\toprule
+&& &\multicolumn{4}{c}{Joint success of the full range}\\
+$n$ & $c$ & Content & Normal & Exponential & Lognormal & Inv.\ Gaussian\\
+\midrule
+50&.90&96.62&90.46&79.55&67.51&62.74\\
+100&.95&96.29&96.23&92.93&86.85&83.73\\
+500&.99&96.02&96.02&96.02&96.02&96.02\\
+\bottomrule
+\end{tabular}
+\end{center}
+{\small\color{slate}Lognormal log SD 1.25. Inverse Gaussian mean 1 and shape .25. All twelve laws satisfy the mean restriction automatically at mass at least .99 for this allowance.}
+
+\sub{Counting the excluded designs}
+The bound $H_n$ is below .95 in 20 cells. In 21 cells the forced range is below .95, of which 18 also fail the bound. Thus at least $20+21-18=\mathbf{23}$ cells cannot reach .95 under the count and range restrictions. This leaves 85 cells to investigate. A high ceiling alone says little about the performance of a fitted rule.
+\footnoteinfo{\record{smoke/README.md}{Design sources and integration checks} \quad / \quad \record{smoke/range.csv}{Range probabilities}. The separate 32-draw checks per cell verified all 20,736 fitted intervals across six methods. They do not supply these probabilities.}
+
+\newpage
+\hd{04 \quad PAIRED EXPERIMENT}{Where the mean adjustment falls short}
+A pilot at allowance $e$ estimates the SD $\widehat v$ of the influence function for displacement. The second fit uses $(e-t\widehat v/\sqrt n)_+$ with the same scan count. At $c=.90$ and confidence .95 the common multiplier is $t=1.69134$. We drew 2,000 independent samples per row and applied seven rules to each sample.
+
+\sub{Joint success, percent}
+{\small\color{slate}Dots and pointwise 95\% exact binomial intervals show the common adjustment. Diamonds replace the estimated influence SD by its population value. The vertical line marks 95\%.}
+\begin{center}
+\begin{tikzpicture}[x=.44cm,y=.53cm,font=\sffamily\footnotesize]
+\foreach \x in {84,86,88,90,92,94,96,98}{
+ \draw[slate!14] (\x-84,0.55) -- (\x-84,8.6);
+ \node[below,text=slate] at (\x-84,.48) {\x};}
+\draw[copper,densely dashed,thick] (11,.55) -- (11,8.6);
+\node[anchor=east,text=slate] at (-3.5,9) {Law};
+\node[anchor=east,text=slate] at (-.6,9) {$n$};
+\node[anchor=east,text=sea] at (17.4,9) {Fitted};
+\node[anchor=east,text=copper] at (21.1,9) {Known};
+\foreach \y/\law/\n/\lo/\val/\hi/\other in {
+ 8/Lognormal 1.25/500/87.23/88.70/90.06/96.95,
+ 7/{}/5000/91.36/92.60/93.71/95.85,
+ 6/Bounded match/500/84.92/86.50/87.97/97.55,
+ 5/{}/5000/91.52/92.75/93.85/96.00,
+ 4/Lognormal .65/500/91.31/92.55/93.66/96.55,
+ 3/{}/5000/93.30/94.40/95.37/95.25,
+ 2/Exponential/500/93.08/94.20/95.18/96.65,
+ 1/{}/5000/93.25/94.35/95.32/95.40}{
+ \node[anchor=east] at (-3.5,\y) {\law};
+ \node[anchor=east] at (-.6,\y) {\n};
+ \draw[very thick,sea!75] (\lo-84,\y) -- (\hi-84,\y);
+ \fill[sea] (\val-84,\y) circle (2.45pt);
+ \node[fill=copper,rotate=45,inner sep=1.95pt] at (\other-84,\y) {};
+ \node[anchor=east,text=sea] at (17.4,\y) {\val};
+ \node[anchor=east,text=copper] at (21.1,\y) {\other};}
+\foreach \y in {2.5,4.5,6.5}{\draw[slate!25] (-10,\y)--(21,\y);}
+\end{tikzpicture}
+\end{center}
+{\small\color{slate}Both lognormal laws have log mean zero. The bounded law truncates a lognormal at a standardized log value of 3.5 and matches the skewness of the first law. The exponential has unit rate.}
+
+\sub{The severe lognormal at 500 observations}
+Content passed in 99.25\% and displacement in 89.25\%. All 215 displacement failures were below the lower limit. The unadjusted constrained fit succeeded jointly in 43.80\%. Enforcing the ordinary sample mean at both passes gave the same 88.70\% as fractional adjustment. Fitting the correlation gave 88.50\%.
+
+Replacing the estimated influence SD raised joint success by 8.25 percentage points (paired SE .64). Mean width fell from 6.40 to 5.87 population SDs, a reduction of .535 (SE .083). Median width \emph{rose} from 4.02 to 4.55, while the 95th percentile fell from 24.20 to 11.56. An efficiency comparison based on the mean alone would conceal this change.
+
+\footnoteinfo{\record{pilot/README.md}{Protocol and mechanism checks} \quad / \quad \record{pilot/focused.csv}{All seven methods}. No joint successes occurred for the unrestricted shortest scan in these eight active cases. The population influence SD is a diagnostic only.}
+
+\newpage
+\hd{05 \quad HISTORICAL COMPARISON}{The same winner can hide different fits}
+The original method used a Gaussian penalty, a menu of fitted fractions $q$ and tilts, and a Dirichlet process (DP) posterior content screen. The new constrained estimator searches an empirical width profile. We changed one part of the historical decision at a time.
+
+\sub{What can be reproduced}
+At the 3,004 archived application targets, exact Gaussian modes remained eligible. Both previous summary files reproduced byte for byte. The original simulation records for discarded candidates were absent from the 610 commits searched. We therefore reconstructed 11 simulation and six application menus with the pinned numerical code. These 17 deliberately chosen cases produced 1,640 attempted targets.
+
+\begin{center}\small
+\begin{tabular}{@{}p{2.38in}p{3.46in}@{}}
+\toprule
+\textbf{Change, holding the menu fixed} & \textbf{Observed consequence}\\
+\midrule
+Continue and refine the initial ECM fits & 644 counts and 141 eligibility decisions changed. All 17 menus returned an interval.\\[3pt]
+Solve the penalized objective exactly at binary inputs & 29 counts and 12 eligibility decisions changed relative to refined ECM. All winners agreed.\\[3pt]
+Use the intended decimal targets & All refined counts and eligibility decisions agreed. The largest endpoint difference was .181.\\[3pt]
+Replace the .995 DP gate by the scan at exact binary modes & 51 eligibility decisions and one selected target changed.\\[3pt]
+Remove the penalty, keeping the DP gate & 1,272 fixed tilts became unattainable. The selected index changed in 15 menus.\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\sub{Why a tiny perturbation can change an endpoint}
+At unit learning rate and prior SD 2, the effective mass is $m=nq-1/4$. With $n=500$ and decimal $q=.9985$, $m=499$ exactly. Using the nearest binary64 representation as an exact input gives $499+61/2^{51}$. At an integer the optimal root product can occupy a whole interval. A perturbation can force a particular extreme of that interval.
+
+For one Student-$t_3$ target, the refined upper endpoint was 5.60647. The exact binary fit extended to 11.90724, the sample maximum. The DP probability rose from .992091 to .999998 with an objective gap of just $3.63\times10^{-8}$. All twelve gate reversals arose in the two Student cases at $c=.99$.
+
+\boxx{\textbf{Implication.} Specify the objective, target encoding, tie convention and screen together. Agreement of selected indices in the reconstructed cases cannot establish equivalence across the original campaign.}
+\footnoteinfo{\record{history/README.md}{Historical provenance and replay} \quad / \quad \record{results/conditioning.md}{Objective bound and sharp example}. ECM denotes expectation conditional maximization. The comparison concerns modes in the original root coordinates.}
+
+\newpage
+\hd{06 \quad IMPLEMENTATION}{What is ready to use}
+\sub{The empirical estimator}
+For sorted observations $x_{(i)}$, let $w_i(s)$ be the overlap length of $(i-1,i]$ and $(s,s+m]$. Minimize the width of the positive-weight hull subject to
+\[
+   \left|\frac1m\sum_i w_i(s)x_{(i)}-\bar x\right|\le b .
+\]
+The weighted mean is piecewise affine. Compare knots and a zero crossing. The ordinary rule uses the mean of all observations in the closed interval. In the severe 500-point case, 137 fractional refits missed the tightened budget on the closed observations. All passed the original empirical budget.
+
+\sub{Numerical checks}
+C++ computes exact hulls. R computes numerical Gaussian margins using exact centering and power-of-two scaling. On $x_i=(i/500)^2$ with $e=.01$, the retained ranks are 22 through 489 even after multiplying both inputs by $10^{-180}$ or $10^{170}$. Previously both transformations lost the adjustment.
+
+Each backend passed 5,899 independent comparisons. R and Python also matched on 64,000 checks with budgets held fixed. Serial, parallel and interrupted runs of 192 fits gave identical results after recovery from a corrupted chunk.
+
+\sub{Cost of the next experiment}
+At $n=5{,}000$ median common-adjustment time fell from 290 to 3.05 ms with a warm design cache. An illustrative 7,300 draws per cell across the 108 designs and six inexpensive rules projects to 79 serial minutes and 1.80 GiB of raw CSV. This extrapolates a 20.75-second integrated run. It excludes historical ECM and Gibbs. Stream results in bounded chunks and validate a full-sized chunk before launch.
+
+\sub{Next research decision}
+Keep the count result for content. With a unique regular optimum, positive continuous density, finite second moment and fixed positive absolute allowance, joint protection is pointwise asymptotic under the Stage 2 assumptions. Study the estimated influence SD first on a fixed interval, then account for estimated membership, clipping and count discreteness. Specify tolerable shortfall and width criteria before independent confirmation. For the 23 excluded cells, a revised action space or design is necessary.
+
+\footnoteinfo{\record{engine/README.md}{R usage} \quad / \quad \record{tests/README.md}{Verification} \quad / \quad \record{bench/README.md}{Benchmarks and resource projections} \quad / \quad \record{reproduce.sh}{Reproduction script}.\\
+Based on the Stage 2 theory and the Stage 3 brief at commit \texttt{9ae4509}. Use fresh streams for confirmation.}
+\end{document}

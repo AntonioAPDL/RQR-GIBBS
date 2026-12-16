@@ -1,0 +1,46 @@
+# Stage 3 · Estimation and joint reliability
+
+15 December 2026. Implemented against [9ae4509](https://github.com/AntonioAPDL/RQR-GIBBS/commit/9ae4509c15a57fbe8348f158d78ea3db3f1d8975), the implementation brief following [Stage 2](../stage2/README.md). [Six-page report source](MTI_Stage3.tex) · [R entry point](engine/mti.R) · [Example](engine/example.R) · [Reproduction](reproduce.sh).
+
+**Decision.** Adopt the compiled scalar optimizer for research. Keep the exact simultaneous count as a finite-sample statement about content. Withhold a practical 95% joint recommendation. Separate designs where sample-bounded inference cannot hit the target from designs in which the estimated influence scale may be improved. Do not replace the old results with a relabeled constrained fit.
+
+## Scientific findings
+
+1. **The article grid has 108 cells.** The original brief counted the November 15 archive correctly but missed the expansion already used by the manuscript. Overlapping records match. The [registry](smoke/design.csv) preserves the original 72 and identifies all 36 additions. The exact scan forces 36 ranges, permits two omissions in 24 cases and allows more trimming in 48. All 20,736 inexpensive smoke fits passed the status and exact endpoint checks. See [article sources, CDF checks and attempts](smoke/README.md).
+2. **Some designs preclude the desired conclusion.** At the fixed allowance .10 population SD, 20 of 108 have a law-informed ceiling below .95 even with arbitrary endpoints inside the sample range. The forced range itself fails the .95 target in 21 cells. Their overlap is 18, so at least **23** cells cannot attain .95 under both restrictions. See the [sharp ceiling and zero-allowance result](results/envelope.md), [evaluations](results/envelope.csv) and [range probabilities](smoke/range.csv). These conclusions use the stated distributions. They do not constrain procedures that extrapolate beyond the sample range.
+3. **The large-sample failures have another explanation to investigate.** The severe lognormal ceiling is effectively one at n=500 and c=.90. The common adjusted fractional estimator achieved 88.70% joint success (95% Monte Carlo interval 87.23–90.06%) and 92.60% at 5,000 (91.36–93.71%). Using the true influence scale gave 96.95% and 95.85%. At 500 the paired change was +8.25 percentage points (SE .635) with an average width reduction of .535 population SD (SE .083). Median width increased, so also report width quantiles. A bounded skewness match performed poorly too. This comparison isolates one intervention. It cannot establish that a particular feasible scale estimator will fix the failures. See [development design](pilot/README.md) and [all estimates](pilot/focused.csv).
+4. **Historical comparability is partial.** Both earlier summary files reproduced on all 3,004 archived application targets. We also reconstructed 1,640 candidates in 17 menus. All 17 winners matched after exact Gaussian optimization. With exact binary fitted fractions the count changed 29 times and the .995 screen changed 12 times. With intended decimal targets both counts and decisions agreed. Removing the prior left 1,272 fixed targets unbounded. The full simulation traces are absent from the searched history. See the [reconstruction and limitations](history/README.md), [gate reversals](history/boundary.csv) and [objective sensitivity bound](results/conditioning.md).
+
+## Scope of each rule
+
+The estimand minimizes population width subject to content at least c and absolute displacement at most e. A fit instead uses a specified empirical mass or count and budget. The observed closed count determines count qualification. Population success is assessed separately using the true CDF and partial moments in simulation. The eight focused cells use the fixed absolute allowance .10 times the known population SD. All use the exact count. A pilot and a refit use the same observations.
+
+| Rule | Empirical criterion | Scope |
+|---|---|---|
+| Shortest scan | Narrowest span of k observations | Simultaneous [content](../stage2/scan.md) alone. Zero joint hits in the eight active pilot cells. |
+| A | Narrowest fractional slice hull at mass k | Exact unpenalized [profile](../stage2/empirical.md). Ordinary closed displacement may exceed the budget. |
+| B | Minimum width with at least k observations and ordinary displacement within budget | Exact empirical enforcement. The exact-k option C can fail to exist. |
+| Common A or B | Tighten the pilot budget by a common multiplier times estimated displacement SE | Fixed positive e and [pointwise assumptions](../stage2/joint.md), with [ordinary comparison](../stage2/comparisons.md). No finite-sample mean claim. |
+| Plug-in A | Solve the Gaussian joint probability equation using fitted correlation | Asymptotic equality at strict regular activity. Limited effect on the severe lognormal. |
+| Oracle A | Supply the population influence SD | Mechanism diagnostic. Separate from the feasibility bound which optimizes over all intervals inside the sample range using the law. |
+| Estimated-SD and local variants | Include scale estimation or use a two-sided margin for shrinking allowances | Separate [scale assumptions](../stage2/standardized.md) and [local analysis](../stage2/local.md). Exercised by regression tests. Excluded from the seven-way focused comparison. |
+| Archived ECM, Gibbs, Young–Mathew, Wilks | Historical target menus, screening or classical counts | Archival context only. Paired reconstruction applies to selected ECM cases. No new Gibbs run. |
+
+For a prespecified iid design the count protects content simultaneously over all returned intervals meeting it. The mean result requires more. The regular fixed-budget analysis assumes a fixed continuous law with positive continuous density inside an interval support, finite second moment and a unique finite optimum. Exact fractional balance at zero allowance gives no theorem of exact population preservation. Adaptive allowance selection also requires separate justification.
+
+## Reproduction from a clean checkout
+
+Use Linux with Bash, GNU core utilities, R and its headers, the R gmp package, a C++17 compiler and GNU MP development libraries. Python requires NumPy, pandas and SciPy. Use the same interpreter for python and python3. The verified versions are in [the manifest](smoke/manifest.json). Run from the repository root.
+
+    bash docs/theory/constrained-mti/stage3/reproduce.sh --pilots
+
+This builds the local shared object, checks frozen inputs, runs [exact and numerical tests](tests/README.md), verifies the mathematical diagnostics and archived winners, exercises restart recovery, regenerates smoke and pilot tables in a temporary directory and checks all 112,000 decisions in R against Python. It also compares 64,000 fits at frozen budgets. Set MTI_JOBS=1 to run the four comparison groups sequentially. Set TMPDIR for temporary data. The default --check omits fresh simulation and the long paired comparison. The --full option adds randomized matched benchmarks. The [evidence hashes](results/evidence.sha256) cover the compact data records. Byte comparisons target the recorded environment. A changed numerical library can require a separate numerical and decision audit.
+
+The historical native replay additionally requires the pinned history and legacy dependencies. Run `bash docs/theory/constrained-mti/stage3/history/reproduce.sh menus` as described in [history](history/README.md). This fetches into temporary space unless HISTORY_GIT_SOURCE points to an available complete local repository. Compile the report twice with pdflatex in this directory, using the standard packages listed in its preamble. The PDF and heavy replicate files stay outside version control.
+
+## Readiness and stopping point
+
+- **Computation.** Both optimization backends passed 5,899 independently enumerated decisions each plus the legacy tests. The [R manual](engine/README.md) states numerical policy, fallback behavior and the difference between exact decisions and numerical margins. Cross-language parity, the restart test and design reconciliation passed.
+- **Cost.** Median warm common inference fell from 290 to 3.05 ms at n=5,000. An illustrative 7,300 attempts per cell across 108 cells and six methods would take about 79 serial minutes and generate 1.80 GiB of raw CSV on this host at smoke-test throughput. This excludes ECM and Gibbs. See [measured costs](bench/README.md). Use bounded chunks and a streaming writer for a later campaign.
+- **Next study.** Specify a tolerable joint shortfall and a width comparison at matched reliability before reserving independent streams. Analyze studentization for the frozen oriented score, then quantify the effect of fitted membership, discrete counts, clipping and tail conditions. Retain severe, bounded, reflected, rare-component and near-contact checks. For the excluded designs consider changing n, using externally justified support or relaxing the action restriction. A change of action space requires a new argument.
+- **Scope.** No manuscript changes, application replacement, confirmatory campaign or merge. The research record distinguishes proof, arithmetic checks, numerical integration and developmental Monte Carlo evidence. No claim of literature priority is attached to these derivations.
