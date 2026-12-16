@@ -1,0 +1,266 @@
+\documentclass[11pt]{article}
+\usepackage[paperwidth=7.55in,paperheight=10.2in,left=.69in,right=.69in,top=.79in,bottom=.75in,headheight=15pt,headsep=16pt,footskip=26pt]{geometry}
+\usepackage{lmodern,amsmath,amssymb,microtype,booktabs,fancyhdr,tikz}
+\definecolor{ink}{HTML}{182E42}\definecolor{sea}{HTML}{006E69}\definecolor{copper}{HTML}{AE4A22}\definecolor{slate}{HTML}{496174}
+\usepackage[colorlinks=true,urlcolor=sea,linkcolor=sea,pdftitle={Constrained MTI: the cost of joint reliability}]{hyperref}
+\pagestyle{fancy}\fancyhf{}\fancyhead[L]{\sffamily\small\bfseries\color{sea}RESEARCH REPORT}\fancyhead[R]{\sffamily\small\color{slate}Allowance and reliability \quad / \quad MTI}
+\fancyfoot[L]{\color{slate}\sffamily\footnotesize Stage 6 \quad \textbullet\quad December 2026}
+\fancyfoot[R]{\color{sea}\sffamily\small\bfseries\thepage\enspace / \enspace 8}
+\renewcommand{\headrulewidth}{.35pt}
+\setlength{\parindent}{0pt}\setlength{\parskip}{4.1pt}
+\newcommand{\E}{\mathbb E}\newcommand{\R}{\mathbb R}\newcommand{\I}{\mathbf1}
+\newcommand{\hd}[2]{{\sffamily\bfseries\small\color{copper}#1\par}\vspace{1pt}{\sffamily\bfseries\fontsize{22}{24}\selectfont #2\par}\vspace{3pt}}
+\newcommand{\sub}[1]{\par\vspace{4pt}{\sffamily\bfseries\color{sea}\large #1\par}\nopagebreak}
+\newcommand{\boxx}[1]{\par\begingroup\setlength{\fboxsep}{9pt}\colorbox{sea!7}{\parbox{\dimexpr\linewidth-18pt}{#1}}\par\endgroup}
+\newcommand{\refn}[1]{{\color{slate}\sffamily\footnotesize[#1]}}
+\newcommand{\src}[3]{\par\noindent\hangindent=19pt\makebox[19pt][l]{\color{sea}\bfseries #1}#2 \href{#3}{\textsf{Source}}}
+\usepackage{amsthm}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\Gn}{\mathbb G_n}
+\newcommand{\sd}{\sigma_D}
+\newcommand{\spm}{\sigma_p}
+\newcommand{\op}{o_{\mathsf P}}
+\newcommand{\Op}{O_{\mathsf P}}
+\newcommand{\proofs}{\textit{Proof.}\ }
+\linespread{1.065}\begin{document}\color{ink}\raggedbottom
+\setlength{\abovedisplayskip}{6pt}\setlength{\belowdisplayskip}{6pt}
+\newcommand{\record}[2]{\href{https://github.com/AntonioAPDL/RQR-GIBBS/blob/research/mti-stage6-outward/docs/theory/constrained-mti/stage6-implementation/#1}{\textsf{#2}}}
+\newcommand{\footnoteinfo}[1]{\vfill{\footnotesize\color{slate}#1\par}}
+\newcommand{\prob}{\mathbb P}
+
+\hd{01 \quad CONSTRAINED MEAN-TILTED INTERVALS}{How far can the allowance move outward?}
+
+A fitted interval can be made shorter by allowing its retained sample mean to move farther from the full sample mean. We asked when that extra freedom is worth taking, subject to a fixed tolerance on the \emph{population} displacement.
+
+\boxx{\textbf{At 500 observations, allowing larger displacements on selected samples reduced the larger of the two mean widths by 27.2\%.} At matched reliability the best estimated mixture on the old menu cost 10.24 population standard deviations (SDs). The new rule cost 7.45. A simpler expansion cost 7.30 at its own achieved reliability.}
+
+\sub{What the experiment required}
+Every interval had to contain at least 90\% of its population and retain a conditional mean within 0.10 population SD of the overall mean. We required these two events to hold together on at least 95\% of samples under each law. The procedure received the tolerance in response units and used the entire sample.
+
+We drew 50,000 fresh samples per law. With $Z$ standard normal, LN is $\exp(1.25 Z)$. The bounded match is $\exp(hZ)$ given $Z<3.5$, with $h$ chosen to match LN's skewness. Each mean length is divided by its own population SD.
+
+\begin{center}\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+&\multicolumn{2}{c}{LN}&\multicolumn{2}{c}{Bounded match}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Frozen policy & Success (\%)& Width & Success (\%)& Width\\\midrule
+Old menu &96.96&7.24&97.30&10.26\\
+Add fitted correlation &96.96&7.23&97.29&10.23\\
+\textbf{Relative expansion} &\textbf{96.91}&\textbf{6.11}&\textbf{97.20}&\textbf{7.45}\\
+Rate expansion &96.96&5.87&97.26&7.30\\
+\bottomrule
+\end{tabular*}
+\end{center}
+The two simultaneous lower limits for the relative policy were 96.60\% and 96.91\%, rounded down. The table reports achieved rates. Matching the old menu to the relative policy's two rates gives the 10.24 comparison above.
+
+\sub{What carries beyond these two populations}
+At a regular, strictly active optimum, the earlier fitted-correlation correction attains a sharp local lower bound on the leading cost of joint reliability. Its gain over the common correction accounts for less than 1\% of the first-order oracle gap on either law. Much larger gains at this sample size coexist with that bound. The frozen policies also failed to transfer to several other designs.
+
+\footnoteinfo{\record{study/results.csv}{Primary results} \quad \record{study/envelope.csv}{Matched costs}
+\quad \record{theory/minimax.md}{Theorem} \quad \record{stress/README.md}{Transfer} \quad \record{README.md}{Research record}}
+\newpage
+\hd{02 \quad THE PROCEDURE}{The scientific tolerance stays fixed}
+
+For any closed interval $I$, define $p_F(I)=P_F(Y\in I)$ and $D_F(I)=\E_F(Y\mid Y\in I)-\E_F Y$. Our success indicator is
+\[
+ J_F(I)=\I\{p_F(I)\ge c,\ |D_F(I)|\le e\}.
+\]
+The threshold $e$ stays fixed before and after fitting. Only the \emph{internal} allowance $b\in[0,e]$ changes. The reliability of a rule is the expectation of $J_F$ over samples and procedure randomness.
+
+\sub{The empirical profile}
+Sort the observations and slide a window of weight $k$ across them, permitting fractional contributions at its two ends. Keep windows whose weighted means lie within $b$ of the sample mean. Let $H_n(b)$ be the shortest closed hull, breaking ties to the left. Increasing $b$ can only decrease or preserve its width. Population success need not vary monotonically.
+
+The simultaneous scan gives $k=467$ at $n=500$. Let $\widehat v$ be the empirical SD, with divisor $n$, of the displacement scores from the raw pilot $I=H_n(e)$,
+\[
+ \widehat\psi_i=\I\{Y_i\in I\}(Y_i-\widehat m)/\widehat p-(Y_i-\bar Y),
+\]
+where $\widehat m,\widehat p$ are the mean and fraction inside the closed pilot. Write
+\[
+ b_n(t)=(e-t\widehat v/\sqrt n)_+,\qquad W_n(t)=|H_n(b_n(t))|.
+\]
+A smaller $t$ moves the allowance outward. The old band ranges from $L=b_n(t_0 n^{1/4})$ to $U=b_n(t_0)$, where $t_0\simeq1.69134$.
+
+\sub{Three possible extensions}
+First solve $\Phi_2(z,\widehat\tau;\widehat\rho)=.95$ with $z=2.58754$ (rounded), using the fitted correlation on page 5. This extends $U$ to $b_n(\widehat\tau)$. Next consider two ways of reducing the multiplier further,
+\[
+ \begin{aligned}
+ t_{\rm rel}&=\widehat\tau(1-R_n),\qquad R_n=1-W_n(0)/W_n(\widehat\tau),\\
+ t_{\rm rate}&=\widehat\tau\{1-\min(1,a/\sqrt n)\},\qquad a=10.72840 .
+ \end{aligned}
+\]
+The first responds to the fraction of fitted width saved by using the raw allowance. The second uses the pooled screening median of $\sqrt n R_n$ as a fixed constant. Neither changes $L$. Both additions vanish relative to the fitted multiplier at a fixed regular law.
+
+\footnoteinfo{\record{study/menu6.py}{Action definitions} \quad \record{study/screen.json}{Exact constant} \quad
+\record{parity/README.md}{R example} \quad Appendix A}
+\newpage
+\hd{03 \quad OBSERVABLE SELECTION}{Which intervals actually changed?}
+
+Using the relative endpoint on every sample succeeded only 79.60\% of the time on LN and 64.94\% on the bounded match. The gain required deciding \emph{when} to use it. We retained the six groups and twelve actions from the previous study. Every action fits the full sample. Each group uses its own probabilities for choosing an action.
+
+\sub{The group that produced almost all the saving}
+One group had all three of the following features. Moving from $U$ to $L$ increased width by at most 62.28\%. The original bootstrap allowance had clipped to zero. A single absolute centered pilot score exceeded 59.94\% of the Euclidean norm of the centered scores. The combination identifies samples in which one observation can strongly affect the correction.
+
+The relative policy used the relative endpoint with probability .8103 in this group and used the fitted-correlation endpoint otherwise. It used the relative endpoint nowhere else. The group accounted for 17.04\% of LN draws and 30.29\% of matched draws.
+
+\sub{Separating the outward move from reassignment}
+Hold the chosen label fixed but replace its allowance by $\min(b,U)$. This projection shows the direct effect of the permission to move outward. The remaining difference from the old policy measures the effect of assigning different labels within the old band.
+
+\begin{center}\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrr@{}}
+\toprule
+Relative policy versus old & LN & Bounded match\\\midrule
+Allowance above $U$ (\%) &32.12&50.39\\
+Different hull after projection (\%) &14.17&24.73\\
+Direct width change (SD)&$-1.580$&$-3.463$\\
+Reassignment (SD)&$+0.447$&$+0.661$\\
+\textbf{Total width change (SD)}&$\mathbf{-1.133}$&$\mathbf{-2.802}$\\
+Direct success change (percentage points)&$-0.301$&$-1.951$\\
+Total success change (percentage points)&$-0.055$&$-0.096$\\
+\bottomrule
+\end{tabular*}
+\end{center}
+
+On the bounded match, the outward move spent nearly two percentage points of reliability. Reassignment recovered most of that loss. A reduction of 2.80 SD in mean width included considerable savings on unusually wide intervals. Capping each width at 10 SD reduced the difference to 0.43 SD. Removing any single replication changed the original difference by less than 0.001 SD.
+
+\footnoteinfo{\record{study/policies.csv}{Frozen probabilities} \quad \record{study/cells.csv}{Group contributions}
+\quad \record{study/contrasts.csv}{Paired estimates} \quad \record{study/substitution.csv}{Label substitutions}}
+\newpage
+\hd{04 \quad COMPARISONS AT EQUAL RELIABILITY}{How much of the gap is recoverable?}
+
+The figure fixes both reliability requirements at 95\%. For each law, the oracle sees every successful hull along the permitted path. The observable rule uses the six fixed groups and a finite menu of fitted actions. We reoptimized both benchmarks on the evaluation samples to describe their potential.
+
+\begin{center}
+{\sffamily\small\textcolor{sea}{\rule{10pt}{7pt}} Oracle cost \qquad
+\textcolor{ink}{\rule{10pt}{7pt}} Additional cost of the observable rule}\par
+\vspace{6pt}
+\centerline{\input{study/decomposition.tex}}
+\end{center}
+{\small\color{slate}The end of each bar gives the estimated minimum for that class. The dark segment combines discretization, limited information and the shared choice rule. These fitted values are optimistic. The full profile has no fitted competitor in this experiment.\par}
+
+\sub{The primary comparison}
+Now require the old policies to reach the frozen relative policy's \emph{achieved} reliability in each population. Optimize over every randomization on the twelve old labels within the six original groups. The estimated cost was 10.237 SD against 7.454. A paired dual test yielded a simultaneous 95\% lower limit of \textbf{2.591 SD} on the saving. Against the old menu with the fitted-correlation action added, the corresponding lower limit was 2.570 SD.
+
+\sub{Could a finer old menu close the gap?}
+Every hull inside the old band is at least as wide as $H_n(U)$. Even without a reliability requirement, its mean width on the bounded match had a lower limit of 9.285 SD. The relative policy had a worst-law upper limit of 7.680 SD. These limits come from a separate retrospective analysis covering all six frozen policies.
+
+\boxx{The advantage over the rate policy remains unproved. At matched success the estimated optimum in the rate class was 7.285 SD. The lower limit on savings for the relative policy was negative. The simpler rate expansion deserves to remain a comparator.}
+
+\footnoteinfo{\record{study/oracle.csv}{Oracle costs} \quad \record{dual/bounds.csv}{Protected comparisons} \quad
+\record{dual/README.md}{Retrospective bounds} \quad Appendix E}
+\newpage
+\hd{05 \quad SIMULTANEOUS INFERENCE}{Which guarantees survive selection?}
+
+\sub{Content in a finite sample}
+With iid draws from a continuous law, the scan chooses $k$ so that with probability at least $\gamma$ every span of $k$ consecutive observations contains at least $c$ of the population. Each fitted hull contains such a span. Whenever the count exists, the content statement holds simultaneously for all allowances, even after selection.
+
+\sub{The joint event at a fixed population}
+Assume a finite second moment, continuous positive interior density on an interval support, fixed $e>0$ and a unique finite shortest feasible interval $I_*$. Take $1/2\le c<1$ and $1/2<\gamma<1$. Write $d_*=D_F(I_*)$, $s_p=\sqrt{c(1-c)}$ and $v$ for the population SD of the displacement score at $I_*$. The scan determines $z$ through $\sqrt n(k/n-c)\to s_p z$.
+
+At activity, $|d_*|=e$, the standardized mass error and oriented displacement error have limiting correlation $\rho=ce/(s_p v)$. Use
+\[
+ \widehat\rho=\min\{1-1/n,\ c|\widehat m-\bar Y|/(s_p\widehat v)\},\qquad
+ \Phi_2(z,\widehat\tau;\widehat\rho)=\gamma .
+\]
+Here $\Phi_2$ is the bivariate standard normal CDF. The common multiplier sets the correlation to zero. The fitted root uses the extra information in its sign and magnitude.
+
+\boxx{\textbf{Enlarged band.} Let $r_n\ge0$ tend to zero in probability. With $U^*=b_n((\widehat\tau-r_n)_+)$,
+\[
+ \liminf_n\Pr\{J_F(H_n(b))=1\ \text{for all }b\in[L,U^*]\}\ge\gamma .
+\]
+At a strictly active interior optimum the limit equals $\gamma$. With strict slack the limit equals $\Phi(z)$. Both proposed expansions qualify.}
+
+The proof localizes every fitted interval in the band near $I_*$. The two empirical score errors are then common to first order. The outermost allowance bounds the minimum inward adjustment for all choices. There is no independence assumption between the pilot and the selected fit.
+
+\sub{Why this result has limited reach}
+The joint result is pointwise and asymptotic. It supplies no threshold for $n$ and no finite-sample guarantee on displacement. Nonunique optima, shrinking allowances and changing tails require separate analysis.
+
+\footnoteinfo{\record{theory/guard.md}{Theorem A and exclusions} \quad \record{theory/constants.csv}{Numerical constants}
+\quad \record{theory/checks.py}{Independent checks} \quad Appendix A}
+\newpage
+\hd{06 \quad THE LOCAL LIMIT}{What must an observable rule spend?}
+
+Assume in addition that both endpoints are interior and the width increases strictly to first order when moving into the feasible set from the active edge. Let $A>0$ be the derivative of population width in that inward displacement direction times $v$. For a bounded multiplier $t$, the same-sample extra width satisfies
+\[
+ \frac{\sqrt n}{A}\{W_n(t)-W_n(0)\}=t+o_p(1).
+\]
+The limiting success probability for fixed $t$ is $g(t)=\Phi_2(z,t;\rho)$. Let $g(\tau)=\gamma$. Can a selector spend less than $\tau$ by reacting to the observations?
+
+\sub{Allow the population to be slightly different}
+For bounded smooth mean-zero $h$ let $dP_{n,h}\propto\exp(h/\sqrt n)\,dP$. Keep $e$ unchanged. Write $K_n(h)$ for the expected normalized extra width under this population. Let $D_m$ be increasing finite sets exhausting a countable dense family of such tangents, starting with zero.
+
+\boxx{\textbf{Sharp local cost.} Any sequence of rules on the fitted profile with limiting lower reliability at least $\gamma$ along every such fixed direction satisfies
+\[
+ \lim_{m\to\infty}\liminf_{n\to\infty}\max_{h\in D_m}K_n(h)\ge\tau .
+\]
+The fitted root attains the bound under a finite absolute moment of order $5/2$. With only finite variance, a rare range-based switch to raw suffices for attainment.}
+
+\sub{Why observing the data differs from observing the error}
+In the limit the procedure sees a Gaussian vector equal to an unknown shift plus noise. The noise determines success. Averaging over increasingly dispersed shifts makes the observed vector nearly uninformative about that noise. Strict concavity of $g$ then makes constant $\tau$ optimal. A separate equality argument shows that controlling the upper cost by $\tau$ along every fixed direction forces the multiplier to converge to $\tau$.
+
+A rule tailored to a single reference law can beat this cost there. In the LN Gaussian experiment, one such rule costs 0.362 against 1.682 at the reference and reaches 95\% success. A shift of $-0.25$ in the mean score reduces success to 49.92\%. Requiring performance at each fixed law alone misses this failure.
+
+\footnoteinfo{\record{theory/minimax.md}{Local minimax proof} \quad \record{theory/minimax-uniqueness.md}{Equality}
+\quad \record{local/README.md}{Gaussian checks} \quad Appendices B and C}
+\newpage
+\hd{07 \quad INTERPRETATION}{Why the finite-sample savings are larger}
+
+At the local scale the common action spends $At_0$ above the raw fit, whereas the fitted root spends $A\tau$. An oracle that knows the law can identify successes available for free and purchase the least expensive remaining successes. Its leading cost above raw is $A\int_0^\tau t\,g'(t)\,dt$.
+
+\begin{center}\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrr@{}}
+\toprule
+Coefficient of $1/\sqrt n$ in SD units & LN & Bounded match\\\midrule
+Common minus oracle &20.199&38.250\\
+Common minus fitted root &0.129&0.224\\
+Fitted root minus oracle &20.070&38.025\\
+Fraction recovered by fitted root &0.639\%&0.587\%\\
+\bottomrule
+\end{tabular*}
+\end{center}
+
+These are limits of scaled differences. They offer a poor numerical approximation at $n=500$. For example, the limit of $\sqrt n R_n$ on the bounded match is 23.60. Dividing by $\sqrt{500}$ would predict a fraction above one, although $R_n$ cannot exceed one.
+
+\sub{The endpoint and the learned rule behave differently}
+The two expanded endpoints approach the fitted multiplier. The policy can still choose tighter actions. At a fixed strictly active law, the group with low price, positive bootstrap allowance and low leverage eventually has probability tending to one. The relative policy in that group mixes common and a grid action. The latter tightens by order $n^{-1/4}$ and receives probability .502.
+
+Consequently the learned rule spends extra width on a slower scale than the local minimum. Its normalized root-$n$ cost diverges. The same conclusion holds for the rate policy. The local theorem identifies an attainable standard for comparison. It gives neither trained policy a claim to asymptotic efficiency.
+
+\sub{One observation can dominate expected width}
+For a Pareto tail of index $2<\alpha\le5/2$, a single observation of order $n$ can force a zero fitted allowance and a width of order $n$, even when the raw fit remains bounded. Its contribution to scaled expected cost can be of order $n^{5/2-\alpha}$. A finite variance suffices for the probability limit but can fail for expected cost.
+
+Switching to raw if the range exceeds $K e\sqrt n$ for fixed $K>0$ repairs the expectation argument. This is a theoretical construction. Its finite-sample reliability has not been established and it was excluded from the trained rules.
+
+\footnoteinfo{\record{theory/deployment.md}{Frozen-policy derivation} \quad \record{study/transfer_limits.csv}{Limits} \quad
+\record{theory/guard.md}{Pareto construction} \quad Appendices A and D}
+\newpage
+\hd{08 \quad TRANSFER AND RESEARCH DECISION}{Where the policy breaks down}
+
+A separate experiment used 2,000 samples in each of twelve settings without retraining. Six simultaneous lower limits cleared 95\% for the relative rule. Four upper limits fell below 95\%. Two settings remained unresolved.
+
+\begin{center}\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+&\multicolumn{2}{c}{Joint success (\%)}&\multicolumn{2}{c}{Mean width (SD)}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Bounded match & Old & Relative & Old & Relative\\\midrule
+$n=500$, .10 SD &97.88&97.22&10.39&7.39\\
+$n=5{,}000$, .10 SD &99.50&99.45&6.69&12.77\\
+$n=500$, .05 SD &85.05&71.70&13.27&10.64\\
+\bottomrule
+\end{tabular*}
+\end{center}
+
+\textbf{Larger sample.} All 2,000 matched draws entered the high-price, positive-bootstrap, low-leverage group. The relative policy picked $L$ instead of the old rule's interior grid point. The entire increase of 6.08 SD came from reassignment within the old band. No interval moved outward.
+
+\textbf{Smaller tolerance.} The group responsible for most savings on page 3 now accounted for 75.35\% of draws. Outward choices alone lost 13.40 percentage points of success compared with projection. This is a direct cost of the expansion.
+
+\textbf{Different tails.} In a rare-shift experiment even the enlarged band admitted a success on only 90.70\% of samples. Keeping $L$ while extending to $e$ raised that figure to 97.20\%. With a stretched lognormal tail and absolute $e=.50$, the expanded band admitted success on 98.50\% of draws but the policy achieved only 86.83\%.
+
+\boxx{\textbf{Recommendation.} Lead with the sharp cost of reliability on the fixed-count MTI profile and the distinction between attainable and observable decisions. Present the two-law result as evidence that selective expansion can matter at a given sample size. Keep the rate comparator. Neither frozen policy is ready for general use.}
+
+The proof builds on \href{https://arxiv.org/pdf/2301.06195}{Gaussian constraint calibration} and \href{https://www.jstor.org/stable/2958035}{two-dimensional location theory}. Priority for the particular MTI result remains open. The protocol, locks, proofs and replication commands are in the accompanying research record.
+
+\footnoteinfo{\record{stress/README.md}{Transfer tests} \quad \record{prior/README.md}{Literature audit} \quad
+\record{study/protocol.md}{Protocol} \quad \record{reproduce.sh}{Reproduction} \quad \record{README.md}{Repository guide}}
+\end{document}
