@@ -1,0 +1,245 @@
+\documentclass[11pt]{article}
+\usepackage[paperwidth=7.55in,paperheight=10.2in,left=.69in,right=.69in,top=.79in,bottom=.75in,headheight=15pt,headsep=16pt,footskip=26pt]{geometry}
+\usepackage{lmodern,amsmath,amssymb,microtype,booktabs,fancyhdr,tikz}
+\definecolor{ink}{HTML}{182E42}\definecolor{sea}{HTML}{006E69}\definecolor{copper}{HTML}{AE4A22}\definecolor{slate}{HTML}{496174}
+\usepackage[colorlinks=true,urlcolor=sea,linkcolor=sea,pdftitle={Constrained MTI: Priors and interval choice}]{hyperref}
+\pagestyle{fancy}\fancyhf{}\fancyhead[L]{\sffamily\small\bfseries\color{sea}RESEARCH REPORT}\fancyhead[R]{\sffamily\small\color{slate}Priors and interval choice \quad / \quad MTI}
+\fancyfoot[L]{\color{slate}\sffamily\footnotesize Stage 8 \quad \textbullet\quad December 2026}
+\fancyfoot[R]{\color{sea}\sffamily\small\bfseries\thepage\enspace / \enspace 8}
+\renewcommand{\headrulewidth}{.35pt}
+\setlength{\parindent}{0pt}\setlength{\parskip}{4.1pt}
+\newcommand{\E}{\mathbb E}\newcommand{\R}{\mathbb R}\newcommand{\I}{\mathbf1}
+\newcommand{\hd}[2]{{\sffamily\bfseries\small\color{copper}#1\par}\vspace{1pt}{\sffamily\bfseries\fontsize{22}{24}\selectfont #2\par}\vspace{3pt}}
+\newcommand{\sub}[1]{\par\vspace{4pt}{\sffamily\bfseries\color{sea}\large #1\par}\nopagebreak}
+\newcommand{\boxx}[1]{\par\begingroup\setlength{\fboxsep}{9pt}\colorbox{sea!7}{\parbox{\dimexpr\linewidth-18pt}{#1}}\par\endgroup}
+\newcommand{\refn}[1]{{\color{slate}\sffamily\footnotesize[#1]}}
+\newcommand{\src}[3]{\par\noindent\hangindent=19pt\makebox[19pt][l]{\color{sea}\bfseries #1}#2 \href{#3}{\textsf{Source}}}
+\usepackage{amsthm}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\Gn}{\mathbb G_n}
+\newcommand{\sd}{\sigma_D}
+\newcommand{\spm}{\sigma_p}
+\newcommand{\op}{o_{\mathsf P}}
+\newcommand{\Op}{O_{\mathsf P}}
+\newcommand{\proofs}{\textit{Proof.}\ }
+\linespread{1.065}\begin{document}\color{ink}\raggedbottom
+\setlength{\abovedisplayskip}{6pt}\setlength{\belowdisplayskip}{6pt}
+\newcommand{\record}[2]{\href{https://github.com/AntonioAPDL/RQR-GIBBS/blob/research/mti-stage8-bridge/docs/theory/constrained-mti/stage8-implementation/#1}{\textsf{#2}}}
+\newcommand{\footnoteinfo}[1]{\vfill{\footnotesize\color{slate}#1\par}}
+
+\hd{01 \quad RESEARCH DECISION}{When does a prior change an MTI?}
+A mean-tilted interval (MTI) specifies how far the mean within an interval may move from the overall mean at a given content. A Gaussian prior on the endpoints changes both the amount retained and the mean equation. Correcting both inputs recovers the empirical decision exactly. Keeping the original inputs leaves room for the prior to change the decision.
+
+\boxx{\textbf{Recommendation.} Use the constrained empirical interval to define the decision. Give its exact generalized Bayesian representation. Treat midpoint shrinkage as an option for selecting a width, with a separate evaluation of reliability.}
+
+\sub{A comparison at the same design target}
+We trained the three rules below to target 96\% joint success on two skewed populations and required independent evidence of at least 95\% on each. All three rules below passed. Widths are in population standard deviations (SD). Each bar shows the larger of the two mean widths. The tolerance was $0.10$ SD and $n=500$.
+
+\begin{center}
+\begin{tikzpicture}[x=1.43cm,y=.73cm,font=\sffamily\small]
+\foreach \x in {0,1,2,3,4,5,6}{\draw[slate!20] (\x,.3)--(\x,3.5);\node[below,text=slate] at (\x,.3){\x};}
+\foreach \y/\w/\lab/\col in {3/5.947/Empirical/ink,2/5.527/Midpoint prior/sea,1/5.532/Projected choice/copper}{
+\node[left] at (-.05,\y){\lab};
+\fill[\col] (0,\y-.22) rectangle (\w,\y+.22);
+\node[right,\col] at (\w,\y){\bfseries \w};}
+\end{tikzpicture}
+\end{center}
+The midpoint prior reduced the larger mean width by 7.1\%. A rule that used the prior to suggest a width, then chose an interval on the original empirical path, obtained nearly the same result. The experiment isolates a useful way to choose among widths. The projected rule still uses the prior's suggestion. Its success shows that these savings require little freedom to leave the empirical path in this experiment.
+
+\sub{The advantage depends on the tolerance}
+At $0.05$ SD the same prior at nominal zero tilt reduced joint success from 91.66\% to 88.27\% on the bounded population. Here omitting too much of the right tail made the retained mean too low. None of the fixed rules tested at that tolerance reached 95\% on either population.
+
+\footnoteinfo{The primary and follow-up experiments used independent simulation streams. Page 6 gives the fixed-rule results and page 7 the shared-policy comparison. The proof appendix gives the formal hypotheses.}
+\newpage
+\hd{02 \quad THE DECISION}{Three different meanings of content}
+For an interval $I=[L,U]$ and an independent draw $Y$ from the population, write
+\[
+ p(I)=P(Y\in I),\qquad D(I)=\E[Y\mid Y\in I]-\E Y.
+\]
+We seek the shortest interval with $p(I)\ge c$ and $|D(I)|\le e$. At $e=0$, a fixed-content interval preserving the population mean is the MPI. The tolerance $e$ is supplied in response units. Joint reliability describes how often a procedure meets both requirements over repeated samples.
+
+\sub{The empirical rule}
+Sort the $n$ observations. Slide a window of weight $k$ along the sorted observations, allowing partial weight at either end. For weights $w_i$ in the window its displacement is
+\[
+ \delta=k^{-1}\sum_i w_i x_i-\bar x.
+\]
+Among windows with $|\delta|\le b$, return the shortest closed interval containing their positive weights, resolving tied widths to the left. The internal allowance $b$ may be smaller than the scientific tolerance $e$. Varying $b$ from zero to $e$ gives the empirical path.
+
+\begin{center}\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lp{3.94in}@{}}
+\toprule
+Quantity & Role\\\midrule
+$k$ & Fractional weight fixed by the analyst's count design.\\
+$N(I)$ & Number of observations in the returned closed interval. A fractional endpoint counts as one observation.\\
+$p(I)$ & Probability that an independent draw falls inside the returned interval, conditional on the fitted interval.\\\bottomrule
+\end{tabular*}
+\end{center}
+
+\sub{A fractional window}
+For observations $0,1,4,7$ the sample mean is 3. With $k=2$, weights $(0,5/6,1,1/6)$ sum to two and give the same mean. The tight interval $[1,7]$ contains three observations, whose unweighted mean is 4. Thus zero fractional displacement is compatible with a nonzero shift in the closed sample.
+\sub{Why a count gives protection after selection}
+Let $A_n(k,c)$ be the probability that no interval of length $c$ contains $k$ of $n$ independent uniform draws on $[0,1]$. Choose the least $k$ with $A_n(k,c)\ge .95$. The probability integral transform gives simultaneous protection for every closed interval containing at least $k$ observations. A failure of population content would put those observations in a probability span smaller than $c$.
+
+\boxx{For $c=.90$ this gives $k=467$ at $n=500$ and $4555$ at $n=5000$. The count protects content after selection. The population mean requirement needs its own analysis.}
+\footnoteinfo{See the \href{https://github.com/AntonioAPDL/RQR-GIBBS/blob/research/mti-stage8-bridge/docs/theory/constrained-mti/stage2/scan.md}{scan calculation} and Appendix A for the assumptions on observations, ties and endpoints.}
+\newpage
+\hd{03 \quad EXACT REPRESENTATION}{The two adjustments}
+Write $s=L+U$, $v=LU$, $\ell=nq$ and $r_i=(x_i-L)(x_i-U)$. Up to constants the empirical loss at input tilt $d$ is
+\[
+ F(\ell,d)=\sum_i(-r_i)_+ +\ell v-\ell(\bar x+d)s.
+\]
+For independent Gaussian roots of common mean $a$ and precision $\lambda$, use a generalized posterior proportional to $\exp(-\omega F)\pi$ in ordered endpoint measure. Put $t=\lambda/\omega$. The mode minimizes $F+t(s^2/2-as-v)$. Its equations are
+\[
+ \sum w_i=\ell-t,\qquad \sum w_i x_i=\ell(\bar x+d)-t(s-a).
+\]
+Weights are one inside, zero outside and between zero and one at the endpoints. These equations certify global optimality by convexity in $(s,v)$.
+
+\sub{Exact correspondence}
+Suppose the observations are distinct, $2\le k<n$ is an integer and $0<t<n-k$. If the empirical interval at $(k,\delta)$ has sum $s_*$, choose
+\[
+ \boxed{\ q^*=\frac{k+t}{n},\qquad
+ d^*=\frac{k\delta+t(s_*-a-\bar x)}{k+t}.\ }
+\]
+Subtracting $F(k,\delta)$ from the new penalized objective leaves $t(s-s_*)^2/2$ plus a constant. This preserves the empirical minimum. Conversely each mode at $\ell=k+t$ is an empirical minimizer at
+\[
+ \delta_{\rm eff}=\{(k+t)d-t(s-a-\bar x)\}/k.
+\]
+Thus filtering modes by $|\delta_{\rm eff}|\le b$ gives the same set of pairs as the empirical search. The narrowest choices agree at every $b$ with matching tie rules. Appendix A computes the full input band from its two edges, before selecting the winner.
+
+The distinction is consequential. At compensated mass, an unchanged input band $|d|\le b$ imposes
+\[
+ |k\delta_{\rm eff}+t(s-a-\bar x)|\le(k+t)b .
+\]
+The allowed displacement now depends on the two endpoints. A positive endpoint sum far above $a+\bar x$ moves the effective tilt to the left.
+\sub{Why this is a generalized Bayesian representation}
+At fixed inputs the update combines a prior and an exponential loss. The matching tilt depends on the data. It gives a representation of the decision, with no posterior learning of the tilt. A grid of preset tilts can omit the matching value. A separate probability screen can also remove the winner.
+\footnoteinfo{The result extends to convex penalties $h(s)-tv$ in Appendix A. Mass compensation has a precedent in Pouplin et al.\ (2024), Theorem 3.4. See Appendix E for the scope of the comparison.}
+\newpage
+\hd{04 \quad DEFAULT PRIORS}{What happens if we keep the inputs?}
+Consider $x=(10,11,12,13)$, $k=2$, prior center zero and nominal tilt zero. The middle pair has mean 11.5, exactly the full mean. Every pair of roots in $[10,11]\times[12,13]$ minimizes the empirical loss. The narrowest interval is $[11,12]$.
+
+\begin{center}\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+Fit & $\ell$ & Input tilt & Narrowest mode\\\midrule
+Flat roots & 2 & 0 & $[11,12]$\\
+Gaussian, $t=1/4$ & 2 & 0 & $[8,11]$\\
+Compensated mass & $9/4$ & 0 & $[8.5,11]$\\
+Both adjustments & $9/4$ & $23/18$ & $[11,12]$\\
+Diffuse, $0<t<1/6$ & 2 & 0 & $[10,12]$\\\bottomrule
+\end{tabular*}
+\end{center}
+The diffuse prior selects the point of the minimizing rectangle nearest its center. Its limiting width is two, twice the empirical minimum. This is a fixed-sample effect of a tie. The input $23/18$ also shows why restricting the adjusted tilt to the ordinary feasible range at the new mass can invalidate the correspondence.
+
+\sub{Can a proper prior preserve every empirical answer?}
+No fixed, positive, finite proper density on the entire ordered plane can preserve every tight empirical zero-tilt fit at the same inputs for every distinct sample. The proof compares nested candidate intervals as a fractional endpoint weight goes to zero or one. For $n\ge k+2$ these comparisons force the density to be constant. The case $n=k+1$ uses a separate argument.
+
+A flat weight in ordered roots gives the empirical modes. Its posterior is proper exactly when the requested weight and weighted sum lie in the interior of the feasible moment polygon. Extreme tilts can violate this condition. A proper uniform prior on a prespecified bounded support preserves tight empirical solutions within that support.
+
+\sub{A default for the decision}
+If a bounded support is scientifically justified, a flat plateau covering it gives a proper alternative. In an unrestricted model, compute the empirical fit directly and choose a proper prior for a separate generalized posterior when wanted. The reference measure matters because modes change with the density coordinates.
+\sub{Reference measures}
+The location-scale Haar weights $1/(U-L)$ and $1/(U-L)^2$ both give infinite posterior mass near collapsed intervals. A formal Godambe volume depends on features of the population beyond the two endpoints. Choosing it requires additional modeling or nuisance estimation.
+\footnoteinfo{Appendices A and D provide the converse, propriety test and covariance calculations.}
+\newpage
+\hd{05 \quad ASYMPTOTIC AGREEMENT}{Close endpoints can still differ}
+Consider an interior fixed target with positive, continuous endpoint densities, finite second moment and a unique population window $[L,U]$. Let $W=U-L$ and $k/n\to c$. For fixed Gaussian priors and unchanged nominal tilt, the two endpoint differences relative to the empirical fit are uniformly $O_p(\log n/n)$ on regular compact target sets. They disappear on the root-$n$ scale.
+
+\sub{The probability of exactly the same pair}
+At a fixed tilt $d$, let E denote the empirical pair, G the Gaussian mode at $\ell=k$, and M the mode at $\ell=k+t$. Under Appendix C's density assumptions,
+\[
+\begin{aligned}
+ \lim P(\mathrm{G}=\mathrm{E})
+ &=\left[1-\frac{t}{W}\{\max(0,U-a)-\min(0,L-a)\}\right]_+,\\
+ \lim P(\mathrm{M}=\mathrm{E})
+ &=\left[1-\frac{t}{W}|\mu+d+a-L-U|\right]_+ .
+\end{aligned}
+\]
+An empirical fit typically has two fractional endpoints. The upper endpoint's weight is asymptotically uniform. The prior shifts both weights. Exactly the same roots remain optimal if the shifted weights stay within their capacities, apart from negligible boundary cases.
+
+\begin{center}\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+&\multicolumn{2}{c}{G equals E}&\multicolumn{2}{c}{M equals E}\\
+& Limit & Observed & Limit & Observed\\\midrule
+Normal & .750 & .727 & 1.000 & .997\\
+Exponential & .745 & .749 & .804 & .810\\
+Lognormal & .748 & .761 & .768 & .779\\\bottomrule
+\end{tabular*}
+\end{center}
+These are fixed-input checks with $k=.9n$, $d=a=0$, $t=.25$ and 1,000 samples per law at $n=128{,}000$. Exact membership of the pair and the weight criterion agreed in all 72,000 comparisons across sample sizes and prior schedules.
+
+\sub{A caution about the upper tail}
+A one-rank change can move an endpoint far in a low-density tail. For the lognormal, the average maximum endpoint difference between G and E multiplied by $\sqrt n$ fell from 49.03 at $n=500$ to 1.20 at $128{,}000$. A growing precision of order $\sqrt n$ can even introduce first-order drift.
+\footnoteinfo{Appendix B gives the profile and expected-width results. Appendix C gives the fixed-tilt proof. See also the \record{rates/README.md}{endpoint plots}.}
+\newpage
+\hd{06 \quad FIXED RULES}{When shorter intervals lose reliability}
+Let $Z$ be standard normal. We compared $\exp(1.25Z)$ with $\exp(hZ)$ conditional on $Z<3.5$, choosing $h$ to match skewness. This controls one aspect of asymmetry while allowing very different upper tails. At $n=500$ we used 435,987 fresh samples per law, paired across rules. Population probabilities and truncated means were computed for each returned interval.
+
+\sub{Zero nominal tilt, scientific tolerance $0.05$ SD}
+E, G and M are defined on page 5. C uses the compensated mass and quadruples the precision on the midpoint while keeping the width penalty unchanged. All Gaussian fits here are centered at zero with $t=.25$. The stronger penalty changes $h'(s)$ from $.25s$ to $.625s$ in Appendix A's notation.
+
+\begin{center}\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+&\multicolumn{2}{c}{Bounded match}&\multicolumn{2}{c}{Lognormal}\\
+Rule & Joint & Width & Joint & Width\\\midrule
+E \quad Empirical & 91.66\% & 13.54 & 93.76\% & 9.38\\
+G \quad Gaussian & 90.30\% & 13.08 & 92.71\% & 8.62\\
+M \quad Mass correction & 90.35\% & 13.10 & 92.76\% & 8.65\\
+C \quad Stronger midpoint & 88.27\% & 11.32 & 90.97\% & 7.57\\\bottomrule
+\end{tabular*}
+\end{center}
+Relative to E, C lost 3.39 percentage points on the bounded match and 2.80 on the lognormal. The simultaneous paired intervals for those losses were $[3.28,3.50]$ and $[2.70,2.90]$ points. On the bounded match, insufficient content occurred in about 0.48\% of fits for both E and C. A retained mean below the allowed range rose from 7.94\% to 11.36\%.
+
+\sub{What changes at $0.10$ SD?}
+At zero allowance, E and C both exceeded 99\% joint success on both laws. The standalone fitted-correlation allowance then proved too liberal. It gave 85.88\% and 89.17\% for E, and 84.55\% and 87.60\% for C. Comparing just one of these choices gives little information about the best width attainable at a common reliability target.
+
+At $n=5{,}000$ and $0.05$ SD, both E and C at nominal tilt zero achieved about 99.5\% on each skewed law in the smaller secondary study. The difficulty at 500 therefore depends on sample size as well as the permitted shift.
+\footnoteinfo{The \record{study/protocol.md}{primary protocol} assigns .025 Monte Carlo error to 32 exact binomial intervals and .025 to 24 paired contrasts using discordant counts. Additional laws, larger samples and prior sensitivities are descriptive. Widths are in SD units.}
+\newpage
+\hd{07 \quad INDEPENDENT TEST}{Can the empirical path recover the gain?}
+After the fixed-rule comparison we added a test at $0.10$ SD. Each rule uses the same six groups of samples, defined using observable width, bootstrap and influence diagnostics from Stage 6. With 12,000 training samples per law we minimized the larger mean width subject to 96\% success on each law. We froze the probabilities and evaluated the same policy on both laws using 40,000 new samples per law.
+
+\sub{A control for the source of the improvement}
+For each of C's 17 candidates we found the interval on the empirical path with width closest to that candidate. The projected policy could choose among those intervals and the original E menu. It uses the prior calculation for guidance while returning an ordinary empirical hull. The combined policy can choose from E, G, M and C directly.
+
+\begin{center}\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+&\multicolumn{2}{c}{Bounded match}&\multicolumn{2}{c}{Lognormal}&Lower\\
+Policy & Joint & Width & Joint & Width & limit\\\midrule
+Stage 6 Rate & 97.04\% & 7.224 & 96.88\% & 5.780 & 96.58\%\\
+Empirical E & 95.53\% & 5.947 & 95.58\% & 5.111 & 95.18\%\\
+Gaussian G & 95.74\% & 5.817 & 95.71\% & 4.989 & 95.36\%\\
+Compensated M & 95.77\% & 5.812 & 95.70\% & 5.024 & 95.35\%\\
+Midpoint C & 95.74\% & 5.527 & 95.67\% & 4.785 & 95.32\%\\
+Projected & 95.66\% & 5.532 & 95.66\% & 4.819 & 95.31\%\\
+Combined & 95.62\% & 5.522 & 95.67\% & 4.776 & 95.26\%\\\bottomrule
+\end{tabular*}
+\end{center}
+Mean widths are in SD. The last column is the smaller of the two simultaneous one-sided Monte Carlo lower limits for that policy. Every policy cleared 95\%. The fixed Stage 6 Rate control used its earlier training target and achieved higher reliability. Widths in that row are not directly comparable at equal success.
+
+\boxx{On the bounded match C saved $0.420$ SD relative to E (paired SE $0.008$). Projection saved $0.415$ SD (SE $0.007$). Their proximity suggests that the additional width choices account for much of the gain. We did not test equivalence of the two policies.}
+A projected interval can differ from the prior mode in both location and content. The selected candidates remain subject to the same $k$ floor. A study on other tails and tolerances would be needed before recommending a trained rule.
+\footnoteinfo{The \record{study/shared_protocol.md}{second protocol} gives a separate 95\% simultaneous family over 14 success rates using a bounded-variable Chernoff inequality. These bounds concern the two simulated populations conditional on training. They do not certify reliability on a new population.}
+\newpage
+\hd{08 \quad IMPLICATIONS FOR THE ARTICLE}{Which claims survive?}
+\sub{The finite-sample claim}
+After both adjustments the paths are identical, so the same selection rule and pilot give exactly the same joint success and width. Even without tilt adjustment, a narrowest compensated mode has $k$ or $k+1$ observations for distinct samples. With $k+2$, both endpoints would have weight zero and could move inward equally at fixed sum. The same count bounds hold for G when $0<t<1$. Thus the count-based content guarantee and the applicable Stage 7 count restrictions remain relevant.
+
+\sub{The local limitation}
+Near the MPI let $\sqrt n e_n/v_D\to r$, where $v_D$ is the SD of the displacement influence function, and $\sqrt n(k/n-c)/\sqrt{c(1-c)}\to z$. For fixed priors in Appendix B, the sharp limiting worst-case reliability over the specified local alternatives remains
+\[
+ \Phi(z)\{2\Phi(r)-1\}.
+\]
+A growing prior can shift the attainable displacements. At $z=2.588$, $r=1.5$ and positive width slope, a shift of $0.75$ in standardized units raises the success limit for an oracle knowing the law from 92.73\% to 97.08\%. The best shared local limit stays at 86.22\%. Evaluating a selector with knowledge of the truth would overstate what the analyst can do.
+
+\sub{The posterior claim}
+For regular interior inputs and fixed precision, the total variation distance to the flat-root update is $O_p(n^{-1/2})$ with unchanged Gaussian inputs and $O_p(n^{-1})$ after both adjustments. These are statements about parameter posteriors. At zero tilt for a unimodal density with the mode inside the MPI and regular endpoints, a scalar learning rate cannot match the full sampling covariance. Posterior uncertainty after selection remains open.
+
+\sub{The historical procedure}
+The corrected calculation recovered all 3,004 empirical zero-allowance solutions on archived samples. The original content grid and Dirichlet process screen define a different procedure. Among 17 reconstructed menus, exact optimization kept all winning indices, but switching the screen to the count gate changed one. These overlapping samples do not measure population reliability.
+
+\footnoteinfo{Keep the exact decision theorem and the distinction between content and joint reliability in the main paper. Place prior sensitivities and posterior comparisons in the supplement. See the \record{history/README.md}{historical audit} and \record{prior/sources.md}{literature review}.}
+\end{document}

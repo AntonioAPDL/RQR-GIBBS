@@ -1,0 +1,25 @@
+\subsection{\sffamily\color{sea}Independent optimization checks}
+The tests use three computations. The first solves the ordered slice equations. The second enumerates active faces of the linear and quadratic pieces of the objective in the sum and product coordinates. The third is the compiled floating-point solver used for large simulations. It enumerates the two families of rank knots and the segments between them.
+
+The rational audit includes each subset of $\{-4,\dots,4\}$ of size four through eight. Each distinct data vector is paired with every integer $k$ from two through $n-1$. The grid is deterministic. Its disagreement counts depend on where the tests were placed.
+
+\begin{center}
+\begin{tabular*}{.95\linewidth}{@{\extracolsep{\fill}}lr@{}}
+\toprule
+Check & Number \\ \midrule
+Distinct data vectors & 381\\
+Sample and mass pairs & 1,200\\
+Independent face and slice comparisons & 270,992\\
+Tied optimizer sets & 17,960\\
+Pointwise reindexing checks & 73,174\\
+Transformed band comparisons & 64,218\\
+Changes under unchanged nominal bands & 27,540\\
+Modes attaining the $k+2$ upper bound before minimizing width & 3,006\\
+\bottomrule
+\end{tabular*}
+\end{center}
+The independent optimizers agreed on every comparison. All reindexed bands preserved the empirical decision. The modes with two extra observations all lost the width comparison to another mode. This last check distinguishes the count bound for arbitrary modes from the bound for the specified narrowest mode.
+
+The simulation solver matched all 816 test cases exported from the exact program. A separate comparison applied the two-boundary construction to 576 simulated bands in the pilot and checked the empirical formulation of the nominal midpoint restriction on the same bands. All comparisons passed. The checks on random inputs use numerical tolerances. Repeated samples at different allowances are paired, so these counts are not independent replications of a statistical event.
+
+The code and the inputs for these checks are in the validation and study directories of the Stage 8 branch. The main simulation report describes independent inference for population performance.
