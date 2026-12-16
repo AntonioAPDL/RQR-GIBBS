@@ -1,0 +1,7 @@
+family,goal,level,N,witness_sample,lower,limiting_cost_law,limiting_action,max_clips
+guarded,matched,0.005,20000,1.93909569965,1.77337154406,Matched,common,0
+guarded,target95,0.00166666666667,20000,1.33864467991,1.13009260265,Matched,common,0
+controls,matched,0.005,20000,2.19406299381,2.06207213209,Matched,common,0
+controls,target95,0.00166666666667,20000,1.53325458295,1.35425662284,Matched,common,0
+dense,matched,0.005,20000,0.78106986837,0.584806536477,Matched,grid3,0
+dense,target95,0.00166666666667,20000,0.191715085302,0.0460760655796,Matched,grid5,0

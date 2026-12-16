@@ -32,10 +32,16 @@ def check(d):
         assert np.all(y[a+'_W95'].fillna(np.inf)<=y[b+'_W95'].fillna(np.inf)+1e-9)
     def verify_ci(r,lo,hi):
         assert np.all((lo>=0)&(hi<=1)&(lo<=r)&(r<=hi))
-        for t in [lo,hi]:
+        # CSV values have 10 significant digits. Check a rounding interval
+        # in probability units because the KL derivative diverges near 1.
+        for t,sign in [(lo,-1),(hi,1)]:
             use=(t>0)&(t<1)
-            dev=kl_div(r[use],t[use])+kl_div(1-r[use],1-t[use])
-            assert np.max(abs(2000*dev-log(2*41*8/.05)))<1e-4
+            err=6e-11
+            def dev(sh):
+                x=np.clip(r[use]-sh*sign,0,1)
+                p=np.clip(t[use]+sh*sign,0,1)
+                return 2000*(kl_div(x,p)+kl_div(1-x,1-p))-log(2*41*8/.05)
+            assert np.all(dev(-err)<=0) and np.all(dev(err)>=0)
     # The iid success probability is a convex combination of conditional probabilities.
     def mixture(df,r,lo,hi):
         verify_ci(df[r],df[lo],df[hi])

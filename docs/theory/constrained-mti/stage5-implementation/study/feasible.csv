@@ -1,0 +1,11 @@
+law,method,rate,side,bound
+LN,lower,0.99375,lower,0.991757788705
+LN,zero,0.99375,lower,0.991757788705
+LN,adaptive,0.968074830856,upper,0.971957301612
+LN,dense_adaptive,0.967951494314,upper,0.971841554265
+LN,common,0.89385,upper,0.900800900655
+Matched,lower,0.9948,lower,0.99296551584
+Matched,zero,0.9948,lower,0.99296551584
+Matched,adaptive,0.971564192419,upper,0.9752249247
+Matched,dense_adaptive,0.970957550912,upper,0.974657856388
+Matched,common,0.86145,upper,0.869274010861

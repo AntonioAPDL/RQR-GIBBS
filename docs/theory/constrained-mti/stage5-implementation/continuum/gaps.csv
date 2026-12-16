@@ -1,0 +1,5 @@
+policy,goal,price,relaxed_estimate,lower,limiting_law,limiting_action,max_tail_count
+C,matched,30,0.733895570046,0.63815201146,Matched,bin125,0
+C,target95,21,0.167176154678,0.0865506231641,Matched,bin160,1
+E,matched,28,1.07829039091,0.998055330668,Matched,bin129,0
+E,target95,21,0.555386384565,0.475142650871,Matched,bin160,1
