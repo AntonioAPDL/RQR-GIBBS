@@ -1,0 +1,246 @@
+\documentclass[11pt]{article}
+\usepackage[paperwidth=7.55in,paperheight=10.2in,left=.69in,right=.69in,top=.79in,bottom=.75in,headheight=15pt,headsep=16pt,footskip=26pt]{geometry}
+\usepackage{lmodern,amsmath,amssymb,microtype,booktabs,fancyhdr,tikz}
+\definecolor{ink}{HTML}{182E42}\definecolor{sea}{HTML}{006E69}\definecolor{copper}{HTML}{AE4A22}\definecolor{slate}{HTML}{496174}
+\usepackage[colorlinks=true,urlcolor=sea,linkcolor=sea,pdftitle={Constrained MTI: joint reliability after selection}]{hyperref}
+\pagestyle{fancy}\fancyhf{}\fancyhead[L]{\sffamily\small\bfseries\color{sea}RESEARCH REPORT}\fancyhead[R]{\sffamily\small\color{slate}Joint reliability \quad / \quad MTI}
+\fancyfoot[L]{\color{slate}\sffamily\footnotesize Stage 4 \quad \textbullet\quad December 2026}
+\fancyfoot[R]{\color{sea}\sffamily\small\bfseries\thepage\enspace / \enspace 7}
+\renewcommand{\headrulewidth}{.35pt}
+\setlength{\parindent}{0pt}\setlength{\parskip}{4.1pt}
+\newcommand{\E}{\mathbb E}\newcommand{\R}{\mathbb R}\newcommand{\I}{\mathbf1}
+\newcommand{\hd}[2]{{\sffamily\bfseries\small\color{copper}#1\par}\vspace{1pt}{\sffamily\bfseries\fontsize{22}{24}\selectfont #2\par}\vspace{3pt}}
+\newcommand{\sub}[1]{\par\vspace{4pt}{\sffamily\bfseries\color{sea}\large #1\par}\nopagebreak}
+\newcommand{\boxx}[1]{\par\begingroup\setlength{\fboxsep}{9pt}\colorbox{sea!7}{\parbox{\dimexpr\linewidth-18pt}{#1}}\par\endgroup}
+\newcommand{\refn}[1]{{\color{slate}\sffamily\footnotesize[#1]}}
+\newcommand{\src}[3]{\par\noindent\hangindent=19pt\makebox[19pt][l]{\color{sea}\bfseries #1}#2 \href{#3}{\textsf{Source}}}
+\usepackage{amsthm}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\Gn}{\mathbb G_n}
+\newcommand{\sd}{\sigma_D}
+\newcommand{\spm}{\sigma_p}
+\newcommand{\op}{o_{\mathsf P}}
+\newcommand{\Op}{O_{\mathsf P}}
+\newcommand{\proofs}{\textit{Proof.}\ }
+\linespread{1.065}\begin{document}\color{ink}\raggedbottom
+\setlength{\abovedisplayskip}{6pt}\setlength{\belowdisplayskip}{6pt}
+\newcommand{\record}[2]{\href{https://github.com/AntonioAPDL/RQR-GIBBS/blob/research/mti-stage4-reliability/docs/theory/constrained-mti/stage4-implementation/#1}{\textsf{#2}}}
+\newcommand{\footnoteinfo}[1]{\vfill{\footnotesize\color{slate}#1\par}}
+\newcommand{\prob}{\mathbb P}
+
+\newcommand{\pp}{\mathbb P}
+\newcommand{\given}{\,\vert\,}
+\newcommand{\note}[1]{{\small\color{slate}#1\par}}
+\hd{01 \quad DECISION}{Joint reliability of mean-tilted intervals}
+An interval can contain 90\% of a population and still lose much of its mean by omitting a thin upper tail. We ask how often a fitted interval retains both the required probability and a representative mean, and what it costs to do so.
+
+Given a law $F$ with mean $\mu$, let $p(I)=P_F(X\in I)$ and $D(I)=\E_F[X\mid X\in I]-\mu$. The population decision minimizes interval width subject to $p(I)\ge c$ and $|D(I)|\le e$. Its sample analogue uses a count $k$ and an empirical allowance $b$. \emph{Joint success} is the event that the reported interval meets both population requirements. Its probability refers to repeated training samples.
+
+\boxx{\textbf{Recommendation.} Center the article on the constrained decision, exact empirical solution and limits to joint inference. Keep the finite-sample claim for content. Present the mean adjustments as pointwise asymptotic procedures.}
+
+\sub{The main comparison}
+On 2,000 fresh samples of size 500 from a lognormal law with log SD 1.25, we required $c=.90$, $e=.10\sigma$ and targeted 95\% joint success. The analyst received the absolute allowance. Only the last row below also used the population variance.
+
+\begin{center}\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+ & Joint \% & 95\% interval & Mean width & Median\\
+\midrule
+Unadjusted MTI &45.95 &43.75--48.16&2.95&2.54\\
+Common adjustment &89.90 &88.50--91.19&6.64&4.11\\
+Bootstrap adjustment &94.60 &93.52--95.55&8.35&5.36\\
+Zero fractional tilt &99.35 &98.89--99.65&9.29&6.70\\
+Known variance &98.35 &97.69--98.86&5.66&4.52\\
+\bottomrule
+\end{tabular}
+\end{center}
+\note{Widths are in population SDs. Intervals describe pointwise Monte Carlo uncertainty. Zero tilt enforces sample balance and is evaluated against the positive population allowance.}
+
+\sub{Three ways joint success can fail}
+Some samples admit no feasible interval under the count and range restrictions. Even when a successful choice exists, the observations may reveal too little about an unseen tail to identify it. Finally, estimating the displacement error from the same data can underestimate the adjustment precisely when it is most needed. The next pages separate these three mechanisms.
+
+\footnoteinfo{15 December 2026 \quad / \quad \record{README.md}{Research record} \quad / \quad \record{study/protocol.md}{Frozen comparison} \quad / \quad \record{study/cells.csv}{Results}.\\
+Development study. The manuscript, application and historical fits are unchanged.}
+
+\newpage
+\hd{02 \quad FEASIBILITY}{Can any interval in the sample succeed?}
+Assume iid observations, finite mean, an atomless law with interval support and a continuous strictly increasing quantile $Q$. Let $U_1<\cdots<U_n$ be the ordered probability ranks, $L=U_1$ and $V=U_n$. For a population window $(l,v)$ on the rank scale write
+\[
+ d(l,v)=\frac{1}{v-l}\int_l^v (Q(t)-\mu)\,dt .
+\]
+Require the interval to lie in the observed range and contain at least $k$ points. Allow its endpoints to lie between observations. If $V-L<c$ there is no solution. Otherwise the greatest and least possible displacements are
+\[
+ \begin{aligned}
+ D_{\max}&=d\big(\min(V-c,U_{n-k+1}),V\big),\\
+ D_{\min}&=d\big(L,\max(L+c,U_k)\big).
+ \end{aligned}
+\]
+Indeed the mean increases in each endpoint. For the maximum, take the rightmost endpoint and move the left end as far right as the mass and count allow. Reverse the construction for the minimum. Both intervals expand continuously to the full range while preserving both lower bounds.
+
+\boxx{\textbf{Sharp criterion.} A successful interval exists exactly when the span reaches $c$ and $D_{\min}\le e$, $D_{\max}\ge-e$. Its probability $H_k$ is attainable if the law is known and endpoints may interpolate. It bounds the success of every such fitted rule.}
+
+\sub{How the article designs divide}
+Conditionally on the maximum, the other ranks are uniform order statistics below it. This reduces each one-sided failure probability to a one-dimensional integral with a binomial tail. We bounded these integrals by directed arithmetic. For endpoints restricted to observations, explicit constructions resolved the remaining cases.
+\begin{center}\small
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Allowance & $.05\sigma$ & $.10\sigma$ & $.20\sigma$\\
+\midrule
+Below 95\% even with knowledge of $F$ &39&27&3\\
+Full sample range below 95\% &43&27&3\\
+\bottomrule
+\end{tabular}
+\end{center}
+Each column covers 108 law--design combinations. At $.10\sigma$, the exclusions are all twelve at $(50,.90)$, six at $(100,.90)$ and nine at $(100,.95)$. The remaining 81 admit at least the full range. At $.05\sigma$, trimming rescues four designs for a selector that knows $F$. Extrapolation changes the problem.
+\footnoteinfo{\record{feasibility/README.md}{Proof and numerical enclosures} \quad / \quad \record{feasibility/bounds.csv}{324 classifications}. The scan protects all qualifying intervals against insufficient content. Here the question is whether even one qualifying interval meets both constraints.}
+
+\newpage
+\hd{03 \quad INFORMATION}{The direction of an unseen tail}
+A successful choice can exist for each of two populations while no single procedure can attain 95\% for both. Consider a pair of smooth distributions, indexed by a sign $s$,
+\[
+ F_s=(1-w)N(0,1)+w N(sm,1),\qquad s\in\{-1,1\}.
+\]
+The means are $\pm wm$. Both variances equal $\sigma^2=1+w(1-w)m^2$. Tell the analyst both distributions and the true variance, withholding only the sign.
+
+\sub{Why the sample may not distinguish them}
+Use identical standard normals $Z_i$ and Bernoulli indicators $J_i$ in the two samples $X_i^s=Z_i+smJ_i$. Give a randomized rule identical random draws. On the event $A$ that all $J_i=0$ and all $|Z_i|\le6$, the observed samples are identical. Any interval inside the sample range must then lie in $[-6,6]$.
+
+For the two designs below, either the interval has too little mass under at least one law or its conditional means under the two laws differ by less than $24w\,10^{-35}/c$. The latter follows from a Gaussian tail bound on the remote components. Yet the required mean bands are separated by $2(wm-e)>24w\,10^{-35}/c$. At least one population must fail on $A$.
+
+\boxx{For \textbf{every} rule confined to the observed range, even one that ignores the empirical count, the smaller joint success probability satisfies
+\[
+ \min_s \pp_s(\text{success})\le 1-\tfrac12\big[(1-w)(1-2\Phi(-6))\big]^n .
+\]}
+
+\begin{center}\small
+\begin{tabular}{@{}rrrrrrr@{}}
+\toprule
+$n$ & $k$ & $w$ & $m$ & $e/\sigma$ & Known sign, at least & Unknown, at most\\
+\midrule
+200&191&.011&29&.10&96.74\%&94.53\%\\
+500&467&.004&24&.05&96.34\%&93.27\%\\
+\bottomrule
+\end{tabular}
+\end{center}
+For the positive sign use $[X_{(j)},X_{(n)}]$ with $j=8$ or $11$, respectively. Reflect for the negative sign. Binomial order-rank bounds certify the known-sign bounds. These are bounds on probabilities, independent of simulation error. Both laws satisfy the same variance constraint. More accurate estimation of this variance alone cannot resolve the unknown direction.
+\footnoteinfo{\record{stress/barrier.md}{Two-law proof} \quad / \quad \record{stress/barrier.py}{Rational bounds} \quad / \quad \record{stress/pair.csv}{Coupled simulation}. The argument uses a classical two-point construction. The particular MTI examples and numerical inequalities are research calculations.}
+
+\newpage
+\hd{04 \quad INFERENCE}{What the bootstrap estimates}
+Sort the observations and slide a window of mass $k$ along their ranks, assigning fractional weight at its edges. The fit chooses the narrowest closed hull whose weighted mean is within $b$ of the sample mean. The scan count $k$ is fixed by $n,c$ and the confidence $\gamma$. This protects content simultaneously over eligible hulls. Closed membership can differ from the fractional weights.
+
+\sub{Two passes on the same data}
+First fit at $b=e$. At a fixed interval $I$ write $m=\E[X\mid I]$, $p=P(I)$ and
+\[
+ \psi(X)=\frac{\I_I(X)(X-m)}p-(X-\mu),\qquad v^2=\mathrm{Var}(\psi).
+\]
+Compute the empirical score using the pilot's closed membership and empirical moments. Orient it by $-\mathrm{sign}(\widehat D)$, taking $+1$ at zero. Write $\widehat v$ for its SD with divisor $n$. Refit at the same count with
+\[
+ b=\max(0,e-T\widehat v/\sqrt n).
+\]
+For the common rule $T=t_0=\Phi^{-1}(q)$, where $q=\gamma/\Phi(z)$ and $z$ is the limiting standardized scan threshold. At $c=.90,\gamma=.95$, $t_0=1.69134$.
+
+For the bootstrap, resample the centered oriented scores with replacement. For each of $B$ draws form $\sqrt n$ times the resample mean divided by its resample SD. Take the larger of $t_0$ and the root at ascending rank $j=\lceil(B+1)q\rceil$. Our main run uses $B=399$. The count and the ranking rule stay fixed across the two passes.
+
+\sub{A finite number of resamples changes the limit}
+Under the regularity conditions below, at a strictly active mean boundary, joint success converges for fixed $B$ and $j\le B$ to
+\[
+ \E\{\Phi_2(z,T_B;\rho)\},\quad
+ T_B=\max(t_0,\Phi^{-1}(U)),\quad U\sim\mathrm{Beta}(j,B+1-j).
+\]
+Here $\rho=ce/(\sqrt{c(1-c)}v)$ and $\Phi_2$ is the standard bivariate Gaussian CDF. Conditional convergence of the fitted-score roots yields the beta order statistic independently of the limiting sample errors. For growing $B$, $T_B$ converges to $t_0$. The floor can only weakly increase width. Success need not increase on each draw.
+
+For the severe lognormal, the limiting joint probabilities are 95.08\% for the common rule and 95.51\% for 399 resamples. Increasing to 1,999 gives 95.29\%. The excess due to the random multiplier persists when $B$ is fixed.
+
+\footnoteinfo{\record{theory/README.md}{Proofs and assumptions} \quad / \quad \record{parity/README.md}{R implementation}. Assume a fixed iid law, finite variance, positive continuous interior density on an interval, a unique finite optimum, fixed $e>0$ and vanishing numerical error. Strict activity requires interior endpoints and a nonzero inward width derivative.}
+
+\newpage
+\hd{05 \quad MECHANISM}{Why the estimated scale can be too small}
+In the severe lognormal case at $n=500$, the common adjustment met the content requirement in 99.0\% of draws. All 188 mean failures occurred on the low side. Missing a large observation can lower both the sample mean and the estimated size of its error.
+
+\sub{Holding the population interval fixed}
+Each row refits the interval on identical draws. Only the last estimates both membership and scale from the sample.
+\begin{center}\small
+\begin{tabular}{@{}lr@{}}
+\toprule
+Displacement scale supplied to the refit & Joint success\\
+\midrule
+Population SD of the score at $I_*$ &97.80\%\\
+Sample SD of the population score at $I_*$ &89.00\%\\
+Sample moments and membership in fixed $I_*$ &88.95\%\\
+Sample moments and membership in the fitted pilot &89.90\%\\
+\bottomrule
+\end{tabular}
+\end{center}
+Replacing the population moments cost 8.85 percentage points at $I_*$. Estimating membership then restored .95 points. Reversing the order gave changes of $+.55$ and $-8.45$ points. The main loss persisted in either order.
+
+\sub{How accurate is the linear approximation?}
+Let $Z$ be the normalized sum of population scores at $I_*$ and $v$ their true SD. The linearized lower slack in standard error units is $L=t_0\widehat v/v-Z$. In the severe 500-point case the correlation between $Z$ and $\widehat v/v$ was $-.719$. The plot shows actual lower slack $\sqrt n\{e+D(\widehat I)\}/v$ minus $L$.
+
+\begin{center}
+\resizebox{.85\linewidth}{!}{\input{audit/residuals.tex}}
+\end{center}
+\note{Dots show medians. Thick bars span the middle half and thin bars the 5th to 95th percentiles. The orange subset uses population information.}
+\footnoteinfo{\record{audit/README.md}{Decomposition and identity checks} \quad / \quad \record{audit/transitions.csv}{Paired transitions}. At $n=500$ the severe lognormal linear and fitted joint rates were 89.2\% and 89.9\%. This small difference includes 33 gains and 19 losses.}
+
+\newpage
+\hd{06 \quad REPLICATION}{The price of tightening}
+We froze the rules after a 500-draw screen and used 2,000 fresh samples per row. The same observations supplied each comparison at $c=.90$ and $e=.10\sigma$. Known variance replaces only the global variance term. The last column gives the mean width increase of the bootstrap over the common rule, in population SDs.
+\begin{center}\small
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Law & $n$ & Common \% & Bootstrap \% & Known var.\ \% & $\Delta$ width\\
+\midrule
+Lognormal 1.25&500&89.90&94.60&98.35&1.714\\
+&5,000&93.45&95.20&96.60&.105\\
+Bounded match&500&85.10&91.55&97.80&2.619\\
+&5,000&92.70&95.50&96.10&.214\\
+Lognormal .65&500&93.90&96.05&96.95&.219\\
+&5,000&94.60&95.65&96.10&.010\\
+Exponential&500&94.70&96.50&96.90&.143\\
+&5,000&95.10&96.10&96.30&.008\\
+\bottomrule
+\end{tabular}
+\end{center}
+\note{The lognormal labels give log SD, with log mean zero. The bounded distribution truncates a lognormal at a standardized log value of 3.5 and matches the first law's population skewness. The exponential has unit rate.}
+
+\sub{Where the extra width went}
+At log SD 1.25 and $n=500$ the bootstrap gained 97 successes and lost three. The paired gain was 4.70 percentage points (SE .49), at a mean cost of 1.714 SDs (SE .062). Of the 2,000 samples, 102 had zero fitted budget under both rules. In another 523 only the bootstrap reached zero. These 523 contributed 64\% of the extra width and one net additional success.
+
+\sub{A shortcut that did not generalize}
+In a separate exploratory run we reverted to the common adjustment whenever the bootstrap budget reached zero. At $.10\sigma$ in the severe 500-point case, this reduced mean width from 8.39 to 7.21 SDs without changing any success decisions in 2,000 draws. At $.05\sigma$ the same change reduced success from 94.25\% to 90.15\%. In the bounded match it fell from 92.95\% to 87.55\%. We would drop this shortcut.
+
+\sub{How much room is left?}
+At the primary allowance, one or more fitted intervals along the entire empirical curve succeeded in at least 99.7\% of draws in each row. Finding those intervals used the true population law. We cannot use this diagnostic to select an allowance in practice.
+
+\footnoteinfo{\record{study/clipping.csv}{Decomposition} \quad / \quad \record{study/switch.csv}{Fresh exploratory test} \quad / \quad \record{study/paired.csv}{Paired contrasts}. The bounded 500-point bootstrap estimate has a 95\% Monte Carlo interval of 90.24--92.73\%. No simultaneous accuracy claim is intended.}
+
+\newpage
+\hd{07 \quad IMPLICATIONS}{How to frame the article}
+\sub{Extra information has a measurable value}
+At the optimum, $v^2=\sigma^2-(2-1/c)\mathrm{Var}(X\mid I_*)$. A credible external variance allows us to estimate only the conditional term from the fitted pilot. At strict activity this conditional variance has a root-$n$ expansion under a finite second moment because the interval localizes to a bounded neighborhood. A full-sample variance can be much more sensitive to the tails.
+
+With 500 primary and 500 additional observations from the severe lognormal, the independent variance estimate gave 95.70\% joint success at mean width 5.50 SDs. Pooling all 1,000 for the common rule gave 91.85\% at width 4.41. Using a reference with its top 1\% capped at the population cutoff gave 89.65\%. The reference distribution needs a scientific justification.
+
+\sub{When the preferred estimator reverses}
+Consider a sequence with an increasingly distant component of weight $\lambda/n$, rescaled to keep variance one. The expected number of rare observations stays fixed. The exact limiting calculation conditions on this count and averages over its Poisson limit. At $c=.90$ and $e=.10$, we obtain
+\begin{center}\small
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Central distribution and rare tail & $\lambda$ & Common & Known variance\\
+\midrule
+Exponential, upper &1&71.19\%&98.85\%\\
+Asymmetric Laplace, lower &.1&97.91\%&91.85\%\\
+\bottomrule
+\end{tabular}
+\end{center}
+On the first sequence the large-$B$ bootstrap improves the limiting probability by less than .000003. A resample cannot include an unseen component. These varying-law examples rule out a uniform interpretation of the pointwise theorem.
+
+\boxx{\textbf{Editorial decision.} Lead with the constrained frontier, exact scalar optimization and joint law after selection. Use the feasibility bound and the two-law example to explain what the data can support. Keep the bootstrap and external variance as sensitivity analyses. Defer a claim of practical 95\% joint reliability.}
+
+\sub{Scope of the evidence}
+The literature review found related results on order-statistic tolerance sets and Studentized means. Priority for the specific joint feasibility reduction remains open. A separate finite-sample test with a variance bound and a full-line fallback is valid under stronger assumptions, but can be highly conservative.
+
+\footnoteinfo{\record{theory/mixtures.md}{Sequence limits} \quad / \quad \record{theory/bootstrap.md}{Bootstrap analysis} \quad / \quad \record{prior/README.md}{Literature audit} \quad / \quad \record{prior/bound.md}{Finite-sample test} \quad / \quad \record{reproduce.sh}{Replication}.\\
+Protocol commit \texttt{73d553b}. All simulation evidence is developmental. No confirmatory run was launched.}
+\end{document}

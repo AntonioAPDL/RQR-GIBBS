@@ -1,0 +1,67 @@
+\begin{tikzpicture}[x=1.60cm,y=.95cm,font=\sffamily\footnotesize]
+\definecolor{resAll}{HTML}{006E69}
+\definecolor{resNear}{HTML}{B24C21}
+\definecolor{resGrey}{HTML}{496174}
+\foreach \x/\lbl in {-1.5/{-1.5},-1/{-1},-.5/{-.5},0/0,.5/.5,1/1}{
+\foreach \offset in {0,3.65}{
+ \draw[resGrey!20] (\x+\offset,0.45)--(\x+\offset,4.55);
+ \node[below,text=resGrey] at (\x+\offset,0.45) {$\lbl$};}}
+\foreach \offset in {0,3.65}{
+ \draw[resGrey,densely dashed] (\offset,0.45)--(\offset,4.55);}
+\node[font=\sffamily\bfseries\small] at (-.25,4.84) {$n=500$};
+\node[font=\sffamily\bfseries\small] at (3.40,4.84) {$n=5{,}000$};
+\node[anchor=east] at (-2,4) {Lognormal 1.25};
+\draw[resAll,line width=.85pt] (-1.25156,4.15)--(0.64630,4.15);
+\draw[resAll,line width=4pt] (-0.36640,4.15)--(0.20049,4.15);
+\filldraw[fill=white,draw=resAll,line width=1pt] (-0.05606,4.15) circle (1.7pt);
+\draw[resNear,line width=.85pt] (-0.16927,3.85)--(0.59022,3.85);
+\draw[resNear,line width=4pt] (-0.01991,3.85)--(0.21075,3.85);
+\filldraw[fill=white,draw=resNear,line width=1pt] (0.07180,3.85) circle (1.7pt);
+\draw[resAll,line width=.85pt] (3.20655,4.15)--(4.07355,4.15);
+\draw[resAll,line width=4pt] (3.49655,4.15)--(3.80667,4.15);
+\filldraw[fill=white,draw=resAll,line width=1pt] (3.65130,4.15) circle (1.7pt);
+\draw[resNear,line width=.85pt] (3.49455,3.85)--(3.86742,3.85);
+\draw[resNear,line width=4pt] (3.60705,3.85)--(3.75339,3.85);
+\filldraw[fill=white,draw=resNear,line width=1pt] (3.68520,3.85) circle (1.7pt);
+\node[anchor=east] at (-2,3) {Bounded match};
+\draw[resAll,line width=.85pt] (-1.56116,3.15)--(0.62579,3.15);
+\draw[resAll,line width=4pt] (-0.45919,3.15)--(0.12968,3.15);
+\filldraw[fill=white,draw=resAll,line width=1pt] (-0.10110,3.15) circle (1.7pt);
+\draw[resNear,line width=.85pt] (-0.20814,2.85)--(0.42798,2.85);
+\draw[resNear,line width=4pt] (-0.06080,2.85)--(0.13816,2.85);
+\filldraw[fill=white,draw=resNear,line width=1pt] (0.02089,2.85) circle (1.7pt);
+\draw[resAll,line width=.85pt] (3.19620,3.15)--(4.07179,3.15);
+\draw[resAll,line width=4pt] (3.48682,3.15)--(3.78135,3.15);
+\filldraw[fill=white,draw=resAll,line width=1pt] (3.64755,3.15) circle (1.7pt);
+\draw[resNear,line width=.85pt] (3.56253,2.85)--(3.80761,2.85);
+\draw[resNear,line width=4pt] (3.63151,2.85)--(3.69721,2.85);
+\filldraw[fill=white,draw=resNear,line width=1pt] (3.66240,2.85) circle (1.7pt);
+\node[anchor=east] at (-2,2) {Lognormal .65};
+\draw[resAll,line width=.85pt] (-0.89755,2.15)--(0.80909,2.15);
+\draw[resAll,line width=4pt] (-0.29809,2.15)--(0.32764,2.15);
+\filldraw[fill=white,draw=resAll,line width=1pt] (0.01214,2.15) circle (1.7pt);
+\draw[resNear,line width=.85pt] (-0.23513,1.85)--(0.82168,1.85);
+\draw[resNear,line width=4pt] (-0.00046,1.85)--(0.39132,1.85);
+\filldraw[fill=white,draw=resNear,line width=1pt] (0.17462,1.85) circle (1.7pt);
+\draw[resAll,line width=.85pt] (3.16025,2.15)--(4.13292,2.15);
+\draw[resAll,line width=4pt] (3.48217,2.15)--(3.84458,2.15);
+\filldraw[fill=white,draw=resAll,line width=1pt] (3.66553,2.15) circle (1.7pt);
+\draw[resNear,line width=.85pt] (3.43587,1.85)--(4.10738,1.85);
+\draw[resNear,line width=4pt] (3.61468,1.85)--(3.81644,1.85);
+\filldraw[fill=white,draw=resNear,line width=1pt] (3.71453,1.85) circle (1.7pt);
+\node[anchor=east] at (-2,1) {Exponential};
+\draw[resAll,line width=.85pt] (-0.90477,1.15)--(0.84916,1.15);
+\draw[resAll,line width=4pt] (-0.33584,1.15)--(0.33878,1.15);
+\filldraw[fill=white,draw=resAll,line width=1pt] (0.01717,1.15) circle (1.7pt);
+\draw[resNear,line width=.85pt] (-0.16027,0.85)--(0.98777,0.85);
+\draw[resNear,line width=4pt] (0.07841,0.85)--(0.55163,0.85);
+\filldraw[fill=white,draw=resNear,line width=1pt] (0.25278,0.85) circle (1.7pt);
+\draw[resAll,line width=.85pt] (3.12351,1.15)--(4.14055,1.15);
+\draw[resAll,line width=4pt] (3.44988,1.15)--(3.85660,1.15);
+\filldraw[fill=white,draw=resAll,line width=1pt] (3.66927,1.15) circle (1.7pt);
+\draw[resNear,line width=.85pt] (3.45642,0.85)--(4.13432,0.85);
+\draw[resNear,line width=4pt] (3.61855,0.85)--(3.87870,0.85);
+\filldraw[fill=white,draw=resNear,line width=1pt] (3.74941,0.85) circle (1.7pt);
+\node[text=resAll] at (-.65,-.28) {All draws};
+\node[text=resNear] at (2.85,-.28) {Near the boundary ($|L|\le .25$)};
+\end{tikzpicture}
