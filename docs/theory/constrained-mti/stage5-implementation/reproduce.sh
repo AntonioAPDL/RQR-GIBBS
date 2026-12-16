@@ -35,6 +35,7 @@ if [[ "$mode" == --full ]]; then
       python dual/witness.py evaluate "$tmp/cache" --out "$tmp/dual" --frozen "$tmp/dual/frozen.json"
       python study/evaluate.py "$tmp/cache" "$tmp/study"
       python study/diagnose.py "$tmp/cache" "$tmp/study"
+      python study/sensitivity.py "$tmp/cache" "$tmp/study"
       python study/figure.py "$tmp/study"
       for f in study/*.csv study/*.json study/*.tex dual/*.csv; do cmp "$f" "$tmp/$f"; done
       python parity/check.py
