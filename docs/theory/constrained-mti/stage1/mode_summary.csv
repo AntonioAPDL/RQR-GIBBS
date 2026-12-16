@@ -1,0 +1,3 @@
+response,n,eligible,gap8,gap6,gap4,endpoint6,endpoint3,max_gap,max_coord,max_diff,avg_width_change
+fct_tensile,1502,1502,0,0,0,0,0,0.0,0.0,0.0,0.0
+tbl_rsd_weight,1502,1502,0,0,0,128,0,8.497073420292337e-12,8.49707342704164e-12,0.0002639400954939086,-1.1951034752209971e-05

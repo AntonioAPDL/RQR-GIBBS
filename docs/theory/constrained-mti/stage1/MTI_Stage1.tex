@@ -1,0 +1,428 @@
+\documentclass[11pt]{article}
+\usepackage[paperwidth=7.55in,paperheight=10.2in,left=.69in,right=.69in,top=.79in,bottom=.75in,headheight=15pt,headsep=16pt,footskip=26pt]{geometry}
+\usepackage{lmodern,amsmath,amssymb,microtype,booktabs,fancyhdr,tikz}
+\definecolor{ink}{HTML}{182E42}\definecolor{sea}{HTML}{006E69}\definecolor{copper}{HTML}{AE4A22}\definecolor{slate}{HTML}{496174}
+\usepackage[colorlinks=true,urlcolor=sea,linkcolor=sea,pdftitle={Constrained mean-tilted intervals}]{hyperref}
+\pagestyle{fancy}\fancyhf{}\fancyhead[L]{\sffamily\small\bfseries\color{sea}STATISTICAL INFERENCE}\fancyhead[R]{\sffamily\small\color{slate}Theory and prior results \quad / \quad MTI}
+\fancyfoot[L]{\color{slate}\sffamily\footnotesize Stage 1 \quad \textbullet\quad December 2026}
+\fancyfoot[R]{\color{sea}\sffamily\small\bfseries\thepage\enspace / \enspace 21}
+\renewcommand{\headrulewidth}{.35pt}
+\setlength{\parindent}{0pt}\setlength{\parskip}{4.1pt}
+\newcommand{\E}{\mathbb E}\newcommand{\R}{\mathbb R}\newcommand{\I}{\mathbf1}
+\newcommand{\hd}[2]{{\sffamily\bfseries\small\color{copper}#1\par}\vspace{1pt}{\sffamily\bfseries\fontsize{22}{24}\selectfont #2\par}\vspace{3pt}}
+\newcommand{\sub}[1]{\par\vspace{4pt}{\sffamily\bfseries\color{sea}\large #1\par}\nopagebreak}
+\newcommand{\boxx}[1]{\par\begingroup\setlength{\fboxsep}{9pt}\colorbox{sea!7}{\parbox{\dimexpr\linewidth-18pt}{#1}}\par\endgroup}
+\newcommand{\refn}[1]{{\color{slate}\sffamily\footnotesize[#1]}}
+\newcommand{\src}[3]{\par\noindent\hangindent=19pt\makebox[19pt][l]{\color{sea}\bfseries #1}#2 \href{#3}{\textsf{Source}}}
+\usepackage{amsthm}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\Gn}{\mathbb G_n}
+\newcommand{\sd}{\sigma_D}
+\newcommand{\spm}{\sigma_p}
+\newcommand{\op}{o_{\mathsf P}}
+\newcommand{\Op}{O_{\mathsf P}}
+\newcommand{\proofs}{\textit{Proof.}\ }
+\linespread{1.065}\begin{document}\color{ink}\raggedbottom
+\setlength{\abovedisplayskip}{6pt}\setlength{\belowdisplayskip}{6pt}
+\newcommand{\D}{D_F}
+\newcommand{\Pp}{\mathbb P}
+\hd{01\quad THEORY AND PRIORITY REVIEW \quad / \quad DECEMBER 2026}{Constrained mean-tilted intervals}
+{\large\color{slate}Exact empirical fitting and joint inference after selection\par}
+\sub{The statistical question}
+Suppose an interval must retain at least a fraction $c$ of a population. How short can it be if the mean among retained observations may move by at most $e$? The shortest interval can change substantially with $e$. An additional question arises when we use a sample to choose the limits. How often will the resulting interval satisfy both requirements in the population?
+
+\boxx{\textbf{Recommendation.} Build the paper around selection over a band of retained means, the exact profile of the original loss and the sampling law of the chosen interval. Credit earlier work for the fixed-mean geometry and the general Gaussian calibration principle.}
+
+\sub{What changed after checking the literature}
+A probability slice with prescribed mass and barycenter appears explicitly in martingale transport. Even the nested, zero-displacement construction with fractional atoms predates the present article. In stochastic optimization, multivariate normal probabilities for active constraints and the uncorrected one-half phenomenon also have direct precedents. Neither generic observation should carry the paper.
+
+The specific work here is to prove what the discrete minimum-width fit does. Under a strictly active constraint the optimal block and the first admissible block are indistinguishable at the root-$n$ scale. Their rank difference has a finer random-walk limit. At a smooth contact with the ordinary shortest interval, a different scale governs location. These distinctions change how one should calibrate the procedure.
+
+\sub{Guide to the results}
+Pages 2--5 derive the population target, an obstruction to a single scoring rule, and exact empirical optimization. Pages 6--11 prove consistency, joint inference, scan calibration and simultaneous results. Pages 12--14 analyze the random crossing rank. Pages 15--17 treat other regimes and limits on honest inference. Pages 18--20 solve the Gaussian mode and audit the numerics. Page 21 lists sources.
+
+This is a research dossier. The five companion notes in the repository contain additional proofs and a claim-by-claim literature review. The new arguments require independent review. The numerical checks are development diagnostics.
+\newpage
+\hd{02\quad POPULATION TARGET}{What the loss identifies}
+For a law $P$ with finite mean $\mu$, put $p(I)=P(I)$ and $D(I)=E[Y\mid I]-\mu$ when $p(I)>0$. Here $Y\mid I$ means conditioning on $Y\in I$. Let $Q$ be the quantile function. Initially assume a continuous distribution with positive continuous density inside an interval support. For $0<c<1$ define
+\[
+ V_c(e)=\min_{p(I)\ge c,\ |D(I)|\le e}|I|,\quad
+ W_c(u)=Q(u+c)-Q(u),\quad d_c(u)=c^{-1}\!\int_u^{u+c}Q-\mu.
+\]
+Allow finite support endpoints. Interpret boundary quantiles by limits. All widths concern connected intervals.
+
+\sub{Proposition 1. Reduction and recovery}
+Every larger window contains a mass-$c$ subwindow with the same retained mean. Indeed, slide a probability window of length $c$ between the extreme positions. The two extreme averages bracket the whole average and the moving integral is continuous. Hence $V_c(e)=\min_{|d_c(u)|\le e}W_c(u)$ on $[0,1-c]$. The feasible set is compact and contains the interior zero of $d_c$. The extended width is lower semicontinuous. Differentiation gives $d_c'=W_c/c>0$.
+
+For $a=Q(u),b=Q(u+c)$, set $s=a+b,v=ab$. The centered loss at tilt $\delta$ is
+\[
+ \rho_c(Y^2-sY+v)-\rho_c(Y^2)-c\delta(s-2Y),
+ \qquad \rho_c(r)=r(c-\I\{r<0\}).
+\]
+Since $\rho_c$ is 1-Lipschitz, this difference is integrable under a first moment. It agrees in minimizers with the original expected loss under a second moment. The criterion is convex in $(s,v)$. At distinct roots its derivatives are $E[Y\I_I]-c(\mu+\delta)$ and $c-p(I)$. They vanish exactly at the corresponding interior window, giving global optimality and uniqueness for an interior attainable tilt. At support boundaries use the tight representative.
+
+\sub{The frontier}
+For strict unimodality $W'_c=1/f(b)-1/f(a)$ changes sign at most once, from negative to positive, by considering the two sides of the mode. Clip the shortest tilt to $[-e,e]$. For monotone density include the boundary. Generally optimize over the entire feasible segment. The saturation allowance is the least $|d_c|$ among shortest windows.
+\newpage
+\hd{03\quad SCORING AND SELECTION}{Why profiling over tilt is necessary}
+\textbf{Theorem 2.} For every fixed $0<c<1$ and finite $e>0$, the optimal endpoints over the band cannot be uniquely elicited by a single observation-wise score with finite expected values on all smooth strongly log-concave laws. The counterexample can preserve the global mean, variance and both endpoint ranks. This statement leaves fixed-tilt elicitability intact. See \refn{5} for the general scoring problem.
+
+\sub{Proof by failure of convex level sets}
+Take a standard normal density $\phi$ with $I=[-b,b]$ of mass $c$. On $x>0$ take a smooth nonnegative bump $g$ supported in $(3b/4,5b/4)$ with $g(b)>0$. Let $w_o,w_i$ be unit-integral smooth nonnegative bumps supported in $(3b/2,2b)$ and $(b/4,b/2)$ respectively. Extend the following function oddly to the line,
+\[
+ h(x)=-g(x)+w_o(x)\int_b^\infty g(t)\,dt+K w_i(x),\quad x>0.
+\]
+Choose $K$ to make $\int_0^\infty xh(x)\,dx=0$. Then $\int_b^\infty h=0$ and $B=\int_b^\infty xh(x)\,dx>0$ by separation. For $0\le t\le t_0$ small, $f_t=\phi+th$ is positive and strongly log-concave since $\log(1+th/\phi)$ has uniformly small second derivative. Oddness preserves normalization, the second moment and the mass of $I$. The mean and both tail probabilities are unchanged by construction.
+
+The displacement on $I$ is $-2tB/c$. For $t>0$, $f_t(-b)>f_t(b)$, so the width derivative in lower rank is positive there. Scale all laws and $I$ by $ec/(2t_0B)$. At $t=0$ the scaled interval uniquely minimizes unrestricted width. At $t=t_0$ it uniquely minimizes constrained width by Proposition 1. For intermediate $t$ it has slack and a slight leftward rank move shortens it. The laws interpolate linearly. A common unique minimizer of two expected scores would remain the unique minimizer under their mixtures, a contradiction. \hfill$\square$
+
+The same argument covers reports augmented by the unchanged quantities. It does not exclude multi-observation scores or a richer report including the retained mean. The paper should compare \emph{widths} across fixed-tilt solutions.
+\newpage
+\hd{04\quad EXACT FITTING}{The loss selects a fractional quantile slice}
+Let $x_1<\cdots<x_n$ be the sorted sample. Put $1<m=nq<n$, allowing noninteger $m$. With $r_i=x_i^2-sx_i+v$, write the original objective as
+\[
+ L_\delta(s,v)=\sum_i\rho_q(r_i)-m\delta(s-2\bar x).
+\]
+Roots must be distinct. Their image $s^2>4v$ is open. At any minimizer, convex subgradient calculus in the entire affine chart therefore gives
+\[
+ \sum w_i=m,\qquad \sum w_ix_i=m(\bar x+\delta),\qquad
+ w_i\in[0,1],\quad w_i=\I\{r_i<0\}\text{ if }r_i\ne0. \tag{1}
+\]
+Conversely, (1) certifies a global fit. For any feasible weights the check loss dominates $(q-w_i)r_i$. Summing cancels the coordinates. At (1) the bound is attained, hence
+\[
+ \min L_\delta=q\sum_i x_i^2+2m\delta\bar x-
+ \min_{\substack{0\le w\le1,\ \sum w_i=m\\ \sum w_ix_i=m(\bar x+\delta)}}\sum_i w_i x_i^2 .
+\]
+The identity holds for attainable means. At zero tilt this is quantile regression of $x^2$ on an intercept and $x$ with transformed coefficients. The dual and the prescribed-barycenter problem have substantial precedents \refn{1--4}.
+
+\sub{Theorem 3. Tight hull equivalence}
+Define $w_i(t)=|[i-1,i]\cap[t,t+m]|$ for $0\le t\le n-m$ and $d(t)=\sum_i w_i(t)x_i/m-\bar x$. The narrowest minimizer for a fixed attainable $\delta$ is the hull of the positive weights at the unique $t$ with $d(t)=\delta$.
+
+\proofs Positive weights in (1) are consecutive, with only the extremes possibly fractional. This is precisely a slice of length $m$. Conversely the hull of any slice has two distinct roots and satisfies (1) at its induced tilt. Contracting unused space cannot increase width. The tilt is continuous, piecewise linear with slope $(x_{\lceil t+m\rceil}-x_{\lfloor t\rfloor+1})/m>0$ off knots. Its extrema are the averages of the lowest and highest $m$ fractional observations minus $\bar x$, the extreme feasible means by exchanging weights. \hfill$\square$
+\newpage
+\hd{05\quad COMPUTATION}{The entire profile after one sort}
+\textbf{Corollary 4.} At $m=k$ integer define $d_j=k^{-1}\sum_{i=j}^{j+k-1}x_i-\bar x$. If any $|d_j|\le e$, choose the shortest such $k$-block. Otherwise one neighboring pair strictly brackets the band. Use its $k+1$ hull and interpolate to zero tilt.
+
+Indeed $d_{j+1}-d_j=(x_{j+k}-x_j)/k>0$. A fractional hull containing a feasible whole block is strictly wider. A pair whose endpoints are both infeasible but whose mean segment meets the band must straddle the entire band. No whole block can then qualify. At zero budget the interpolating mass is usually essential.
+
+\sub{Noninteger mass and simultaneous allowances}
+For general $m$, merge the feasible knots $t=i$ and $t=i-m$, including both domain endpoints. Between consecutive knots the hull is constant and can only contract at a knot. If the interior meets the band but neither knot does, the piece contains the unique zero. It therefore suffices to check the knots and that zero. For ties choose smallest lower endpoint, then tilt closest to zero.
+
+The thresholds $|d(t)|$ are ordered on either side of zero. Merge the two lists, processing equal thresholds together and keeping the running minimum width. This computes the complete right-continuous step frontier for every $e\ge0$ in $O(n)$ operations after sorting. Exact rational bit costs depend on input size. The closed count $N$ satisfies $m\le N<m+2$. Adding the unused fractional weights changes the retained mean by at most $(N-m)|I|/N$.
+
+\sub{Numerical and interpretive checks}
+For $(0,1,2,5,8,12)$, $k=3,e=2$, the optimum $[1,5]$ has tilt exactly $-2$. The earlier floating implementation can reject it and return $[2,8]$. Compare scaled sums with an exact fallback at uncertain boundaries. For $(0,1,2,10)$, $k=2,e=0$, the tight hull $[1,10]$ balances fractionally, although $13/3\ne13/4$.
+
+The rational reference passed 1,565 integer and 3,687 noninteger cases against exhaustive endpoint allocations and a primal--dual identity. The result excludes Gaussian penalties and regression. With ties aggregate equal atoms for the slice. If one atom carries mass $m$, a singleton may give only an infimum under distinct roots. Closed counts then require a separate calculation.
+\newpage
+\hd{06\quad LOCALIZATION}{Why a data-selected window is tractable}
+From here let the observations be iid with the continuous law of page 2 and $E Y^2<\infty$. Fix $0<c<1$, $e\ge0$. Assume the population optimum $I_*=[a,b]$ is unique and finite. Write $w=b-a$, $d_*=D(I_*)$, $m_*=\mu+d_*$. Use the exact empirical selector $\widehat I$ at mass $nq_n$ and fitted allowance $b_n\ge0$, where $q_n\to_p c$, $b_n\to_p e$. Evaluate at $c,e$. The letter $b_n$ is a budget, whereas $b$ is the population upper endpoint.
+
+\sub{Lemma 5. Consistency}
+The selected endpoints converge in probability to $a,b$. This includes $e=0$ and endpoints at finite support boundaries.
+
+\proofs Write the slice start as a fraction of $n$. The empirical quantile function converges in $L^1(0,1)$ almost surely. To see this, truncate both quantiles to $[-M,M]$, use pointwise convergence and dominated convergence there, and control the remaining integrals by the strong law applied to $(|Y|-M)_+$. Thus slice means converge uniformly, including varying masses bounded away from zero. Changing a limiting integration interval by a vanishing amount changes its integral uniformly by absolute continuity.
+
+Work along almost surely convergent subsequences. Every limiting selected start is feasible. Empirical hull width has liminf at least its population counterpart by interior quantile convergence, with one-sided bounds at the support edges. An interior strictly feasible comparator is approximable directly. For $e>0$ approach a binding or edge optimum by moving its start toward MPI. For $e=0$ the empirical zero exists and converges to the interior population zero by strict monotonicity. These competitors yield the upper bound. Uniqueness then gives convergence of starts, widths and both endpoints. \hfill$\square$
+
+\sub{Empirical-process convention}
+Write $\Gn=\sqrt n(P_n-P)$. The classes $\I_I$ and $Y\I_I$ are Donsker. Interval indicators have polynomial covering numbers. For the weighted class use the same bound under the measure reweighted by $y^2$, with square-integrable envelope $|Y|$. Endpoints converging to atomless limits give $L^2(P)$ convergence. Stochastic equicontinuity therefore permits replacing those indices in $\Gn$ by their limits \refn{8}.
+\newpage
+\hd{07\quad JOINT THEORY}{The discrete optimum binds to first order}
+Let $J=\I_{I_*}$ and put
+\[
+ \psi_p=J-c,\qquad
+ \psi_D=J(Y-m_*)/c-(Y-\mu),\qquad
+ \spm^2=c(1-c),\qquad \sd^2=E\psi_D^2 .
+\]
+For every consistent hull $H$ with fractional mass $nq_n$ and fractional tilt $\delta_H$, the closed count and mean errors on page 5 are $O_p(1/n)$. The empirical and population means of the \emph{same random set} differ by an empirical process at that set. Expanding the ratio with denominator tending to $c$ gives
+\[
+ \sqrt n\{p(H)-q_n\}=-\Gn\psi_p+\op(1),\qquad
+ \sqrt n\{D(H)-\delta_H\}=-\Gn\psi_D+\op(1). \tag{2}
+\]
+For the second identity, subtract the population retained mean inside the empirical numerator, divide by $P_n(H)$, and subtract $\bar Y-\mu$. Lemma 5 and equicontinuity justify all replacements. This differs from estimation of a trimmed mean at two fixed probability indices.
+
+\sub{Theorem 6. Strict activity}
+Assume $e>0$, $d_*=-e$, $a,b$ interior and $W'_c(u_*)>0$ at the optimal start. Then $\widehat\delta+b_n=\op(n^{-1/2})$. For positive displacement reflect $Y$ and use the corresponding strictly negative slope.
+
+\proofs Locally width is a smooth function $\mathcal W(p,d)$ of mass and displacement by $d'_c=w/c$. At the optimum $\mathcal W_d=cW'_c/w>0$. With probability tending to one the exact slice $H_0$ at $-b_n$ exists and converges to $I_*$ by monotonicity. Apply (2) to $\widehat I$ and $H_0$. Their true masses differ by $\op(n^{-1/2})$, and the true displacement difference is $\widehat\delta+b_n+\op(n^{-1/2})$. The mean value formula gives
+\[
+ 0\ge|\widehat I|-|H_0|=
+ \{\mathcal W_d+o_p(1)\}(\widehat\delta+b_n)+\op(n^{-1/2}).
+\]
+The gap is nonnegative, proving the claim. The proof tolerates $\op(n^{-1/2})$ width error for consistent feasible slices. It uses no differentiability of empirical membership. \hfill$\square$
+\newpage
+\hd{08\quad JOINT THEORY}{Population success and endpoint uncertainty}
+Use the orientation of Theorem 6 and assume $\sqrt n(q_n-c)\to_p\kappa$ and $\sqrt n(e-b_n)\to_p\tau$. Let $(Z_p,Z_D)$ be centered Gaussian with the covariance of $(\psi_p,\psi_D)$. From (2), binding and the iid central limit theorem,
+\[
+ \sqrt n\binom{p(\widehat I)-c}{D(\widehat I)+e}
+ \ \Rightarrow\ \binom{P_0}{D_0}:=\binom{\kappa-Z_p}{\tau-Z_D}.
+\]
+The second inequality on the mean has fixed slack. With $z=\kappa/\spm$, $t=\tau/\sd$,
+\[
+ \boxed{\quad\Pr\{p\ge c,\ |D|\le e\}\ \longrightarrow\
+ \Phi_2(z,t;\rho),\qquad \rho=\frac{ce}{\spm\sd}.\quad} \tag{3}
+\]
+Here $\Phi_2$ is the standard bivariate Gaussian CDF. Reflecting an upper active constraint gives the same positive correlation in oriented coordinates.
+
+\sub{Where dependence comes from}
+The centered inside residual is orthogonal to $J-c$. Thus $E\psi_p\psi_D=-cd_*$. Expanding the square gives
+\[
+ \sd^2=\mathrm{Var}(Y)+(1/c-2)\mathrm{Var}(Y\mid I_*).
+\]
+Regressing $\psi_D$ on $\psi_p$ leaves variance $(1-c)^2\mathrm{Var}(Y\mid I_*)/c+(1-c)\mathrm{Var}(Y\mid I_*^c)>0$. Hence $0<\rho<1$. If the global mean were known and used throughout, the subtracted $Y-\mu$ would disappear and the limiting errors would be independent. At $t=0$ the mean passes half the time. If also $z=0$, joint success tends to $1/4+\arcsin(\rho)/(2\pi)$.
+
+\sub{Endpoint and width limits}
+Let $g_a=1/f(a)$ and $g_b=1/f(b)$. Differentiating $p$ and the retained first moment gives $dp=f(b)\,db-f(a)\,da$ and $c\,dd=(b-m_*)f(b)\,db+(m_*-a)f(a)\,da$. Inverting, the limits of $\sqrt n(\widehat a-a)$ and $\sqrt n(\widehat b-b)$ are
+\[
+ g_a\{cD_0-(b-m_*)P_0\}/w,\qquad
+ g_b\{cD_0+(m_*-a)P_0\}/w .
+\]
+Their difference gives the width law. At MPI fitted with zero tilt, (2) gives the same inversion with $\tau=0$ even when the width slope vanishes.
+\newpage
+\hd{09\quad TOLERANCE CALIBRATION}{Why a threshold near .995 appears}
+For $1/2\le c<1$ let $k_n$ be the smallest count such that every span of $k_n$ ordered iid uniforms has length at least $c$ with probability $\ge1-\alpha$. If feasible, $q_n=k_n/n$ gives finite-sample content protection for every selected hull, simultaneously in the fitted allowance. If $k_n=n$ use the sample range. If no count qualifies, announce infeasibility or use a full-support fallback.
+
+\sub{Proposition 7. A closed limiting calibration}
+Let $L=1-c$. The maximum count $M_n$ in a sliding probability window of length $c$ satisfies
+\[
+ \frac{M_n-nc}{\sqrt{ncL}}\ \Rightarrow\
+ S_c=\sqrt{\frac{2c-1}{2c}}\,Z+\frac{\chi_3}{\sqrt{2c}},
+\]
+where the two variables are independent and $Z$ is standard normal. Indeed the uniform empirical process gives a supremum of $[B(Lt+c)-B(Lt)]/\sqrt{cL}$, $0\le t\le1$, for a standard bridge $B$. Endpoint conventions cost at most one count. Its covariance is $1-|t-s|/c$. Thus it has the law of
+\[
+ \sqrt{(2c-1)/(2c)}\,Z+(2W_t-W_1)/\sqrt{2c}
+\]
+for independent standard Brownian motion $W$. Take the supremum and use Pitman's $2M-X$ identity \refn{10}. The scan event is $M_n<k_n$ up to null events. Continuity and strict increase at the quantile give $(k_n-nc)/\sqrt{ncL}\to z_c$, the $1-\alpha$ quantile of $S_c$.
+
+\begin{center}\small
+\begin{tabular}{rrrr}
+\toprule
+$c$&$z_c$ at 95\%&$\Phi(z_c)$&Scan limit at $\gamma=.995$\\\midrule
+.90&2.58754&.99517&.94862\\
+.95&2.56894&.99490&.95080\\
+.99&2.55485&.99469&.95238\\\bottomrule
+\end{tabular}
+\end{center}
+Under the original concentration-one DP, $B_n(k)=\Pr\{\mathrm{Bin}(n,c)\le k-1\}$ is the threshold exactly equivalent to $N\ge k$ for finite nondegenerate intervals. Thus $B_n(k_n)\to\Phi(z_c)$ by the binomial CLT. Conversely, normalizing the floor count implied by a fixed $\gamma$ gives $\Phi^{-1}(\gamma)$, yielding the last column. This is a simultaneous floor calculation. Actual ECM confidence depends on the selection rule.
+\newpage
+\hd{10\quad CALIBRATION WITHOUT A REGIME TEST}{What the scan can protect}
+\textbf{Theorem 8.} Use the scan of page 9 at confidence $1-\alpha>1/2$. Assume the unique finite optimizer of page 6 and fixed $e>0$. Start with a pilot at that same mass and allowance $e$. Estimate $\sd$ by the empirical SD of the function on page 7 using pilot membership, observed mass, retained sample mean and overall mean. Define
+\[
+ \widehat\rho=\frac{c|\widehat D_{\rm pilot}|}{\spm\widehat\sd},
+ \quad \Phi_2(z_c,t(\widehat\rho);\widehat\rho)=1-\alpha,\quad
+ b_n=\max\{0,e-t(\widehat\rho)\widehat\sd/\sqrt n\}.
+\]
+Clip the correlation to $[0,1-1/n]$. On numerical failure use the pilot. Refit at $b_n$ with the same count. Content has the same finite-sample guarantee. Joint success has pointwise $\liminf\ge1-\alpha$, with equality under strict activity.
+
+\proofs Pilot consistency and the uniform law of large numbers for intervals weighted by $1,Y,Y^2$ give consistent moments, by truncation and integrability. The limiting correlation has magnitude below one. Since the scan supremum strictly exceeds a single marginal in distribution at the quantile, $\Phi(z_c)>1-\alpha$. Therefore the positive root $t$ exists uniquely and varies continuously. The numerical fallback must have probability tending to zero for the limiting result.
+
+When $|d_*|<e$, mean success tends to one and mass success tends to $\Phi(z_c)$. At $d_*=-e$ use (2) and $\widehat\delta\ge-b_n$. The scaled true lower slack is bounded below by $t(\rho)\sd-\Gn\psi_D+\op(1)$. The positive slack on the other side, joint convergence and continuity give the bound. Reflection covers $+e$. Theorem 6 gives equality at a strict interior active optimum. \hfill$\square$
+
+\sub{A simpler margin}
+Use $t=\Phi^{-1}((1-\alpha)/\Phi(z_c))$ for every pilot. Positive Gaussian association in the oriented direction gives the same lower guarantee. At $c=.90$ this gives 1.6913 versus 1.6778 for $\rho=.4274$. A fixed 1.645 does not account for the joint requirement. Neither correction provides finite-sample mean protection. No independent calibration observations are required.
+\newpage
+\hd{11\quad THE WIDTH CURVE}{Which adjustments save width?}
+\sub{Pointwise optimization}
+From page 8 the deterministic shift of root-$n$ width is $Az+Bt$ with
+\[
+ A=\spm\{(b-m_*)g_a+(m_*-a)g_b\}/w,\qquad
+ B=\sd\,c(g_b-g_a)/w .
+\]
+Both coefficients are positive in the oriented strict case. For a purely asymptotic design minimize $Az+Bt$ subject to $\Phi_2(z,t;\rho)\ge1-\alpha$. Parameterize the boundary by $z>\Phi^{-1}(1-\alpha)$ and the unique corresponding $t$. At both ends the cost diverges. An interior solution satisfies $A/B=\partial_z\Phi_2/\partial_t\Phi_2$. Consistent local density estimates and a unique optimum permit plug-in by continuity and compact localization. This minimizes the first-order shift, not necessarily finite-sample expected width. Dropping the scan floor sacrifices its finite-sample protection.
+
+\sub{Uniform extension over regular allowances}
+Fix $c$ and a compact range $E$ of positive allowances. Suppose the unique optimizers vary continuously, stay interior and have the same active sign with width slope bounded away from zero. Take $q_n=c+\kappa/\sqrt n+o_p(n^{-1/2})$ and fit at $e-\tau(e)/\sqrt n+o_p(n^{-1/2})$ uniformly, with continuous $\tau$. In the lower active orientation the two slacks converge in $\ell^\infty(E)^2$ to
+\[
+ (\kappa-\mathbb G\psi_{p,e},\ \tau(e)-\mathbb G\psi_{D,e})_{e\in E},
+ \quad \mathrm{Cov}(\mathbb G h,\mathbb G g)=P(hg)-Ph\,Pg .
+\]
+
+\proofs Any failure of uniform consistency has a subsequence of offending allowances converging to a point of $E$ by compactness. Apply the deterministic subsequence argument on page 6 at that point. The comparison slices at the band edge are uniformly consistent by the same argument. Donsker equicontinuity, uniformly nonvanishing denominators and bounded widths make (2) uniform. The mean value proof on page 7 is uniform by the slope bound. The functional central limit theorem now gives the display. \hfill$\square$
+
+Pointwise calibration cannot justify choosing $e$ after seeing outcomes. For a whole curve use the joint supremum distribution, with continuity at the desired cutoff, or the finite simultaneous content event for content alone.
+\newpage
+\hd{12\quad BEYOND THE GAUSSIAN LAW}{How far does the optimizer move?}
+\textbf{Theorem 9.} Assume Theorem 6 with deterministic integer $k=nc+O(\sqrt n)$ and deterministic $b_n=e+O(n^{-1/2})$. Define
+\[
+ G_j=\sum_{i=j}^{j+k-1}x_i-k(\bar x-b_n),\quad
+ W_j=x_{j+k-1}-x_j,\quad J_n=\min\{j:G_j\ge0\}.
+\]
+Let $\widehat j$ be the winning block. These indices exist with probability tending to one. Define them arbitrarily on the exceptional event. For independent standard exponentials $E_i,E_i'$ put $S_0=0$, $S_h=\sum_{i=1}^h(g_b E_i-g_a E_i')$, $K=\arg\min_{h\ge0} S_h$. Then
+\[
+ \left(\frac{G_{J_n}}w,\ \widehat j-J_n,\ n(W_{\widehat j}-W_{J_n}),\
+ n(\widehat\delta+b_n)\right)
+ \ \Rightarrow\ \left(U,\ K,\ S_K,\ \frac wc(U+K)\right).
+\]
+Here $U$ is uniform on $[0,1]$, independent of the walk. Both are independent of the limiting normal scores on page 8. This statement concerns deterministic designs. The estimated correction on page 10 is outside its scope.
+
+\sub{Proof, step 1. Localize the crossing}
+Write $u_*=F(a)$. By monotonicity and $d_c'(u_*)=w/c>0$, $J_n=nu_*+O_p(\sqrt n)$. In detail, on a fixed interior rank neighborhood the uniform quantile error is $O_p(n^{-1/2})$ by the uniform empirical CDF bound and the positive density. Comparing truncated sums at the block endpoints to population integrals by page 6 gives $G_j/k=d_c(j/n)+e+O_p(n^{-1/2})$ uniformly there. Bracket the crossing at $nu_*\pm M\sqrt n$ and let $M$ increase.
+
+The increment $G_j-G_{j-1}=x_{j+k-1}-x_{j-1}$ tends uniformly to $w$ in that central band. Thus the first crossing fits the other side of the fixed positive allowance, and so do any fixed number of later blocks. Page 5 excludes a better fractional hull. The challenge is that the crossing rank itself uses the spacings. A deterministic-rank limit \refn{11} cannot simply be substituted.
+\newpage
+\hd{13\quad PROOF OF THEOREM 9}{Conditioning on a common interior sample}
+Fix $M$ and a finite forward horizon. Choose a compact nontrivial interval $C$ strictly inside $(a,b)$. Condition on the membership labels in $C$ and all exterior values. With probability tending to one the count $N$ in $C$ is proportional to $n$ and all central blocks, their predecessors and a fixed small fraction of later blocks contain the core with endpoints outside. This event can be determined from labels and exterior ranks alone.
+
+The remaining core sum $T$ is a sum of $N$ iid draws from $P(\cdot\mid C)$. Write $V=(1-k/n)T$ and $G_j=B_j+V$ in the central band, where $B_j$ is now fixed. A crossing at $j$ requires
+\[
+ -B_j\le V<-B_j+\Delta_j,\qquad \Delta_j=G_j-G_{j-1}.
+\]
+The conditional density $h$ of $V$ is uniformly $O(n^{-1/2})$ and changes by $o(n^{-1/2})$ over distances $o(\sqrt n)$. Indeed the single core draw has bounded compactly supported density, positive variance and square-integrable characteristic function. After standardization, Fourier inversion gives uniform density convergence to the normal. Near zero the rescaled powers are dominated by $\exp(-C_0t^2)$ by the second moment expansion. Away from zero the integral is bounded by a constant times $\sqrt N\,r^{N-2}\int|\varphi|^2$ for some $r<1$, by absolute continuity and decay of $\varphi$. Rescale using $1-k/n\to1-c>0$.
+
+\sub{Step 2. Factor the randomness}
+Test the joint law by a product of bounded Lipschitz functions of (i) the two global scores, (ii) the overshoot divided by $w$ and (iii) finitely many forward spacings multiplied by $n$. Call the functions $A,D,H$. Given the exterior, the global score vector $Z_n(V)$ is affine in $V$ with slope $O(n^{-1/2})$, since both scores are affine on $C$. Forward spacings are exterior-measurable.
+
+Integrate over each crossing interval. Its length tends uniformly to $w$ in probability. Replacing the density and $A$ by their values at $-B_j$ costs $o(1)$ after summing $O(\sqrt n)$ terms. Bound lengths by a fixed constant on an exterior event of probability tending to one. The overshoot contributes $\int_0^1D(v)\,dv$. What remains is a weighted sum of the $H_j$.
+\newpage
+\hd{14\quad PROOF OF THEOREM 9}{Local spacings and the winning rank}
+The weights are $w h(-B_j)A(Z_n(-B_j))$. Partition the central band into bins of $\lfloor n^{1/4}\rfloor$ consecutive ranks. Within a bin the weights vary by $o(n^{-1/2})$ uniformly, since $|B_j-B_l|=O(|j-l|)$. Freeze them at one rank per bin. The trailing incomplete bin contributes $o(1)$.
+
+\textbf{Step 3.} Each complete bin average of $H_j$ converges in $L^1$, uniformly in bin location, to its expectation under independent left and right exponential spacings of scales $g_a,g_b$. Use the unconditional normalized exponential representation of uniform spacings. The common denominator divided by $n$ tends to one. The two quantile derivatives converge uniformly to their endpoint values. For bounded Lipschitz $H$ the replacement error vanishes in mean by truncating large exponentials. The resulting summands have fixed dependence range in each bin and variance of the average $O(n^{-1/4})$.
+
+No independence between bin means and weights is required. Sum their mean absolute errors times the bin length and the $O(1/\sqrt n)$ weight bound. With $H=D=1$ the remaining sum recovers the original expectation of $A$ on the central crossing event up to $o(1)$. Let $M\to\infty$. This proves joint factorization for fixed horizons.
+
+\textbf{Step 4.} Choose endpoint neighborhoods with $\inf Q'$ on the right larger than $\sup Q'$ on the left. Work on a high-probability exterior event keeping endpoints in these neighborhoods for all central $j$ and $0\le h\le\eta n$ for sufficiently small $\eta>0$. At a deterministic $j$, $W_{j+h}\le W_j$ there implies that the ratio of two length-$h$ uniform spacings deviates from one by a fixed amount. Gamma Chernoff bounds give probability $\le C_1e^{-C_2h}$. Multiply by the conditional crossing bound $C_3/\sqrt n$ since the comparisons are exterior-measurable on that event. Sum over central $j$ and $h\ge H$ up to $\eta n$. The bound is $O(M e^{-C_2 H})$. Larger offsets are excluded by consistency.
+
+Thus the minimizing offset is tight. The walk has positive drift and a unique finite minimum almost surely. Fixed-horizon convergence followed by truncation proves the first three coordinates. Each additional block increases $G_j$ by $w+o_p(1)$ locally. Multiplying by $n/k$ proves the last. \hfill$\square$
+\newpage
+\hd{15\quad A TESTABLE CONSEQUENCE}{When does the first feasible block win?}
+\textbf{Corollary 10.} Set $r=g_a/g_b<1$, $p_+=r/(1+r)$ and $p_-=1-p_+$. Then
+\[
+ P(K=h)=(1-r)P(N\ge h),\qquad
+ P(N=j)=\frac{\binom{2j}j}{j+1}p_+^j p_-^{j+1}.
+\]
+In particular $P(K=0)=1-r$ and $EK=r/(1-r)^2$. This expectation refers to the limiting walk. Weak convergence alone does not establish convergence of expectations.
+
+\proofs Reverse the first $h$ increments. To have the minimum at $h$, their reversed partial sums must be strictly negative and all future partial sums positive. The latter event has probability $P(K=0)$ independently. Race two Poisson clocks with mean interarrival times $g_b,g_a$. A first-clock arrival is a plus with probability $p_+$. Each of its first $h$ arrivals must precede the corresponding second-clock arrival. Equivalently the count $N$ of pluses before first hitting $-1$ is at least $h$. Counting nonnegative paths up to the last down step gives the displayed Catalan law. Its generating function satisfies $G=p_-+p_+zG^2$. Normalizing the tail sum gives $P(K=0)=1/(1+EN)=1-r$. Differentiating twice gives $EK$.
+
+The gain $-S_K$ obeys $M\overset d=(M'+g_a E'-g_b E)_+$ with independent copy $M'$. It has an atom $1-r$ at zero and otherwise an exponential law of rate $1/g_a-1/g_b$. Indeed $M'+g_a E'$ is then exponential at that rate by Laplace transforms, and subtracting $g_bE$ gives the stated mixture. Iterating the recursion gives uniqueness by negative drift of the gain walk.
+
+\begin{center}\small
+\begin{tabular}{lrrrr}
+\toprule
+First block wins & $n=500$&2,000&10,000&Limit\\\midrule
+Exponential &.951&.951&.957&.951\\
+Beta$(1,8)$ &.927&.919&.923&.922\\
+Beta$(2,5)$ &.518&.493&.493&.476\\\bottomrule
+\end{tabular}
+\end{center}
+{\small\color{slate}3,000 samples per cell, $k=.90n$, $e=.10\sigma$ fixed by law. All crossings were interior. Maximum binomial MC standard error .0092. The last row warns against a finite-sample equality. The walk identities are classical probability calculations. The substantive step is the random-rank argument.}
+\newpage
+\hd{16\quad WHEN THE ACTIVE LAW FAILS}{Contact, slack and zero displacement}
+The companion \href{https://github.com/AntonioAPDL/RQR-GIBBS/blob/research/mti-revision-design/docs/theory/constrained-mti/stage1/regimes.md}{regime proofs} give the local process arguments. Take deterministic $k/n=c+\kappa/\sqrt n+o(n^{-1/2})$ and twice continuously differentiable quantiles near the relevant interior endpoints.
+
+\sub{A smooth shortest window}
+Suppose $W_c$ has a unique interior minimum $u_0$, $H=W_c''(u_0)>0$, $d_c(u_0)=-e_*<0$ and $g=Q'(u_0)=Q'(u_0+c)$. Put $s=W_c(u_0)/c$. For $b_n=e_*+\gamma n^{-1/3}+o_p(n^{-1/3})$, the limiting law of $n^{1/3}(\widehat j/n-u_0)$ is
+\[
+ \arg\min_{v\ge-\gamma/s}\{\sqrt2 g B(v)+Hv^2/2\},
+\]
+with two-sided Brownian motion independent of the global Gaussian scores. For a strictly slack constraint the domain is the whole line. Independent local endpoint increments give the Brownian term. The mean constraint has slope $s$ and its estimation error vanishes on this scale. The half-line minimum has no atom at its endpoint. Thus with a fixed contact target and root-$n$ inward correction, mean success tends to one. Joint success tends to $\Phi(\kappa/\spm)$. At contact a half-probability argument would be incorrect.
+
+\sub{A shrinking band around MPI}
+At MPI with fitted zero allowance, $\sqrt n D(\widehat I)\Rightarrow-Z_D$, independent of the limiting content error. For evaluation allowance $\eta/\sqrt n$, joint success tends to $\Phi(\kappa/\spm)[2\Phi(\eta/\sd)-1]$. Exact population equality has probability zero for the empirical hull under the continuous model. Each pair of observations has an absolutely continuous joint law and the conditional mean is strictly increasing in the upper endpoint at fixed lower endpoint.
+
+If MPI itself is the smooth shortest window and $b_n=h/\sqrt n$, $h>0$, the local width noise dominates its quadratic drift. Brownian minimization on the resulting random segment gives $\sqrt n D(\widehat I)\Rightarrow h(2A-1)-Z_D$ with independent $A\sim\mathrm{Beta}(1/2,1/2)$. The companion gives the full derivation and a slow-convergence example. These are pointwise regimes. No data-driven switching guarantee is assumed.
+\newpage
+\hd{17\quad HONEST FINITE-SAMPLE INFERENCE}{How much can a valid rule exclude?}
+Uniform honesty means joint success with probability at least $1-\alpha$ for every law in a stated class, using the same rule. The companion \href{https://github.com/AntonioAPDL/RQR-GIBBS/blob/research/mti-revision-design/docs/theory/constrained-mti/stage1/limits.md}{lower-bound proofs} give precise class assumptions, constants and numerical checks.
+
+\sub{An obstruction even on a bounded range}
+At any atomless reference with finite variance, assume the class includes small exponential tilts by bounded scores $S_M(y)=M\tanh(y/M)$ for arbitrarily large $M$. For $e_n=o(n^{-1/2})$, every honest rule satisfies
+\[
+ \liminf_n P_F\{p_F(\widehat I)>1-\gamma\}\ge1-\alpha
+ \quad\text{for each fixed }\gamma>0.
+\]
+At $e=0$ the full-mass conclusion holds at each finite $n$. To see the mechanism, a proper balanced interval has strictly smaller variance than the population by comparing the means of $(Y-a)(Y-b)$ inside and outside. The derivative of $D$ along the tilted law approaches that negative variance difference. Compactness makes the gap uniform near balanced sets with $c/2\le p\le1-\gamma$.
+
+Average over tilts of size $h$. Such a fixed set succeeds over a fraction at most $e_n/(\eta h)$ for some $\eta>0$. Total variation on the sample costs $O(\sqrt n h)$ by Pinsker. Take $e_n\ll h\ll n^{-1/2}$. On a known bounded support a simultaneous CDF band and fractional MPI attain the root-$n$ order with a sufficiently large constant. This is an order result, not a sharp constant.
+
+\sub{Rare unseen tails}
+Over unrestricted two-sided continuous laws closed under remote contamination, a fixed absolute allowance forces the entire line with probability at least $1-\alpha$. For a known unit support, mixing mass $\pi$ near one shifts the mean by nearly $\pi(1-\mu)$. If this exceeds $2e$, any interval succeeding under both laws must reach the added component. With $\pi_*=2e/(1-\mu)<1$, the probability of baseline success and reaching one is at least $[1-\alpha-\alpha/(1-\pi_*)^n]_+$.
+
+For Beta$(1,8)$, $n=100,c=.90,\alpha=.05$ and $e=.05\sigma_F$ held fixed under contamination, this gives .7961 and an expected width lower bound of $8.475\sigma_F$. The previous $6.78\sigma_F$ bound was weaker. The comparison alternatives need not have decreasing densities.
+\newpage
+\hd{18\quad EXTENSION TO THE ARTICLE FIT}{An exact Gaussian-prior mode}
+\textbf{Theorem 11.} Use the original density in the two raw roots with independent centered Gaussian priors of common precision $\lambda$ and learning rate $\omega$. Set $t=\lambda/\omega>0$, $l=nq$, $m=l-t$. Assume $0<q<1$ and $m$ exceeds the largest number of repeated values. Divide the negative log density by $\omega$. Changing coordinates here optimizes the original objective. No density transformation or Jacobian is involved.
+
+Since $a^2+b^2=s^2-2v$,
+\[
+ J=L_\delta+\tfrac t2(s^2-2v)
+ =\sum_i\rho_{m/n}(r_i)+\tfrac t2 s^2-(t\bar x+l\delta)s+\mathrm{constant}.
+\]
+This is a shifted quantile regression with a quadratic penalty on the slope. The product-coordinate term cancels exactly. The necessary and sufficient distinct-root equations are
+\[
+ \sum_i w_i=m,\qquad M+ts=l(\bar x+\delta),\qquad M=\sum_iw_ix_i
+\]
+with the same interior and exterior weights as (1). The original supplement contains the equations. See \href{https://jmlr.org/papers/v7/takeuchi06a.html}{Takeuchi et al.} for related regularized quantile duality. Here they solve the global optimization.
+
+\sub{Construction}
+At start $u$ in observation units take the length-$m$ slice with tight hull $[A,B]$. A fractional left weight forces $a=A$. At a left rank knot $a$ may move down to the preceding observation, including equality, or to any smaller value if there is no predecessor. At a right knot $b$ may similarly increase to the next observation or beyond the sample if none exists. Repeated values are consecutive copies. Their aggregate endpoint weight can always be filled contiguously toward the interior.
+
+Let $[s_-,s_+]$ be the resulting sum range. For a band $[\delta_-,\delta_+]$ intersect it with
+\[
+ \left[\frac{l(\bar x+\delta_-)-M}{t},\
+       \frac{l(\bar x+\delta_+)-M}{t}\right].
+\]
+If nonempty, project $A+B$ onto the intersection. The smallest width is $B-A+|s-A-B|$ because only one endpoint needs to move. Between knots the hull is fixed and $M$ is affine. Test intersection there as well. Merging knots and checking these segments still takes linear work after sorting. A singleton band gives a fixed-target mode.
+\newpage
+\hd{19\quad CERTIFICATE AND REPLAY}{A check on the historical computation}
+\sub{Proof and dual certificate}
+The equations follow by subdifferentiation of the convex criterion. Every solution is described by page 18 because intermediate observations must receive weight one. As the slice moves, $M+t(A+B)$ increases continuously between knots. At a knot the sum range connects the one-sided limits, extending to infinity at each extreme in its respective direction. Thus every finite fixed tilt is attained. This supplies a global solution even when unequal endpoints are required. For any feasible weights of mass $m$, minimization of the affine lower support of the loss plus the quadratic gives
+\[
+ J\ \ge\ \sum_i(q-w_i)x_i^2+2l\delta\bar x
+       -\frac{[M-l(\bar x+\delta)]^2}{2t}.
+\]
+Equality at the constructed solution independently verifies its objective. The code checks 1,932 small designs including ties. No claim is made about unequal prior precisions, regression or the generalized posterior mean.
+
+\sub{Count and first-order inference}
+To enforce count $k$ choose $q=(k+t)/n<1$. Every mode has closed count at least $k$. For distinct observations its excess count is at most two. For fixed $t$ and bounded roots the change from the nominal tilt to the fractional retained displacement is $t(\bar x+\delta-s)/m=O_p(1/n)$ for bounded tilts.
+
+Under the strict interior assumptions of Theorem 6, the mode at $-b_n$ is a consistent comparator. In fact two nearby slice starts straddling $u_*$ have bounded endpoints and implied tilts straddling $-b_n$ with high probability. Monotonicity and continuity through the knots locate the solution between them. The winner has bounded width by comparison. It contains $k$ observations, hence meets a fixed compact set with high probability by tightness. Its endpoints are therefore bounded in probability. The compactness argument on page 6 and uniqueness give consistency. Equation (2) and the binding proof apply with $q_n=k/n$ as the effective mass.
+
+\sub{Historical audit}
+At $\lambda=1/4,\omega=1$ I checked all 3,004 archived winning targets using the saved data and grid levels. All 1,502 tensile endpoints matched. For weight RSD, 128 fits differed by more than $10^{-6}$ in at least one endpoint, maximum .000264. The maximum objective gap was $8.50\,10^{-12}$. All passed the old gate. This checks fixed winners only. It does not rerank the remaining menu.
+\newpage
+\hd{20\quad FINITE-SAMPLE CHECKS}{What the large-sample result misses}
+\sub{A small example from the exact solution}
+For three iid uniform observations on $[0,1]$, take $q=2/3$ and zero tilt. Both extreme two-point means strictly straddle $\bar x$. Fractional balance forces the sample range with positive fractional weights at both endpoints. This is the unique zero-tilt optimizer. Its population mass is $\mathrm{Beta}(2,2)$, with expectation $1/2$. Its strict and closed empirical fractions are $1/3$ and $1$, respectively. Only its fractional mass equals $2/3$.
+
+Thus even the signed population error need not average to zero. The absolute error cannot have zero expectation here either. This gives a concrete check on the finite-sample claim as written in Theorem 3.3 of the \href{https://arxiv.org/pdf/2406.03258}{RQR preprint}. The counterexample concerns the unpenalized intercept-only fit. It does not concern their regression experiments.
+
+\sub{A direct diagnostic of Theorem 8}
+The table shows joint success for the correlation-adjusted rule using the exact count and $e=.10\sigma$ fixed by each design. The last two columns use the same $n=5000$ samples. Common uses the correlation-free margin. Raw uses no inward correction. Each cell uses 2,000 independent samples.
+\begin{center}\small\setlength{\tabcolsep}{5pt}
+\begin{tabular}{lrrrrr}
+\toprule
+&\multicolumn{3}{c}{Plug-in margin by sample size}&Common&Raw\\
+Law&500&2000&5000&5000&5000\\\midrule
+Beta$(1,8)$&.9370&.9535&.9480&.9480&.5000\\
+Beta$(2,5)$&.9585&.9545&.9535&.9550&.5740\\
+Exponential&.9335&.9445&.9515&.9525&.4990\\
+Lognormal, log SD 1.25&.8960&.9085&.9340&.9360&.4665\\
+Beta$(4,4)$&.9630&.9780&.9810&.9810&.9810\\\bottomrule
+\end{tabular}
+\end{center}
+Near .95 the Monte Carlo standard error is .0049. The lognormal at $n=500$ had content success .9905 but mean success .9025. Clipping the budget to zero occurred in 4.4\% of draws. Even at 5,000 observations the joint approximation still missed the target. This is a reason to keep the simpler common margin as a comparator and to report content and mean errors separately. These pilots do not replace confirmation.
+\newpage
+\hd{21\quad PRIORITY ASSESSMENT}{What can the article reasonably claim?}
+\textbf{Give full credit for the geometry.} The shadow of an atom supplies a quantile slice with fixed mass and barycenter. Juillet explicitly treats centered fractional endpoints and nesting. The uniform disintegration implies the population mean-independence property. Quantile regression supplies the convex loss framework. The exact empirical profile is useful, but a reviewer could regard it as a short corollary after this connection is made.
+
+\textbf{Emphasize what is specific to selection.} Previous results cover Gaussian content error at a localized minimum and Gaussian satisfaction probabilities for multiple smooth active constraints. The rank-based MTI selector needs its own proof. Theorems 6, 8 and 9 distinguish empirical binding, a joint correction that retains finite content protection and the finer law at the random crossing. The constrained nonelicitability and shrinking-budget results merit independent checking as possible separate contributions.
+
+\textbf{Limit the priority claim.} I found no earlier statement of the complete estimator and selection law. That is a search result, not proof of priority. The closest references below are organized by role. The repository contains separate \href{https://github.com/AntonioAPDL/RQR-GIBBS/blob/research/mti-revision-design/docs/theory/constrained-mti/stage1/empirical_prior.md}{empirical} and \href{https://github.com/AntonioAPDL/RQR-GIBBS/blob/research/mti-revision-design/docs/theory/constrained-mti/stage1/asymptotic_prior.md}{asymptotic} audits with theorem locators, search terms and limitations.
+\begingroup\fontsize{9.2}{10.9}\selectfont\setlength{\parskip}{2.5pt}
+\src{1}{Koenker and Bassett (1978). Regression quantiles. Appendix.}{https://doi.org/10.2307/1913643}
+\src{2}{Beiglb\"ock and Juillet (2016). On a problem of optimal transport under marginal martingale constraints. Example 4.7.}{https://juillet.perso.math.cnrs.fr/papers/AOP_BJ.pdf}
+\src{3}{Juillet (2016). Peacocks parametrised by a partially ordered set. Section 4.1.}{https://juillet.perso.math.cnrs.fr/papers/pcoc_2d.pdf}
+\src{4}{Koshevoy and Mosler (1997). Zonoid trimming. Theorem 4.1.}{https://wisostat.uni-koeln.de/sites/dep_econometrics/pdf_publikationen/1997_KoshevoyM97.pdf}
+\src{5}{Brehmer and Gneiting. Scoring interval forecasts. Proposition 2.4 and Theorem 3.8.}{https://arxiv.org/abs/2007.05709}
+\src{6}{Di Bucchianico, Einmahl and Mushkudiani (2001). Smallest nonparametric tolerance regions. Theorems 1--2.}{https://doi.org/10.1214/aos/1013203456}
+\src{7}{Xue, Sun and Yurochkin (2022). Calibrated data-dependent constraints with exact satisfaction guarantees. Theorem 3.1 and Corollary 3.2.}{https://arxiv.org/abs/2301.06195}
+\src{8}{Van der Vaart and Wellner (2007). Empirical processes indexed by estimated functions. Theorem 2.1.}{https://arxiv.org/abs/0709.1013}
+\src{9}{Kim and Pollard (1990). Cube root asymptotics. Example 6.1.}{https://doi.org/10.1214/aos/1176347498}
+\src{10}{Pitman (1975). One-dimensional Brownian motion and the three-dimensional Bessel process. See also Shepp and Slepian (1976).}{https://doi.org/10.2307/1426125}
+\src{11}{Nagaraja, Bharath and Zhang. Spacings around an order statistic.}{https://arxiv.org/abs/1702.05910}
+\src{12}{De Leon, Prado and Sans\'o. MTI preprint. The present work uses the repository version 150a7b7 and the later revision study 8107fa4.}{https://arxiv.org/abs/2607.26098}
+\endgroup
+\end{document}
