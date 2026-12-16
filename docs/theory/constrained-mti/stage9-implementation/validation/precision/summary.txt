@@ -1,0 +1,70 @@
+engine9.cpp sha256 48cc4a276cae85f73c6ff15b3e90143d852cc97bf64296f1b26ecc8edcd0dba5
+Compiler g++ (Debian 14.2.0-19) 14.2.0
+Significand bits: long double 64 binary128 113, binary64 inputs and outputs
+
+Challenge x=(-1, a, 1/2, 3/2), a=2^-80, k=2, b=e=0, C0 center 0
+Fields rounded to binary64: rational | long double | binary128
+E    [-1.0, 0.5] | [8.271806125530277e-25, 0.5] | [-1.0, 0.5]
+C0   [-0.4, 0.5] | [-0.4, 0.5] | [-0.4, 0.5]
+C    [-2.481541837659083e-25, 0.5] | [8.271806125530277e-25, 0.5] | [-2.481541838044269e-25, 0.5]
+P0   [-1.0, 0.5] | [8.271806125530277e-25, 0.5] | [-1.0, 0.5]
+P    [-1.0, 0.5] | [8.271806125530277e-25, 0.5] | [-1.0, 0.5]
+T    [-1.0, 0.5] | [8.271806125530277e-25, 0.5] | [-1.0, 0.5]
+T1   [-1.0, 0.5] | [8.271806125530277e-25, 0.5] | [-1.0, 0.5]
+unc  [8.271806125530277e-25, 0.5] | [8.271806125530277e-25, 0.5] | [8.271806125530277e-25, 0.5]
+dm   2.0679515313825692e-25 | 0.0 | 2.0679515313825692e-25
+dp   2.0679515313825692e-25 | 0.0 | 2.0679515313825692e-25
+R    2.0679515313825692e-25 | -0.0 | 2.0679515313825692e-25
+R1   0.3125 | 0.0 | 0.3125
+cert 0.0 | 1.0 | 0.0
+clip 1.0 | 0.0 | 1.0
+Long double mismatches ['E', 'C', 'P0', 'P', 'T', 'T1', 'dm', 'dp', 'R', 'R1', 'cert', 'clip']
+Binary128 mismatches ['C']
+Binary128 C lower absolute error against exact rational 3.851859888774472e-35
+
+Stream 903, first 200 of every 10,000 per law
+zero common midC project midL lower grid1 grid2 grid3 grid4 grid5 grid6 grid7 plugin rate out raw two
+
+Matched N=10000 SD=19.182877403452032, 18 actions per sample, 180000 action rows
+Batch hash aggregate 4503de8de2b3fa406e7c60ce72275eff661ec71fcd46f58dffd1bd7897cc752f
+Field      unequal values      max raw error     max error / SD
+E                       0                  0                  0
+C0                    141    5.684341886e-14    2.963237353e-15
+P0                      0                  0                  0
+C                     105    5.684341886e-14    2.963237353e-15
+P                       0                  0                  0
+T                       0                  0                  0
+T1                      0                  0                  0
+unc                     0                  0                  0
+dm                    100    4.440892099e-16    2.315029182e-17
+dp                    482    5.551115123e-17    2.893786478e-18
+R                     100    4.440892099e-16    2.315029182e-17
+R1                     50    2.220446049e-16    1.157514591e-17
+Mechanism decisions by action, number unequal
+cert=0 clip=0 contracts=0 negative_outer=0 T_eq_C=0 T_eq_T1=0 T_eq_P=0 C_eq_C0=0
+Scored method-actions 1260000, number unequal
+J=0 width=223 mass_fail=0 below=0 above=0 both=0 D=26 absD=26 extra=0 off_path=0
+Maximum absolute differences in SD units
+width=3.552713679e-15 D=9.020562075e-17 absD=9.020562075e-17
+
+LN N=10000 SD=4.2413632138216038, 18 actions per sample, 180000 action rows
+Batch hash aggregate 7c170cd7e6a8ca11730ab43a61b976b4b6fc14a05151cef32851a649084f473d
+Field      unequal values      max raw error     max error / SD
+E                       0                  0                  0
+C0                    137    1.421085472e-14    3.350539437e-15
+P0                      0                  0                  0
+C                     100    1.421085472e-14    3.350539437e-15
+P                       0                  0                  0
+T                       0                  0                  0
+T1                      0                  0                  0
+unc                     0                  0                  0
+dm                    136    5.551115123e-17    1.308804468e-17
+dp                    618    1.110223025e-16    2.617608935e-17
+R                     136    5.551115123e-17    1.308804468e-17
+R1                     47    5.551115123e-17    1.308804468e-17
+Mechanism decisions by action, number unequal
+cert=0 clip=0 contracts=0 negative_outer=0 T_eq_C=0 T_eq_T1=0 T_eq_P=0 C_eq_C0=0
+Scored method-actions 1260000, number unequal
+J=0 width=211 mass_fail=0 below=0 above=0 both=0 D=26 absD=26 extra=0 off_path=0
+Maximum absolute differences in SD units
+width=3.552713679e-15 D=1.179611964e-16 absD=1.179611964e-16

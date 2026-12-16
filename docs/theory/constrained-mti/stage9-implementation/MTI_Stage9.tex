@@ -1,0 +1,294 @@
+\documentclass[11pt]{article}
+\usepackage[paperwidth=7.55in,paperheight=10.2in,left=.69in,right=.69in,top=.79in,bottom=.75in,headheight=15pt,headsep=16pt,footskip=26pt]{geometry}
+\usepackage{lmodern,amsmath,amssymb,microtype,booktabs,fancyhdr,tikz}
+\definecolor{ink}{HTML}{182E42}\definecolor{sea}{HTML}{006E69}\definecolor{copper}{HTML}{AE4A22}\definecolor{slate}{HTML}{496174}
+\usepackage[colorlinks=true,urlcolor=sea,linkcolor=sea,pdftitle={Constrained MTI: Choosing the allowance}]{hyperref}
+\pagestyle{fancy}\fancyhf{}\fancyhead[L]{\sffamily\small\bfseries\color{sea}RESEARCH REPORT}\fancyhead[R]{\sffamily\small\color{slate}Choosing the allowance \quad / \quad MTI}
+\fancyfoot[L]{\color{slate}\sffamily\footnotesize Stage 9 \quad \textbullet\quad December 2026}
+\fancyfoot[R]{\color{sea}\sffamily\small\bfseries\thepage\enspace / \enspace 8}
+\renewcommand{\headrulewidth}{.35pt}
+\setlength{\parindent}{0pt}\setlength{\parskip}{4.1pt}
+\newcommand{\E}{\mathbb E}\newcommand{\R}{\mathbb R}\newcommand{\I}{\mathbf1}
+\newcommand{\hd}[2]{{\sffamily\bfseries\small\color{copper}#1\par}\vspace{1pt}{\sffamily\bfseries\fontsize{22}{24}\selectfont #2\par}\vspace{3pt}}
+\newcommand{\sub}[1]{\par\vspace{4pt}{\sffamily\bfseries\color{sea}\large #1\par}\nopagebreak}
+\newcommand{\boxx}[1]{\par\begingroup\setlength{\fboxsep}{9pt}\colorbox{sea!7}{\parbox{\dimexpr\linewidth-18pt}{#1}}\par\endgroup}
+\newcommand{\refn}[1]{{\color{slate}\sffamily\footnotesize[#1]}}
+\newcommand{\src}[3]{\par\noindent\hangindent=19pt\makebox[19pt][l]{\color{sea}\bfseries #1}#2 \href{#3}{\textsf{Source}}}
+\usepackage{amsthm}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\Gn}{\mathbb G_n}
+\newcommand{\sd}{\sigma_D}
+\newcommand{\spm}{\sigma_p}
+\newcommand{\op}{o_{\mathsf P}}
+\newcommand{\Op}{O_{\mathsf P}}
+\newcommand{\proofs}{\textit{Proof.}\ }
+\linespread{1.065}\begin{document}\color{ink}\raggedbottom
+\setlength{\abovedisplayskip}{6pt}\setlength{\belowdisplayskip}{6pt}
+\newcommand{\record}[2]{\href{https://github.com/AntonioAPDL/RQR-GIBBS/blob/research/mti-stage9-allowance/docs/theory/constrained-mti/stage9-implementation/#1}{\textsf{#2}}}
+\newcommand{\footnoteinfo}[1]{\vfill{\footnotesize\color{slate}#1\par}}
+
+\hd{01 \quad ARTICLE DECISION}{How much width can one step save?}
+A small change in the empirical allowance can admit a block of observations with a much shorter span. We derived a way to choose that change from the midpoint penalty in the mean-tilted interval (MTI) loss. The resulting interval always belongs to the original empirical MTI family.
+
+\boxx{\textbf{Recommendation.} Keep the constrained empirical MTI as the article's main method. Include the exact link to midpoint regularization and the bound on how many new blocks can enter. Use the trained rule as a worked comparison in the supplement. Its reliability still depends on how the initial allowance is chosen.}
+
+\sub{A controlled comparison}
+The three main rules were trained on a lognormal law (LN) and an upper-truncated lognormal with the same skewness (Matched). Each had the same 17 nominal choices in each of six groups. For an independent sample of 500 observations the aim was to cover at least 90\% of the population and keep the retained mean within 0.10 population standard deviations (SD) of the full mean. Both conditions had to hold together in at least 95\% of samples.
+\begin{center}
+\small
+\begin{tabular*}{.99\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+&\multicolumn{2}{c}{Bounded match}&\multicolumn{2}{c}{Lognormal}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Refitted rule & Success & Width & Success & Width\\\midrule
+Empirical E & .96021&6.063& .96057&5.169\\
+Centered midpoint C &.95979&5.572&.96060&4.840\\
+\textbf{Direct adjustment T}&\textbf{.95985}&\textbf{5.453}&\textbf{.96071}&\textbf{4.811}\\
+\bottomrule
+\end{tabular*}
+\end{center}
+The direct adjustment reduced mean width relative to E by \textbf{10.1\%} on the bounded law and \textbf{6.9\%} on the lognormal. Each law had 500,000 independent test samples. The lowest simultaneous success limit for T was .95866. The training target was .96. The actual test rates are close, with no requirement that they coincide.
+
+\sub{Where the claim ends}
+T changes the choices available to a restricted selector. An empirical rule free to choose any allowance could copy it exactly. The training-free choices that tried to spend most of the tolerance missed the reliability target. Starting T at zero passed here, at a substantial width cost.
+
+\footnoteinfo{15 December 2026 \quad / \quad Stage 9 research record \quad / \quad \record{README.md}{Code and evidence}\\
+Widths are means in generating SD. The simulation statements condition on the fitted rules. The simultaneous distribution-free result covers population content alone.}
+
+\newpage
+\hd{02 \quad CONSTRUCTION}{Three different allowances}
+For a distribution with finite mean $\mu$, define the content and displacement of an interval $I$ by
+\[
+ p(I)=P(X\in I),\qquad D(I)=\E[X\mid X\in I]-\mu .
+\]
+The scientist specifies the largest acceptable $|D|$, denoted by $e$. A procedure chooses a nominal allowance $b\in[0,e]$. The proposed adjustment turns $b$ into an empirical allowance $r$ before fitting. All three have response units.
+
+\sub{The empirical path}
+Sort the observations. Slide a window of weight $k$ along the ranks, splitting the first and last observations when its start is fractional. Write $\delta$ for its weighted mean minus $\bar x$. Moving one full step replaces $x_{j+1}$ by $x_{j+k+1}$, so its displacement increases by $(x_{j+k+1}-x_{j+1})/k$.
+
+Let $H(r)$ be the narrowest closed hull of the positive weights over $|\delta|\le r$, with ties to the left. The empirical rule is $\mathrm E(b)=H(b)$. At zero we obtain the fractional mean-preserving fit. A fractional hull can contain $k+1$ observations. Their ordinary average can differ from the weighted mean.
+
+\sub{Which allowances can a midpoint penalty reach?}
+Write $s=L+U$ for the sum of the roots and add
+\[
+ \tfrac A2(s-2a)^2+\tfrac B2(U-L)^2,\qquad A=\tfrac12,\quad B=\tfrac18
+\]
+to the summed loss. Put $h=A+B=5/8$ and $t=2B=1/4$. At nominal mass $k+t$ and tilt $d$, the mode equations give
+\[
+ (k+t)d=k\delta+h(s-2\bar x)+2A(\bar x-a).
+\]
+Setting $a=\bar x$ removes the last term. For each $d$ there is one compatible displacement $g(d)$. The allowed root sums at a whole block fill any gaps, making $g$ continuous and nondecreasing. Compute it twice and return
+\[
+ \boxed{R=\max\{-g(-b),g(b)\},\qquad r=\min(e,R),\qquad \mathrm T(b)=H(r).}
+\]
+To see the inversion, consider a fractional start between ranks $j$ and $j+1$. The roots are pinned at $x_{j+1}$ and $x_{j+k+1}$. Substitute their sum in the mode equation and solve for $\delta$. At a whole block the displacement stays fixed while either root can extend through its adjacent gap. These pieces join without a jump.
+
+The centered rule C minimizes width over the original centered restriction $|d|\le b$. T keeps the outer radius and allows either sign at that radius.
+
+\footnoteinfo{\record{theory/exact.md}{Appendix A, Sections 1--2} gives the inverse and the tie convention. The direct rule needs neither posterior samples nor the width of C.}
+
+\newpage
+\hd{03 \quad FINITE SAMPLES}{A single new block can matter}
+\sub{A four-point calculation}
+Take $(0,1,4,7)$ with $\bar x=3$, $k=2$, $b=0$ and $e=1/2$. To get the mean exactly right we need weights $5/6,1,1/6$ on $(1,4,7)$. The empirical fit is $[1,7]$.
+
+For the centered equation at $d=0$ both effective edges are $-1/2$. The block $(1,4)$ has that displacement. At the tight hull its sum is 5. The equation requires $s=6+1/(5/8)=7.6$, so C must extend the upper root to 6.6. T can keep the tight hull. The three widths are
+\[
+ |\mathrm E|=6,\qquad |\mathrm C|=5.6,\qquad |\mathrm T|=3 .
+\]
+The example illustrates the fit only. It carries no tolerance guarantee.
+
+\sub{How many new blocks can enter?}
+\boxx{With the stated penalty constants, if $11k\ge6n$ and $R>b$, at most one new whole block can enter on each side of zero. Compare these two possible neighbors with $H(b)$, excluding any beyond the cap.}
+
+The bound follows by showing that $R-b$ is less than $5/8$ of the displacement gap from each new knot to its inward neighbor. There is no corresponding bound on the magnitude of the width saving. A single large spacing can dominate the span. The radius can also contract.
+
+\sub{An observable equality check}
+Write $W(r)=|H(r)|$ and $V=|\mathrm C(b)|$. Tightening any centered fit gives an eligible empirical hull at radius $R$, hence $W(R)\le V$. Equality holds precisely when some minimizing hull at $R$ has a feasible signed displacement and its tight root sum is allowed. Check the leftmost winner itself for equality of selected pairs. Clipping can reverse the width comparison.
+
+As $b$ increases, $r$ covers a closed interval of radii on the empirical path. Consequently a claim of improvement over \emph{all} empirical selectors would contradict the construction.
+
+\sub{What the shortcut omits}
+One might evaluate the empirical sum only once and use
+\[
+ R_1=b+\{tb+h|s(H(b))-2\bar x|\}/k,\qquad
+ \mathrm T_1=H(\min(e,R_1)).
+\]
+The exact construction gives $R\le R_1$. Therefore $\mathrm T_1$ is always at least as short as T for the same input. It may spend more of the mean allowance. There is no analogous ordering of joint success.
+
+\footnoteinfo{\record{R/mti9.R}{Exact R calculation} \quad / \quad \record{theory/exact.md}{Appendix A, Theorems 2--3}\\
+Appendix A also gives a computable width bracket when there is no common inner band and examples with arbitrarily large relative discrepancies.}
+
+\newpage
+\hd{04 \quad LIMIT THEORY}{When do the endpoints coincide?}
+An adjustment can be small on the scale of sampling error and still change which two observations define an interval. These statements use different scales.
+
+\sub{Sampling uncertainty}
+For fixed constants and $0\le b\le e$, there is an allowance $\widetilde b$ returning the same T decision such that
+\[
+ |\widetilde b-b|\le\{te+2h(X_{(n)}-X_{(1)})\}/k .
+\]
+With iid continuous data, finite variance, bounded $e$ and $k/n\to c>0$, this bound is $o_P(n^{-1/2})$. Under the earlier guard assumptions, adjusting budgets in that protected band preserves its first-order joint lower bound. At a strictly active interior optimum the endpoint and width expansions persist. A finite $5/2$ moment suffices for the corresponding expected-width comparison. The fitted six-group policy has a separate empirical evaluation.
+
+\sub{Individual ranks}
+At a fixed positive interior budget, let $s(jb)$ denote the population endpoint sum at displacement $jb$. The limit of $k(R-b)$ is the larger of
+\[
+ \Delta_j=tb-jh\{s(jb)-2\mu\},\qquad j=-1,+1 .
+\]
+Drop a sign if its target is strictly beyond the attainable range and the other is interior. In a right-skewed example the active side can be negative and determine the larger correction. With strict slope, regular densities, a unique optimum and a slack cap, T and C then agree with probability tending to one. If the cap binds, they can disagree indefinitely.
+
+At $b=0$ and fixed $e>0$, let $[L,U]$ be the regular population mean-preserving interval. Under Appendix C's assumptions,
+\[
+ \lim P(\mathrm T=\mathrm C)=
+ \left(1-\frac{2h\,|L+U-2\mu|}{U-L}\right)_+ .
+\]
+The limit is zero for both study laws. In 1,000 lognormal runs at $n=50{,}000$, $k=.9n$, the agreement rates were 0 at zero, 1 at $b=.10$ with $e=.20$, and .521 at $b=e=.10$. The respective limits are 0, 1 and .509.
+
+The agreement law is a rank calculation. The active displacement can lie anywhere between two consecutive block means. Its relative position becomes uniform. Even when the adjustment crosses a rank, the new block must still beat the previous shortest span. The endpoint densities determine that probability.
+
+\footnoteinfo{These diagnostics use fixed budgets in \emph{response units}. They do not describe an adaptive selector. \record{theory/limits.md}{Appendix B} gives the first-order and shrinking-tolerance results. \record{mechanism/README.md}{Appendix C} derives the agreement law and reports 28,000 exploratory samples.}
+
+\newpage
+\hd{05 \quad CONTROLLED COMPARISON}{Which change saved width?}
+Stage 8 changed both the formula for fitting an interval and the probabilities for choosing an allowance. We replayed the original empirical rule and the original midpoint rule $\mathrm C_0$ with center fixed at zero. We then exchanged their selectors, keeping the observations, features, bootstrap draws and actions paired.
+
+\sub{Changing the selector alone made intervals wider}
+\begin{center}
+\begin{tikzpicture}[x=7.0cm,y=.73cm,font=\sffamily\footnotesize]
+\fill[sea] (-1.31,1.04) rectangle (-1.27,1.28);
+\node[anchor=west] at (-1.25,1.16) {Change the fit};
+\fill[copper] (-.67,1.04) rectangle (-.63,1.28);
+\node[anchor=west] at (-.61,1.16) {Change the selector};
+\fill[ink] (.17,1.16) circle(2.3pt);
+\node[anchor=west] at (.20,1.16) {Net};
+\foreach \x in {-.8,-.6,-.4,-.2,0,.2,.4}{
+ \draw[slate!22] (\x,.55)--(\x,-3.66);
+ \node[below,text=slate] at (\x,-3.68) {\pgfmathprintnumber[fixed,precision=1]{\x}};
+}
+\draw[slate] (0,.55)--(0,-3.66);
+\foreach \y/\a/\b/\t/\f/\g/\law/\ord in
+{0/-.862/.433/-.429/-.862/+.433/Matched/Selector first,
+-1/-.702/.273/-.429/-.702/+.273/Matched/Fit first,
+-2.35/-.552/.223/-.328/-.552/+.223/LN/Selector first,
+-3.35/-.514/.186/-.328/-.514/+.186/LN/Fit first}{
+\node[anchor=east,align=right,font=\sffamily\scriptsize] at (-.93,\y) {\textbf{\law}\\\ord};
+\fill[sea] (\a,\y-.09) rectangle (0,\y+.39);
+\fill[copper] (0,\y-.09) rectangle (\b,\y+.39);
+\node[white,anchor=west,font=\sffamily\bfseries\scriptsize] at (\a,\y+.15) {\f};
+\node[white,anchor=east,font=\sffamily\bfseries\scriptsize] at (\b,\y+.15) {\g};
+\fill[ink] (\t,\y-.25) circle(2.1pt);
+\node[anchor=west,font=\sffamily\bfseries\scriptsize] at (\t+.014,\y-.28) {\t};
+}
+\node[font=\sffamily\scriptsize,text=slate] at (-.2,-4.55) {Change in mean width (SD)};
+\end{tikzpicture}
+\end{center}
+On Matched, changing the selector first added .433 SD and raised success by .850 percentage points. Changing the fit next removed .862 SD and cost .650 points. The net change was $-.429$ SD and $+.200$ points. On LN the corresponding net changes were $-.328$ SD and $+.072$ points.
+
+The order matters. The fit effect changed by $-.160$ SD on Matched and $-.037$ SD on LN between orders. Applying $\mathrm C_0$ with the empirical selector reduced LN success to .94771, with an upper limit of .94903. The selector traded some of the potential saving for reliability.
+
+\sub{Replacing the historical fit with T}
+With the historic midpoint probabilities fixed, T and the \emph{centered} C returned identical endpoint pairs in 88.59\% and 92.74\% of cases. The negative edge determined the radius in over 99.9\% on each law. The cap was active in 0\% and .145\%. C left the empirical path in 11.38\% and 7.20\%.
+
+Before clipping, the exact width certificate $W(R)=V$ held in 88.59\% and 92.74\% of cases. The mean gaps $V-W(R)$ were .159 and .153 SD. After clipping, the signed gaps fell to .159 and .050 SD. A rare cap event can have a large effect on LN.
+
+The closest-width empirical projection of C gave mean widths of 5.600 and 4.887 SD under these same probabilities. T gave 5.442 and 4.799. Approximation of C's width and selection of a short eligible hull are different objectives.
+
+\footnoteinfo{Components are signed differences in means. The net is invariant to order up to rounding. \record{study/Matched_decomposition.csv}{Matched} \quad / \quad \record{study/LN_decomposition.csv}{LN} \quad / \quad \record{study/inference.md}{Appendix D}}
+
+\newpage
+\hd{06 \quad DECISION MARGINS}{Can T replace the centered fit?}
+We made the comparison twice, first with the historical midpoint selector held fixed and then after fitting the probabilities separately. The design required a joint success lower limit of .95 for both methods in both populations. For substitution we allowed T to lose at most .003 in success and to add at most .05 SD in mean width. These margins were set for this study.
+
+For each fit we used 40,000 independent training samples per law. Observable features describe the width cost of tightening the budget, whether a bootstrap budget vanishes, and the largest standardized score contribution. Each of six groups has a probability distribution over actions. A linear program minimizes the larger mean width subject to .96 training success on each law. We averaged over action probabilities exactly at evaluation.
+
+\begin{center}
+\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrr@{}}
+\toprule
+Comparison & Law & $\Delta J$ & Lower & $\Delta W$ and interval\\\midrule
+T $-$ C, fixed & Matched & $-.00115$ & $-.00136$ & $-.159\ [-.162,-.156]$\\
+& LN & $-.00057$ & $-.00073$ & $-.050\ [-.057,-.044]$\\[2pt]
+T $-$ C, refit & Matched & $+.00006$ & $-.00036$ & $-.119\ [-.122,-.117]$\\
+& LN & $+.00011$ & $-.00019$ & $-.029\ [-.035,-.023]$\\[2pt]
+T $-$ E, refit & Matched & $-.00037$ & $-.00134$ & $-.610\ [-.616,-.603]$\\
+& LN & $+.00014$ & $-.00064$ & $-.359\ [-.367,-.351]$\\
+\bottomrule
+\end{tabular*}
+\end{center}
+{\small\color{slate}$\Delta J$ is the paired success difference. Lower gives its simultaneous lower limit. Width intervals use paired Monte Carlo standard errors and a normal approximation.}
+
+\sub{Both substitution comparisons passed}
+At fixed probabilities, T gave up a small but detectable amount of reliability on both populations. After refitting, both paired success intervals included zero. The upper width differences versus E were below $-.20$ SD in each population, sufficient to establish the prespecified gain for the larger mean width.
+
+\sub{An upper-tail qualification}
+The 99th percentile of realized width on LN fell from 12.39 for refitted C to 11.70 for T. The 99.9th percentile rose from 54.22 to 74.19. Mean width alone can conceal the price of an occasional very wide interval.
+
+An additional empirical Bernstein calculation allowed for unobserved lognormal extremes. Its upper bounds for the refitted T minus E comparison were $-.597$ and $-.324$ SD. Against C the LN upper bound was $+.0034$ SD. This still clears the substitution margin, but leaves a small possible cost relative to C.
+
+\footnoteinfo{\record{study/gates.csv}{Decision checks} \quad / \quad \record{study/LN_tails.csv}{Width tails} \quad / \quad \record{study/protocol.md}{Locked protocol}\\
+The original .05 simulation error allocation was .020 for absolute rates, .015 for paired rates and .015 for width. Appendix D treats the extra tail check as a separate sensitivity analysis.}
+
+\newpage
+\hd{07 \quad USE WITHOUT TRAINING}{What happens with a simple allowance?}
+A scientist may have a defensible tolerance $e$ and no training populations. We tried three fixed prescriptions for $b$. Zero aims at the empirical mean. The fitted-correlation rule estimates an inward margin using the joint content and mean scores. The two-sided rule allows for errors in both directions near zero.
+
+\begin{center}
+\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrr@{}}
+\toprule
+& &\multicolumn{2}{c}{Matched}&\multicolumn{2}{c}{LN}\\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}
+Allowance & Fit & Success & Width & Success & Width\\\midrule
+Zero & E & .9950 &13.546 &.9949&9.400\\
+& T & .9921 &9.747 &.9918&7.027\\[2pt]
+Fitted correlation & E & .8585 &9.523 &.8916&6.608\\
+& T & .8461 &7.336 &.8798&5.160\\[2pt]
+Two-sided & E & .8607 &9.694 &.8937&6.876\\
+& T & .8484 &7.660 &.8819&5.244\\
+\bottomrule
+\end{tabular*}
+\end{center}
+At $n=500$ and $.10$ SD, starting at zero saved 3.80 SD on Matched relative to the original zero fit. It still cost 4.29 SD more than trained T. The other two allowances failed even before adjustment. Extending the radius usually made their performance worse.
+
+\sub{A separate test on six populations}
+We used 180,000 further samples from the primary laws, an exponential, a normal, a gamma with shape 2.5, and a lognormal with its excess above the 99th percentile tripled. We examined both tolerances on the same samples.
+
+At $.10$ SD, $\mathrm T(0)$ passed all twelve population and sample-size checks at $n=500$ and $5{,}000$. The smallest simultaneous lower limit was .9878. At $.05$ SD, it failed four of six checks at 500. The other two were inconclusive. At $5{,}000$ all six passed.
+
+The two nonzero prescriptions failed on Matched, LN and the stretched law at both sizes even at $.10$ SD. On the stretched law, fitted-correlation T achieved .9012 at $5{,}000$. Larger samples alone offer little reassurance at these sizes.
+
+\sub{Why the tighter tolerance changes the conclusion}
+At $.05$ SD and $n=500$ on Matched, $\mathrm T(0)$ achieved .86485. Only .00845 of the samples failed the content test, while .12895 had a retained mean below the permitted range. The count correction addresses a different source of error. A new application would need evidence about the variability of the mean score, especially in the unobserved tail.
+
+\footnoteinfo{\record{transfer/README.md}{All transfer results} \quad / \quad \record{transfer/protocol.md}{Independent design}\\
+The transfer experiment also examined the old midpoint selector on a subset. It did not test the newly trained rules outside the two primary populations.}
+
+\newpage
+\hd{08 \quad INTERPRETATION}{What belongs in the article?}
+\sub{1 \quad State the two guarantees separately}
+For iid data the uniform scan count protects the population content of every eligible reported interval simultaneously. For $n=500$ and $c=.90$, use at least 467 observations after rounding. A joint requirement also involves the unobserved population mean. In the primary experiment, most failures of trained T were on the low side of that mean.
+\begin{center}
+\small
+\begin{tabular*}{.98\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+& $p<.90$ & $D<-e$ & $D>e$ & Overlap & Mean $D$/SD\\\midrule
+Matched & .00775 & .03349 & .00000 & .00108 & $-.05163$\\
+LN & .00658 & .03333 & .00000 & .00063 & $-.04265$\\
+\bottomrule
+\end{tabular*}
+\end{center}
+Overlap counts simultaneous content and displacement failure. Zero observed upper failures is a simulation observation. No sample split was used.
+
+\sub{2 \quad Explain the role of the prior}
+With an external center and fixed inputs, the penalized fit has a generalized Bayesian mode interpretation. Its reference point must travel with the units. Leaving it at zero when adding five SD to Matched observations changed endpoints in 82.9\% of the tested action slots at $n=500$.
+
+Centering at the sample mean gives an empirical constraint. T uses its implied displacement, discards the sum restriction, then searches the empirical path. The final selection probabilities solve a simulation-based decision problem. A posterior probability for the selected interval does not follow from this construction.
+
+\sub{3 \quad Put the numerical comparison in context}
+At the common training target the larger refitted mean widths were 5.576 for the old zero-centered fit, 5.572 for C, 5.582 for the enlarged empirical and projection menu, and 5.453 for T. A one-evaluation shortcut reached 5.432. It cannot contract the radius, can move in the wrong direction and can lose reflection symmetry at a tie. It remains an exploratory comparator.
+
+\boxx{\textbf{The article can make a precise claim.} A midpoint penalty suggests which neighboring empirical window to consider. Its benefit in these experiments comes from the allowances offered to a trained selector. A generally reliable way to choose the initial allowance remains open.}
+
+\footnoteinfo{\record{study/apply9.py}{Trained research rule} \quad / \quad \record{validation/precision/README.md}{Numerical limits} \quad / \quad \record{reproduce.sh}{Reproduction}\\
+The manuscript and application are unchanged. The proof appendix and repository contain the assumptions, exact examples, diagnostics and independent checks.}
+\end{document}

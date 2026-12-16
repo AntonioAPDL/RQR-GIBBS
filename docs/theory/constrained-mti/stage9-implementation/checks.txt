@@ -1,0 +1,78 @@
+1200 0 []
+{'action': 'plugin', 'b': 0.09971381934117929, 'radius': 0.13068555127117967, 'prob': 1.0, 'interval': (0.1333377786722832, 27.228623718034928), 'count': 467, 'leaf': '11', 'options': [{'action': 'plugin', 'b': 0.09971381934117929, 'radius': 0.13068555127117967, 'prob': 1.0, 'interval': (0.1333377786722832, 27.228623718034928), 'count': 467, 'leaf': '11'}], 'status': 'ok'}
+(0, 1, 2) R 1/2 S−W 0 V−S 4/5 T−V -4/5
+(0, 1, 3) R 2/3 S−W 1 V−S 0 T−V -1
+(0, 1, 4) R 7/6 S−W 0 V−S 37/15 T−V -7/15
+(0, 1, 7) R 13/6 S−W 0 V−S 61/15 T−V 14/15
+(0, 1, 2, 5) R 3/2 S−W 0 V−S 0 T−V 0
+(0, 1, 8, 11, 13, 14, 15, 17) R 79/56 S−W 1 V−S 13/100 T−V -113/100
+(0, 1, 9, 10, 11, 13) R 5/12 S−W 0 V−S 0 T−V 0
+All deterministic examples passed.
+Truncated exponential 0.1 [-0.011598665434353134, -0.028468851391358355, -0.011598665434353134, 0.021598665434353136]
+Truncated exponential 0.5 [0.021039079713932384, -0.0627370309562772, 0.021039079713932384, 0.021039079713932384]
+Pareto endpoint shifts and leverage bounds passed
+MPI local probability checks passed
+    law   left  right  min_lower  paired_lower     upper  pass_locked  EB_upper   B     tail  pass_sensitivity  batch_ratio  half_width
+Matched fixC_T fixC_C   0.958369     -0.001362 -0.156155         True -0.150966  64 0.000000              True     0.827765    0.002890
+Matched  fit_T  fit_C   0.958605     -0.000355 -0.116617         True -0.111442  64 0.000000              True     0.810908    0.002837
+Matched  fit_T  fit_E   0.958662     -0.001345 -0.603283         True -0.597089  64 0.000000              True     0.782572    0.006607
+     LN fixC_T fixC_C   0.958032     -0.000728 -0.044203         True -0.017884 256 0.001817              True     0.929202    0.006226
+     LN  fit_T  fit_C   0.959430     -0.000195 -0.022866         True  0.003372 256 0.001817              True     0.914953    0.006030
+     LN  fit_T  fit_E   0.959396     -0.000639 -0.350639         True -0.323599 256 0.001817              True     1.031589    0.007956
+Passed structural, probability, pairing, decomposition, optimization and tail checks.
+Verified 420 rates and paired summaries, 12 stream keys and 432 affine transformation summaries.
+    law    b  u_short  shift_short      dmin     dmax  lower_rank  upper_rank  coefficient   approx
+Matched 0.00 0.000000    -0.183227 -0.183227 0.030218    0.098448    0.098448     6.813292 6.813292
+Matched 0.05 0.000000    -0.183227 -0.183227 0.030218    0.091471         NaN     2.313778 2.313778
+Matched 0.10 0.000000    -0.183227 -0.183227 0.030218    0.075314         NaN     0.911824 0.911824
+     LN 0.00 0.000078    -0.221576 -0.221677 0.053971    0.094793    0.094793     3.008095 3.008095
+     LN 0.05 0.000078    -0.221576 -0.221677 0.053971    0.084370    0.099896     1.570722 1.570722
+     LN 0.10 0.000078    -0.221576 -0.221677 0.053971    0.068399         NaN     0.906999 0.906999
+    EXP 0.00 0.000000    -0.255843 -0.255843 0.105361    0.080398    0.080398     1.259975 1.259975
+    EXP 0.05 0.000000    -0.255843 -0.255843 0.105361    0.067855    0.091144     0.954850 0.954850
+    EXP 0.10 0.000000    -0.255843 -0.255843 0.105361    0.053710    0.099422     0.730023 0.730023
+ normal 0.00 0.050000     0.000000 -0.194998 0.194998    0.050000    0.050000     0.000000 0.000000
+ normal 0.05 0.050000     0.000000 -0.194998 0.194998    0.036362    0.063638    -0.156022 0.012500
+ normal 0.10 0.050000     0.000000 -0.194998 0.194998    0.022980    0.077020    -0.331478 0.025000
+stretch 0.00 0.000078    -0.146109 -0.146161 0.031534    0.098442    0.098442     6.101600 6.101600
+stretch 0.05 0.000078    -0.146109 -0.146161 0.031534    0.087542         NaN     0.920197 0.920197
+stretch 0.10 0.000078    -0.146109 -0.146161 0.031534    0.054348         NaN     0.295543 0.295543
+gamma25 0.00 0.007038    -0.216901 -0.239155 0.137459    0.070796    0.070796     0.750456 0.750456
+gamma25 0.05 0.007038    -0.216901 -0.239155 0.137459    0.057427    0.083012     0.547821 0.547821
+gamma25 0.10 0.007038    -0.216901 -0.239155 0.137459    0.043119    0.093716     0.381511 0.381511
+First T1 width tie effect. Sample -4 -3 -2 1 2, k=3, b=23/15, e=9/5
+Baseline [-3,1] b1=157/90 returns [-3,1]
+Baseline [-2,2] b1=9/5 returns [-4,-2]
+T matches V	95475
+T1 changes T	20100
+T1 tie changes final leftmost pair	1108
+T1 tie changes width	296
+T1 tied-baseline radii differ	18401
+additional samples	4
+affine trials	2860
+allowance trials	155781
+bands	58920
+both costs positive	8
+certified intervals	173628
+clipped trials	22529
+distinct samples	381
+edge bracket collapse	20387
+effective band excludes zero	6135
+exact outer width	39760
+fixed zero changed	2860
+high mass positive increments	10450
+independent signed edges	117840
+negative interior increment	21968
+onset comparisons	250618
+outer ray edges	15492
+sample-mass pairs	1204
+signed range cost	2888
+simultaneous empirical thresholds	507
+slice vs chart	122342
+sum restriction cost	16280
+tied optimizer sets	34930
+zero nominal positive error	1127
+All exact comparisons passed.
+1200 independent fixture comparisons, 40 tied C cases, 688 exact affine transformations. Maximum float discrepancy 0
+Knot, tie, fallback and input checks passed.
+Stage 9 --check passed.
